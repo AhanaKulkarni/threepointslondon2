@@ -64,7 +64,7 @@ export default function HomePage() {
               {/* Below Line with Dropshadow and Byline (Scaled +20%) */}
               <div className="pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] text-[14px] text-gray-200 font-medium flex items-center justify-between">
                 <span className="drop-shadow-md">Vyam Lahoti · 6 min read</span>
-                <Link href="/article/the-press-is-working-the-rest-defence-is-not" className="text-gray-200 hover:text-white drop-shadow-md underline underline-offset-2 transition-colors cursor-pointer pointer-events-auto">2 hours ago</Link>
+                <span className="text-gray-200 drop-shadow-md underline underline-offset-2">2 hours ago</span>
               </div>
             </div>
           </Link>

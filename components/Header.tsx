@@ -110,7 +110,7 @@ export default function Header() {
 
       {/* 2. Desktop Masthead (4 distinct elements with mathematically equal spacing: Logo, Nav, Tagline, Socials) */}
       <div className="hidden xl:flex w-full items-center min-h-[58px] border-b border-hairline/60 bg-white">
-        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-2.5 flex items-center justify-between">
+        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-6 xl:px-6 2xl:px-10 py-2.5 flex items-center justify-between gap-2 2xl:gap-4">
           
           {/* 1. Main Brand Logo */}
           <div className="flex items-center shrink-0">
@@ -123,13 +123,13 @@ export default function Header() {
               <img
                 src="/logo.png"
                 alt="Three Points London"
-                className="h-5.5 xl:h-6 2xl:h-6.5 w-auto object-contain cursor-pointer"
+                className="h-5 xl:h-5 min-[1400px]:h-5.5 2xl:h-6.5 w-auto object-contain cursor-pointer"
               />
             </Link>
           </div>
 
           {/* 2. Desktop Navigation (All menu options as ONE single unit) */}
-          <nav className="flex items-center gap-0.5 xl:gap-1.5 2xl:gap-2.5 font-bold text-[13px] xl:text-[13.5px] 2xl:text-[14px] text-ink shrink-0">
+          <nav className="flex items-center gap-0.5 xl:gap-1 2xl:gap-2.5 font-bold text-[12.5px] xl:text-[13px] 2xl:text-[14px] text-ink shrink-0">
             {/* 1. About */}
             <div
               className="relative flex items-center py-2"
@@ -457,7 +457,7 @@ export default function Header() {
             <img
               src="/tagline-clean.png"
               alt="One City. Three Clubs. Endless Passion."
-              className="h-[17px] xl:h-[19px] 2xl:h-[22px] w-auto object-contain select-none pointer-events-none"
+              className="h-[14px] min-[1360px]:h-[16.5px] min-[1440px]:h-[17.5px] 2xl:h-[22px] w-auto object-contain select-none pointer-events-none"
             />
           </div>
 
