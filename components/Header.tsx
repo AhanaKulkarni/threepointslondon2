@@ -123,13 +123,13 @@ export default function Header() {
               <img
                 src="/logo.png"
                 alt="Three Points London"
-                className="h-5 xl:h-5 min-[1400px]:h-5.5 2xl:h-6.5 w-auto object-contain cursor-pointer"
+                className="h-5 2xl:h-6 w-auto object-contain cursor-pointer"
               />
             </Link>
           </div>
 
           {/* 2. Desktop Navigation (All menu options as ONE single unit) */}
-          <nav className="flex items-center gap-0.5 xl:gap-1 2xl:gap-2.5 font-bold text-[12.5px] xl:text-[13px] 2xl:text-[14px] text-ink shrink-0">
+          <nav className="flex items-center gap-0.5 xl:gap-1 2xl:gap-2.5 font-bold text-[12.5px] xl:text-[12.5px] 2xl:text-[14px] text-ink shrink-0">
             {/* 1. About */}
             <div
               className="relative flex items-center py-2"
@@ -139,7 +139,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "about" ? null : "about")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 hover:text-indigo transition-colors rounded-md cursor-pointer ${
+                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-indigo transition-colors rounded-md cursor-pointer ${
                   isActive("/about") || isActive("/editorial-standards") ? "text-indigo font-black" : ""
                 }`}
               >
@@ -191,7 +191,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "arsenal" ? null : "arsenal")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 hover:text-[#E8192C] transition-colors rounded-md cursor-pointer ${
+                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-[#E8192C] transition-colors rounded-md cursor-pointer ${
                   isActive("/arsenal") ? "text-[#E8192C] font-black" : ""
                 }`}
               >
@@ -250,7 +250,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "chelsea" ? null : "chelsea")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 hover:text-[#1C6BB0] transition-colors rounded-md cursor-pointer ${
+                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-[#1C6BB0] transition-colors rounded-md cursor-pointer ${
                   isActive("/chelsea") ? "text-[#1C6BB0] font-black" : ""
                 }`}
               >
@@ -309,7 +309,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "tottenham" ? null : "tottenham")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 hover:text-[#24376B] transition-colors rounded-md cursor-pointer ${
+                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-[#24376B] transition-colors rounded-md cursor-pointer ${
                   isActive("/tottenham") ? "text-[#24376B] font-black" : ""
                 }`}
               >
@@ -368,7 +368,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "community" ? null : "community")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 hover:text-indigo transition-colors rounded-md cursor-pointer ${
+                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-indigo transition-colors rounded-md cursor-pointer ${
                   isActive("/community") ? "text-indigo font-black" : ""
                 }`}
               >
@@ -414,7 +414,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "contact" ? null : "contact")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 hover:text-indigo transition-colors rounded-md cursor-pointer ${
+                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-indigo transition-colors rounded-md cursor-pointer ${
                   isActive("/contact") ? "text-indigo font-black" : ""
                 }`}
               >
@@ -457,7 +457,7 @@ export default function Header() {
             <img
               src="/tagline-clean.png"
               alt="One City. Three Clubs. Endless Passion."
-              className="h-[14px] min-[1360px]:h-[16.5px] min-[1440px]:h-[17.5px] 2xl:h-[22px] w-auto object-contain select-none pointer-events-none"
+              className="h-[14px] min-[1360px]:h-[15.5px] min-[1440px]:h-[16.5px] 2xl:h-[22px] w-auto object-contain select-none pointer-events-none"
             />
           </div>
 

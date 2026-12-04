@@ -161,13 +161,10 @@ export default function HomePage() {
               <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-wider shadow-sm">
                 EXCLUSIVE
               </span>
-              <Link
-                href="/arsenal/features"
-                className="flex items-center gap-2 text-[14px] font-black uppercase tracking-wider text-white hover:underline pointer-events-auto"
-              >
+              <div className="flex items-center gap-2 text-[14px] font-black uppercase tracking-wider text-white">
                 <span className="w-3 h-[2px] bg-[#E8192C]"></span>
                 <span>ARSENAL · DATA</span>
-              </Link>
+              </div>
             </div>
 
             <h2 className="font-display font-black text-xl sm:text-2xl text-white leading-tight drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-200 transition-colors">
