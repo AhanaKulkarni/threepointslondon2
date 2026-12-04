@@ -188,16 +188,25 @@ export default function Header() {
               onMouseEnter={() => handleMouseEnter("arsenal")}
               onMouseLeave={handleMouseLeave}
             >
-              <button
-                type="button"
-                onClick={() => setOpenDropdown(openDropdown === "arsenal" ? null : "arsenal")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-[#E8192C] transition-colors rounded-md cursor-pointer ${
-                  isActive("/arsenal") ? "text-[#E8192C] font-black" : ""
-                }`}
-              >
-                <span>Arsenal</span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#E8192C] stroke-[2] shrink-0" />
-              </button>
+              <div className="flex items-center">
+                <Link
+                  href="/arsenal"
+                  className={`pl-1 xl:pl-1.5 2xl:pl-2 pr-0.5 py-1 hover:text-[#E8192C] transition-colors rounded-l-md cursor-pointer ${
+                    isActive("/arsenal") ? "text-[#E8192C] font-black" : ""
+                  }`}
+                >
+                  Arsenal
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === "arsenal" ? null : "arsenal")}
+                  className="pl-0.5 pr-1 xl:pr-1.5 2xl:pr-2 py-1 hover:text-[#E8192C] transition-colors rounded-r-md cursor-pointer flex items-center"
+                  aria-label="Toggle Arsenal dropdown"
+                  aria-expanded={openDropdown === "arsenal"}
+                >
+                  <ChevronDown className="w-3.5 h-3.5 text-[#E8192C] stroke-[2] shrink-0" />
+                </button>
+              </div>
               {openDropdown === "arsenal" && (
                 <div
                   className="absolute top-full left-1/2 -translate-x-1/2 pt-1.5 z-50 w-36 animate-in fade-in duration-150"
@@ -247,16 +256,25 @@ export default function Header() {
               onMouseEnter={() => handleMouseEnter("chelsea")}
               onMouseLeave={handleMouseLeave}
             >
-              <button
-                type="button"
-                onClick={() => setOpenDropdown(openDropdown === "chelsea" ? null : "chelsea")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-[#1C6BB0] transition-colors rounded-md cursor-pointer ${
-                  isActive("/chelsea") ? "text-[#1C6BB0] font-black" : ""
-                }`}
-              >
-                <span>Chelsea</span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#1C6BB0] stroke-[2] shrink-0" />
-              </button>
+              <div className="flex items-center">
+                <Link
+                  href="/chelsea"
+                  className={`pl-1 xl:pl-1.5 2xl:pl-2 pr-0.5 py-1 hover:text-[#1C6BB0] transition-colors rounded-l-md cursor-pointer ${
+                    isActive("/chelsea") ? "text-[#1C6BB0] font-black" : ""
+                  }`}
+                >
+                  Chelsea
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === "chelsea" ? null : "chelsea")}
+                  className="pl-0.5 pr-1 xl:pr-1.5 2xl:pr-2 py-1 hover:text-[#1C6BB0] transition-colors rounded-r-md cursor-pointer flex items-center"
+                  aria-label="Toggle Chelsea dropdown"
+                  aria-expanded={openDropdown === "chelsea"}
+                >
+                  <ChevronDown className="w-3.5 h-3.5 text-[#1C6BB0] stroke-[2] shrink-0" />
+                </button>
+              </div>
               {openDropdown === "chelsea" && (
                 <div
                   className="absolute top-full left-1/2 -translate-x-1/2 pt-1.5 z-50 w-36 animate-in fade-in duration-150"
@@ -306,16 +324,25 @@ export default function Header() {
               onMouseEnter={() => handleMouseEnter("tottenham")}
               onMouseLeave={handleMouseLeave}
             >
-              <button
-                type="button"
-                onClick={() => setOpenDropdown(openDropdown === "tottenham" ? null : "tottenham")}
-                className={`flex items-center gap-0.5 xl:gap-1 px-1 xl:px-1.5 2xl:px-2 py-1 hover:text-[#24376B] transition-colors rounded-md cursor-pointer ${
-                  isActive("/tottenham") ? "text-[#24376B] font-black" : ""
-                }`}
-              >
-                <span>Tottenham</span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#24376B] stroke-[2] shrink-0" />
-              </button>
+              <div className="flex items-center">
+                <Link
+                  href="/tottenham"
+                  className={`pl-1 xl:pl-1.5 2xl:pl-2 pr-0.5 py-1 hover:text-[#24376B] transition-colors rounded-l-md cursor-pointer ${
+                    isActive("/tottenham") ? "text-[#24376B] font-black" : ""
+                  }`}
+                >
+                  Tottenham
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown(openDropdown === "tottenham" ? null : "tottenham")}
+                  className="pl-0.5 pr-1 xl:pr-1.5 2xl:pr-2 py-1 hover:text-[#24376B] transition-colors rounded-r-md cursor-pointer flex items-center"
+                  aria-label="Toggle Tottenham dropdown"
+                  aria-expanded={openDropdown === "tottenham"}
+                >
+                  <ChevronDown className="w-3.5 h-3.5 text-[#24376B] stroke-[2] shrink-0" />
+                </button>
+              </div>
               {openDropdown === "tottenham" && (
                 <div
                   className="absolute top-full left-1/2 -translate-x-1/2 pt-1.5 z-50 w-36 animate-in fade-in duration-150"
@@ -530,7 +557,16 @@ export default function Header() {
                   mobileAccordion === "arsenal" ? "border-l-4 border-l-[#E8192C]" : ""
                 }`}
               >
-                <span className="font-headline font-bold text-sm text-navy">Arsenal</span>
+                <Link
+                  href="/arsenal"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="font-headline font-bold text-sm text-navy hover:text-[#E8192C] transition-colors"
+                >
+                  Arsenal
+                </Link>
                 {mobileAccordion === "arsenal" ? (
                   <Minus className="w-4 h-4 text-[#E8192C]" />
                 ) : (
@@ -566,7 +602,16 @@ export default function Header() {
                   mobileAccordion === "chelsea" ? "border-l-4 border-l-[#1C6BB0]" : ""
                 }`}
               >
-                <span className="font-headline font-bold text-sm text-navy">Chelsea</span>
+                <Link
+                  href="/chelsea"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="font-headline font-bold text-sm text-navy hover:text-[#1C6BB0] transition-colors"
+                >
+                  Chelsea
+                </Link>
                 {mobileAccordion === "chelsea" ? (
                   <Minus className="w-4 h-4 text-[#1C6BB0]" />
                 ) : (
@@ -602,7 +647,16 @@ export default function Header() {
                   mobileAccordion === "tottenham" ? "border-l-4 border-l-[#24376B]" : ""
                 }`}
               >
-                <span className="font-headline font-bold text-sm text-navy">Tottenham</span>
+                <Link
+                  href="/tottenham"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="font-headline font-bold text-sm text-navy hover:text-[#24376B] transition-colors"
+                >
+                  Tottenham
+                </Link>
                 {mobileAccordion === "tottenham" ? (
                   <Minus className="w-4 h-4 text-[#24376B]" />
                 ) : (
