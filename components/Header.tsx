@@ -444,7 +444,7 @@ export default function Header() {
                       href="/contact/feedback"
                       className="block px-3.5 py-2 text-xs font-semibold hover:bg-surface hover:text-indigo"
                     >
-                      Editorial feedback
+                      Editorial Feedback
                     </Link>
                   </div>
                 </div>
@@ -452,12 +452,12 @@ export default function Header() {
             </div>
           </nav>
 
-          {/* 3. Official Tagline (Scaled +15% and mathematically equally spaced) */}
+          {/* 3. Official Tagline (Scaled +20% proportionally and equally spaced) */}
           <div className="hidden xl:flex items-center justify-center shrink-0">
             <img
               src="/tagline-clean.png"
               alt="One City. Three Clubs. Endless Passion."
-              className="h-3.5 xl:h-4 2xl:h-4.5 w-auto object-contain select-none pointer-events-none"
+              className="h-[17px] xl:h-[19px] 2xl:h-[22px] w-auto object-contain select-none pointer-events-none"
             />
           </div>
 
@@ -683,7 +683,7 @@ export default function Header() {
                     Write For Us
                   </Link>
                   <Link href="/contact/feedback" className="block py-1 hover:text-indigo">
-                    Editorial feedback
+                    Editorial Feedback
                   </Link>
                 </div>
               )}

@@ -214,7 +214,7 @@ export default function Footer() {
                 </li>
                 <li>
                   <Link href="/contact?topic=feedback" className="hover:text-white transition-colors">
-                    Editorial feedback
+                    Editorial Feedback
                   </Link>
                 </li>
               </ul>

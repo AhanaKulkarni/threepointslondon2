@@ -344,8 +344,11 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
                   
                 </Link>
-                <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-1">
-                  MATCHDAY
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="w-3 h-[2.5px] bg-[#E8192C] shrink-0"></span>
+                  <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
+                    MATCHDAY
+                  </span>
                 </div>
                 <Link
                   href="/article/player-ratings-three-standouts-villa-park"
@@ -408,8 +411,11 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
                   
                 </Link>
-                <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-1">
-                  FEATURES
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="w-3 h-[2.5px] bg-[#1C6BB0] shrink-0"></span>
+                  <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
+                    FEATURES
+                  </span>
                 </div>
                 <Link
                   href="/article/alonsos-build-up-has-changed-three-times"
@@ -472,8 +478,11 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
                   
                 </Link>
-                <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-1">
-                  REPORTING
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="w-3 h-[2.5px] bg-[#24376B] shrink-0"></span>
+                  <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
+                    REPORTING
+                  </span>
                 </div>
                 <Link
                   href="/article/inside-recruitment-meeting-reshaped-spurs-shortlist"

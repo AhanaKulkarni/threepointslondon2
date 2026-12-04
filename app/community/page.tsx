@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   MessageSquare,
   ThumbsUp,
@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Send,
   UserCheck,
+  ArrowLeft,
 } from "lucide-react";
 import AdSlot from "@/components/AdSlot";
 
@@ -46,8 +47,11 @@ interface Post {
 
 export function CommunityContent({ initialClub }: { initialClub?: string }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const effectiveClub = (searchParams.get("club") || initialClub || "all").toLowerCase();
+  const threadParam = searchParams.get("thread");
   const [activeClub, setActiveClub] = useState<string>(effectiveClub);
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(threadParam);
   const [newPostTitle, setNewPostTitle] = useState("");
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
@@ -60,17 +64,17 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
 
   const initialPosts: Post[] = [
     {
-      id: "c-1",
+      id: "ar-1",
       club: "arsenal",
       authorName: "danny_k",
       badge: "TOP CONTRIBUTOR",
-      time: "4 hours ago",
-      desk: "Matchday",
-      title: "Are we actually watching a rest-defence problem, or just variance? Eleven games is not a season",
+      time: "2m ago",
+      desk: "Rest-Defence",
+      title: "Is the rest-defence actually a problem, or just variance?",
       content:
         "Read the xGA piece this morning and I buy most of it, but 0.47 of the jump comes from counters and we have played three of the four quickest sides in the league already. Genuine question for the people who track this properly — at what point does the sample stop being noise? #xGA #arteta #tactics",
       upvotes: 248,
-      repliesCount: 2,
+      repliesCount: 214,
       replies: [
         {
           author: "Vayam Lahoti",
@@ -89,31 +93,181 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
       ],
     },
     {
-      id: "c-2",
-      club: "chelsea",
-      authorName: "rhys_bridge",
-      badge: "CHELSEA",
-      time: "6 hours ago",
-      desk: "Transfers",
-      title: "Chelsea's amortisation cliff: what the 2026 accounts actually show",
+      id: "ar-2",
+      club: "arsenal",
+      authorName: "northbank_oli",
+      badge: "ARSENAL",
+      time: "18m ago",
+      desk: "Team News",
+      title: "Saliba fit for Hull — does the back line change shape?",
       content:
-        "A breakdown of the squad cost ratio and why the January headroom is smaller than reported. Not ours and not a TPL take — but it is the clearest thing I have read on the squad cost ratio, and it lines up with Nathan's piece last week. #psr #january #offsite",
-      upvotes: 176,
-      repliesCount: 0,
+        "With Saliba cleared for the weekend, do we revert to the standard Timber-Saliba-Gabriel-Calafiori four, or keep Lewis-Skelly inverted in midfield against a low block?",
+      upvotes: 134,
+      repliesCount: 86,
+      replies: [
+        {
+          author: "Vayam Lahoti",
+          badge: "EDITOR",
+          time: "12m ago",
+          text: "Training notes suggest Timber shifts back right and Calafiori holds left-back, giving Rice more freedom to step higher.",
+          upvotes: 52,
+        },
+      ],
+    },
+    {
+      id: "ar-3",
+      club: "arsenal",
+      authorName: "hale_end_watch",
+      badge: "ARSENAL",
+      time: "1h ago",
+      desk: "Academy",
+      title: "Hale End: who earns real minutes before January?",
+      content:
+        "Four U21s trained with the senior squad this week. With the Carabao and FA Cup schedule piling up, who actually gets a meaningful cameo before the window opens?",
+      upvotes: 92,
+      repliesCount: 51,
       replies: [],
     },
     {
-      id: "c-3",
+      id: "ar-4",
+      club: "arsenal",
+      authorName: "highbury_data",
+      badge: "ARSENAL",
+      time: "2h ago",
+      desk: "Matchday",
+      title: "Rate the Villa Park performance, honestly",
+      content:
+        "Three points on the road is massive, yet the second-half territorial drop was noticeable. Where do you land between pragmatic game management and unnecessary risk?",
+      upvotes: 78,
+      repliesCount: 33,
+      replies: [],
+    },
+    {
+      id: "ch-1",
+      club: "chelsea",
+      authorName: "rhys_bridge",
+      badge: "CHELSEA",
+      time: "5m ago",
+      desk: "Transfers",
+      title: "The wage structure: who is actually blocking January?",
+      content:
+        "A breakdown of the squad cost ratio and why the January headroom is smaller than reported. Not ours and not a TPL take — but it is the clearest thing I have read on the squad cost ratio. #psr #january #offsite",
+      upvotes: 176,
+      repliesCount: 173,
+      replies: [
+        {
+          author: "cobham_analytics",
+          badge: "CHELSEA",
+          time: "4m ago",
+          text: "Incentive-heavy contracts keep the base down, but UEFA squad cost rules still count performance bonuses triggered last spring.",
+          upvotes: 34,
+        },
+      ],
+    },
+    {
+      id: "ch-2",
+      club: "chelsea",
+      authorName: "shedend_tactics",
+      badge: "CHELSEA",
+      time: "24m ago",
+      desk: "Tactics",
+      title: "Alonso's third build-up pattern — better or worse?",
+      content:
+        "Dropping the six between the centre-backs gave us cleaner progression against mid-blocks, though it left the half-spaces exposed on turnovers. Worth sticking with?",
+      upvotes: 118,
+      repliesCount: 92,
+      replies: [],
+    },
+    {
+      id: "ch-3",
+      club: "chelsea",
+      authorName: "cobham_tracker",
+      badge: "CHELSEA",
+      time: "2h ago",
+      desk: "Academy",
+      title: "Cobham's class of 2026: which two make it?",
+      content:
+        "Looking at the six U19s currently rotating into first-team sessions. Who has the physicality and tactical discipline to stick around past pre-season?",
+      upvotes: 84,
+      repliesCount: 44,
+      replies: [],
+    },
+    {
+      id: "ch-4",
+      club: "chelsea",
+      authorName: "sw6_matchday",
+      badge: "CHELSEA",
+      time: "3h ago",
+      desk: "Matchday",
+      title: "Sunderland away: what does a good result look like?",
+      content:
+        "Stadium of Light under the lights is never straightforward. Would you take a rotated XI and a draw, or go full strength for momentum?",
+      upvotes: 61,
+      repliesCount: 28,
+      replies: [],
+    },
+    {
+      id: "to-1",
       club: "tottenham",
       authorName: "spursmatt",
       badge: "TOTTENHAM",
-      time: "Yesterday",
-      desk: "De Zerbi Tactics",
-      title: "Three signings from a title race — which three positions can we actually fix in January?",
+      time: "1m ago",
+      desk: "Transfers",
+      title: "Three signings from a title race — which three?",
       content:
         "De Zerbi said we are three signings away. We clearly need a press-resistant pivot, another left-sided defender who can invert, and a reliable secondary goalscorer. Who fits those profiles in January without paying £80m premiums?",
       upvotes: 198,
-      repliesCount: 0,
+      repliesCount: 198,
+      replies: [
+        {
+          author: "lilywhite_press",
+          badge: "TOTTENHAM",
+          time: "Just now",
+          text: "A true six who can receive on the half-turn under pressure changes everything for the full-backs.",
+          upvotes: 49,
+        },
+      ],
+    },
+    {
+      id: "to-2",
+      club: "tottenham",
+      authorName: "n17_notebook",
+      badge: "TOTTENHAM",
+      time: "31m ago",
+      desk: "Tactics",
+      title: "De Zerbi's full-backs: brave, or reckless?",
+      content:
+        "Progressive passes are up by 14 per 90 since the switch, but transitions down our flanks are conceding big chances. Where is the balance?",
+      upvotes: 112,
+      repliesCount: 77,
+      replies: [],
+    },
+    {
+      id: "to-3",
+      club: "tottenham",
+      authorName: "lane_faithful",
+      badge: "TOTTENHAM",
+      time: "1h ago",
+      desk: "Matchday",
+      title: "Carabao quarter-final: rotate, or go strong?",
+      content:
+        "With the semi-final within touching distance, there is no excuse to rest key starters in front of a home crowd.",
+      upvotes: 95,
+      repliesCount: 39,
+      replies: [],
+    },
+    {
+      id: "to-4",
+      club: "tottenham",
+      authorName: "xg_spurs",
+      badge: "TOTTENHAM",
+      time: "4h ago",
+      desk: "Data",
+      title: "Progression is up. Is control actually down?",
+      content:
+        "Our verticality metrics have spiked, yet final-third rest-possession has dipped by 6%. Let's look at the zone 14 numbers.",
+      upvotes: 67,
+      repliesCount: 25,
       replies: [],
     },
     {
@@ -142,14 +296,16 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
 
   const [posts, setPosts] = useState<Post[]>(initialPosts);
 
-  // Automatically select the club when ?club=arsenal or initialClub is present
+  // Automatically select the club and optional thread when ?club= or ?thread= or initialClub is present
   useEffect(() => {
     const club = (searchParams.get("club") || initialClub)?.toLowerCase();
+    const thread = searchParams.get("thread");
     if (club && ["arsenal", "chelsea", "tottenham"].includes(club)) {
       setActiveClub(club);
     } else if (!club) {
       setActiveClub("all");
     }
+    setSelectedThreadId(thread || null);
   }, [searchParams, initialClub]);
 
   const handlePostSubmit = (e: React.FormEvent) => {
@@ -216,10 +372,12 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
     setLoginModalOpen(false);
   };
 
-  const filteredPosts = posts.filter((p) => {
-    if (activeClub === "all") return true;
-    return p.club === activeClub || p.club === "all";
-  });
+  const filteredPosts = selectedThreadId
+    ? posts.filter((p) => p.id === selectedThreadId)
+    : posts.filter((p) => {
+        if (activeClub === "all") return true;
+        return p.club === activeClub || p.club === "all";
+      });
 
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 py-8">
@@ -281,9 +439,13 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
         ].map((c) => (
           <button
             key={c.key}
-            onClick={() => setActiveClub(c.key)}
+            onClick={() => {
+              setSelectedThreadId(null);
+              setActiveClub(c.key);
+              router.push(c.key === "all" ? "/community" : `/community/${c.key}`);
+            }}
             className={`shrink-0 px-3.5 py-1.5 rounded-xs transition-colors cursor-pointer text-xs ${
-              activeClub === c.key
+              activeClub === c.key && !selectedThreadId
                 ? "bg-navy text-white font-black shadow-xs"
                 : "bg-surface hover:bg-gray-200 text-ink"
             }`}
@@ -297,8 +459,28 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Posts Feed (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Post Creation Box with Login Gate */}
-          <div className="bg-surface border border-hairline p-4 rounded-xs">
+          {selectedThreadId ? (
+            <div className="flex items-center justify-between pb-3 border-b border-hairline">
+              <Link
+                href={activeClub === "all" ? "/community" : `/community/${activeClub}`}
+                onClick={() => setSelectedThreadId(null)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-navy hover:text-indigo transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>
+                  Back to{" "}
+                  {activeClub === "all"
+                    ? "All Rooms"
+                    : `${activeClub.charAt(0).toUpperCase() + activeClub.slice(1)} Room`}
+                </span>
+              </Link>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted">
+                Direct Thread View
+              </span>
+            </div>
+          ) : (
+            /* Post Creation Box with Login Gate */
+            <div className="bg-surface border border-hairline p-4 rounded-xs">
             <div className="flex items-center gap-3 mb-2">
               <span className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-bold text-xs shrink-0">
                 {isSubscriber ? subscriberName.charAt(0).toUpperCase() : <Lock className="w-4 h-4 text-ember" />}
@@ -343,6 +525,7 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               </button>
             </div>
           </div>
+          )}
 
           {/* Posts List */}
           {filteredPosts.map((post) => (
@@ -363,7 +546,16 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               </div>
 
               <h2 className="font-headline font-bold text-base sm:text-lg text-ink leading-snug">
-                {post.title}
+                {selectedThreadId ? (
+                  post.title
+                ) : (
+                  <Link
+                    href={`/community?club=${post.club === "all" ? activeClub : post.club}&thread=${post.id}`}
+                    className="hover:text-indigo transition-colors"
+                  >
+                    {post.title}
+                  </Link>
+                )}
               </h2>
 
               <p className="text-xs sm:text-sm text-[#333] leading-relaxed">

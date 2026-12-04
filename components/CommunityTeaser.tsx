@@ -171,9 +171,9 @@ export default function CommunityTeaser({ posts }: { posts?: any }) {
             className="min-w-[260px] xs:min-w-[280px] sm:min-w-0 snap-start flex-1 border border-hairline rounded-xl p-5 sm:p-6 lg:p-7 bg-white flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
           >
             <div>
-              {/* Room Header with Club Name, Online Count, and Open Room Action */}
-              <div className="pb-3 border-b border-hairline mb-4">
-                <div className="flex items-center justify-between mb-2">
+              {/* Room Header with Club Name and Online Count */}
+              <div className="pb-3 border-b border-hairline mb-3">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className={`w-3.5 h-[3px] ${room.color}`}></span>
                     <span className="font-display font-black text-sm uppercase tracking-wider text-navy">
@@ -185,21 +185,17 @@ export default function CommunityTeaser({ posts }: { posts?: any }) {
                     <span>{room.online} online</span>
                   </div>
                 </div>
-                {/* Action moved into the rectangular header bar, above discussion threads */}
-                <Link
-                  href={`/community?club=${room.club}`}
-                  className="text-xs sm:text-[13px] font-bold text-[#2B4BC4] hover:underline flex items-center justify-between group pt-1 border-t border-hairline/50"
-                  title={`Open ${room.name} Room in Community Hub`}
-                >
-                  <span>Open the {room.name.charAt(0) + room.name.slice(1).toLowerCase()} room</span>
-                  <span className="text-sm sm:text-base group-hover:translate-x-1 transition-transform font-bold">→</span>
-                </Link>
               </div>
 
-              {/* Threads List */}
-              <div className="space-y-4.5 divide-y divide-hairline">
-                {room.threads.map((t, idx) => (
-                  <div key={t.id} className={idx > 0 ? "pt-4" : ""}>
+              {/* Individual Clickable Discussion Cards */}
+              <div className="divide-y divide-hairline">
+                {room.threads.map((t) => (
+                  <Link
+                    key={t.id}
+                    href={`/community?club=${room.club}&thread=${t.id}`}
+                    className="block py-3.5 px-2 -mx-2 rounded-lg hover:bg-slate-50/90 transition-colors group/thread cursor-pointer"
+                    title={`Open conversation: ${t.title}`}
+                  >
                     <div className="flex items-center gap-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted">
                       <span>{t.cat}</span>
                       {t.hot && (
@@ -208,27 +204,24 @@ export default function CommunityTeaser({ posts }: { posts?: any }) {
                         </span>
                       )}
                     </div>
-                    <Link
-                      href={`/community?club=${room.club}`}
-                      className="font-headline font-bold text-sm sm:text-[14px] lg:text-[14.5px] text-ink hover:text-indigo transition-colors leading-snug block mb-1.5"
-                    >
+                    <span className="font-headline font-bold text-sm sm:text-[14px] lg:text-[14.5px] text-ink group-hover/thread:text-indigo transition-colors leading-snug block mb-1.5">
                       {t.title}
-                    </Link>
+                    </span>
                     <div className="flex items-center gap-2 text-[10px] text-muted font-medium">
                       <span className="flex items-center gap-1">
                         <MessageSquare className="w-2.5 h-2.5 opacity-60" />
                         {t.replies}
                       </span>
                       <span>·</span>
-                      <Link href={`/community?club=${room.club}`} className="hover:text-indigo hover:underline cursor-pointer">{t.time}</Link>
+                      <span className="group-hover/thread:text-indigo transition-colors">{t.time}</span>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
 
-            {/* Say something... input field matching Images 2 & 3 */}
-            <div className="pt-3 border-t border-hairline mt-4">
+            {/* Bottom Area: Say something input + Main Club Room Button at VERY BOTTOM */}
+            <div className="pt-3 border-t border-hairline mt-4 space-y-3">
               <div
                 onClick={() => handleOpenLogin(room.name)}
                 className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-hairline rounded-full cursor-pointer transition-colors"
@@ -239,6 +232,15 @@ export default function CommunityTeaser({ posts }: { posts?: any }) {
                 </span>
                 <span className="text-xs text-gray-400 font-normal">Say something...</span>
               </div>
+
+              <Link
+                href={`/community/${room.club}`}
+                className="w-full py-2.5 px-3.5 rounded-lg border border-hairline bg-surface hover:bg-navy hover:text-white hover:border-navy text-xs sm:text-[13px] font-bold text-navy flex items-center justify-between group/btn transition-colors"
+                title={`Open the ${room.name.charAt(0) + room.name.slice(1).toLowerCase()} Room`}
+              >
+                <span>Open the {room.name.charAt(0) + room.name.slice(1).toLowerCase()} Room</span>
+                <span className="text-sm sm:text-base group-hover/btn:translate-x-1 transition-transform font-bold">→</span>
+              </Link>
             </div>
           </div>
         ))}
