@@ -484,7 +484,7 @@ export default function Header() {
             <img
               src="/tagline-clean.png"
               alt="One City. Three Clubs. Endless Passion."
-              className="w-[clamp(300px,27vw,430px)] 2xl:w-[clamp(440px,31vw,620px)] h-auto object-contain select-none pointer-events-none"
+              className="w-[clamp(285px,24vw,430px)] 2xl:w-[clamp(440px,29.5vw,560px)] h-auto object-contain select-none pointer-events-none"
             />
           </div>
 
