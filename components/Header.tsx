@@ -123,7 +123,7 @@ export default function Header() {
               <img
                 src="/logo.png"
                 alt="Three Points London"
-                className="h-5 2xl:h-6 w-auto object-contain cursor-pointer"
+                className="h-[18px] xl:h-5 2xl:h-6 w-auto object-contain cursor-pointer"
               />
             </Link>
           </div>
@@ -479,12 +479,12 @@ export default function Header() {
             </div>
           </nav>
 
-          {/* 3. Official Tagline (Scaled +20% proportionally and equally spaced) */}
+          {/* 3. Official Tagline (Fluid proportional scaling across all desktop/MacBook/iMac widths) */}
           <div className="hidden xl:flex items-center justify-center shrink-0">
             <img
               src="/tagline-clean.png"
               alt="One City. Three Clubs. Endless Passion."
-              className="h-[14px] min-[1360px]:h-[15.5px] min-[1440px]:h-[16.5px] 2xl:h-[22px] w-auto object-contain select-none pointer-events-none"
+              className="w-[clamp(300px,27vw,430px)] 2xl:w-[clamp(440px,31vw,620px)] h-auto object-contain select-none pointer-events-none"
             />
           </div>
 
