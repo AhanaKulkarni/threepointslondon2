@@ -32,14 +32,22 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://threepointslondon.com"),
+  metadataBase: new URL("https://www.threepointslondon.com"),
   title: "Three Points London | Independent coverage of Arsenal, Chelsea and Tottenham",
   description:
     "Independent football journalism covering Arsenal, Chelsea, and Tottenham Hotspur. Data-led features, tactical analysis, academy reporting, and transfer investigations.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/icon.png",
+  },
   openGraph: {
     title: "Three Points London | Arsenal, Chelsea and Tottenham",
     description: "One city. Three clubs. One newsroom that covers nothing else.",
-    url: "https://threepointslondon.com",
+    url: "https://www.threepointslondon.com",
     siteName: "Three Points London",
     locale: "en_GB",
     type: "website",
@@ -69,8 +77,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "NewsMediaOrganization",
               name: "Three Points London",
-              url: "https://threepointslondon.com",
-              logo: "https://threepointslondon.com/logo.png",
+              url: "https://www.threepointslondon.com",
+              logo: "https://www.threepointslondon.com/logo.png",
               foundingDate: "2026",
               sameAs: [
                 "https://x.com/3pointslondon",

@@ -5,6 +5,7 @@ import { ShieldCheck, Mail, ArrowRight, Award, BookOpen } from "lucide-react";
 export const metadata = {
   title: "The Editorial Team | Three Points London",
   description: "Meet the journalists, tacticians, and data analysts powering Three Points London's independent coverage of Arsenal, Chelsea, and Tottenham Hotspur.",
+  alternates: { canonical: "/about/team" },
 };
 
 export default function TeamPage() {

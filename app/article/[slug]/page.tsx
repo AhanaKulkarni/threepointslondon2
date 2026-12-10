@@ -20,9 +20,13 @@ export async function generateMetadata({ params }: ArticlePageProps) {
   return {
     title: `${article.title} | Three Points London`,
     description: article.excerpt,
+    alternates: {
+      canonical: `/article/${slug}`,
+    },
     openGraph: {
       title: article.title,
       description: article.excerpt,
+      url: `/article/${slug}`,
       type: "article",
       images: article.imageUrl ? [article.imageUrl] : [],
       publishedTime: article.publishedAt,

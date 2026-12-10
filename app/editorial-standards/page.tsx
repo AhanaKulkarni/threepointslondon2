@@ -5,6 +5,7 @@ import AdSlot from "@/components/AdSlot";
 export const metadata = {
   title: "Editorial Standards & AI Policy | Three Points London",
   description: "Editorial guidelines, attribution policies, and AI standards for Three Points London.",
+  alternates: { canonical: "/editorial-standards" },
 };
 
 export default function EditorialStandardsPage() {

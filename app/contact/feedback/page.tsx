@@ -5,6 +5,7 @@ import { ShieldCheck, Mail, ArrowRight, CheckCircle2 } from "lucide-react";
 export const metadata = {
   title: "Corrections & Feedback | Three Points London",
   description: "Report an issue, request a correction, or provide editorial feedback to the Three Points London newsroom.",
+  alternates: { canonical: "/contact/feedback" },
 };
 
 export default function FeedbackPage() {

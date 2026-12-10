@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticles, getSiteData } from "@/lib/store";
@@ -9,6 +10,27 @@ interface AuthorPageProps {
 }
 
 export const revalidate = 0;
+
+export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const siteData = getSiteData();
+  const author = siteData.authors.find((a) => a.slug === slug);
+  if (!author) {
+    return { title: "Author Not Found | Three Points London" };
+  }
+  return {
+    title: `${author.name} — ${author.role} | Three Points London`,
+    description: author.bio,
+    alternates: {
+      canonical: `/author/${slug}`,
+    },
+    openGraph: {
+      title: `${author.name} | Three Points London`,
+      description: author.bio,
+      url: `/author/${slug}`,
+    },
+  };
+}
 
 export default async function AuthorPage({ params }: AuthorPageProps) {
   const { slug } = await params;

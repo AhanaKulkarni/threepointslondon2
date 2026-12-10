@@ -1,6 +1,15 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
 import { getArticles, getSiteData } from "@/lib/store";
 import ClubHubView from "@/components/ClubHubView";
+
+export const metadata: Metadata = {
+  title: "Tottenham News, Tactics & Transfers | Three Points London",
+  description: "Tactics, data-led reporting, and recruitment strategy on Tottenham from Tottenham Hotspur Way.",
+  alternates: {
+    canonical: "/tottenham",
+  },
+};
 
 export const revalidate = 0;
 

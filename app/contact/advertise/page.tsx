@@ -5,6 +5,7 @@ import { Megaphone, Mail, ArrowRight, BarChart3, CheckCircle2 } from "lucide-rea
 export const metadata = {
   title: "Advertise & Partnerships | Three Points London",
   description: "Reach an engaged, high-income audience of dedicated London football supporters through high-impact sponsorships and commercial partnerships.",
+  alternates: { canonical: "/contact/advertise" },
 };
 
 export default function AdvertisePage() {

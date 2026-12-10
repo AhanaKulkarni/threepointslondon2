@@ -7,6 +7,7 @@ import { ShieldCheck, BookOpen, BarChart3, Lock, ExternalLink, ArrowRight } from
 export const metadata = {
   title: "About Us · Editorial & Administration | Three Points London",
   description: "One city. Three clubs. One newsroom that covers nothing else. Three Points London is an independent publication covering Arsenal, Chelsea, and Tottenham Hotspur.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

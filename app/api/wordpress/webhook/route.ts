@@ -21,12 +21,13 @@ export async function POST(req: NextRequest) {
     const slug = body.post?.post_name || body.slug;
     const club = body.club || "arsenal";
 
-    // Revalidate paths immediately
+    // Revalidate paths immediately (including sitemap.xml for publish/unpublish/delete)
     revalidatePath("/");
     revalidatePath("/arsenal");
     revalidatePath("/chelsea");
     revalidatePath("/tottenham");
     revalidatePath("/search");
+    revalidatePath("/sitemap.xml");
 
     if (slug) {
       revalidatePath(`/article/${slug}`);

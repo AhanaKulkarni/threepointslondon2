@@ -1,0 +1,80 @@
+import type { MetadataRoute } from "next";
+import { getArticles, getSiteData } from "@/lib/store";
+
+const BASE_URL = "https://www.threepointslondon.com";
+
+export const revalidate = 60;
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const siteData = getSiteData();
+  const articles = getArticles();
+  const now = new Date();
+
+  const staticRoutes: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+    priority: number;
+  }> = [
+    { path: "/", changeFrequency: "hourly", priority: 1.0 },
+    { path: "/arsenal", changeFrequency: "hourly", priority: 0.9 },
+    { path: "/arsenal/news", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/arsenal/transfers", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/arsenal/matchday", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/arsenal/features", changeFrequency: "daily", priority: 0.8 },
+    { path: "/chelsea", changeFrequency: "hourly", priority: 0.9 },
+    { path: "/chelsea/news", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/chelsea/transfers", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/chelsea/matchday", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/chelsea/features", changeFrequency: "daily", priority: 0.8 },
+    { path: "/tottenham", changeFrequency: "hourly", priority: 0.9 },
+    { path: "/tottenham/news", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/tottenham/transfers", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/tottenham/matchday", changeFrequency: "hourly", priority: 0.8 },
+    { path: "/tottenham/features", changeFrequency: "daily", priority: 0.8 },
+    { path: "/features", changeFrequency: "daily", priority: 0.8 },
+    { path: "/community", changeFrequency: "hourly", priority: 0.7 },
+    { path: "/community/arsenal", changeFrequency: "hourly", priority: 0.7 },
+    { path: "/community/chelsea", changeFrequency: "hourly", priority: 0.7 },
+    { path: "/community/tottenham", changeFrequency: "hourly", priority: 0.7 },
+    { path: "/about", changeFrequency: "monthly", priority: 0.5 },
+    { path: "/about/team", changeFrequency: "monthly", priority: 0.5 },
+    { path: "/about/vision", changeFrequency: "monthly", priority: 0.5 },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.4 },
+    { path: "/contact/advertise", changeFrequency: "monthly", priority: 0.4 },
+    { path: "/contact/feedback", changeFrequency: "monthly", priority: 0.4 },
+    { path: "/contact/write", changeFrequency: "monthly", priority: 0.4 },
+    { path: "/corrections", changeFrequency: "monthly", priority: 0.3 },
+    { path: "/editorial-standards", changeFrequency: "monthly", priority: 0.3 },
+  ];
+
+  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((r) => ({
+    url: `${BASE_URL}${r.path === "/" ? "" : r.path}`,
+    lastModified: now,
+    changeFrequency: r.changeFrequency,
+    priority: r.priority,
+  }));
+
+  const authorEntries: MetadataRoute.Sitemap = (siteData.authors || [])
+    .filter((a) => Boolean(a.slug))
+    .map((a) => ({
+      url: `${BASE_URL}/author/${a.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
+
+  const articleEntries: MetadataRoute.Sitemap = articles
+    .filter((a) => {
+      if (!a.slug) return false;
+      const status = (a as unknown as { status?: string }).status;
+      return !status || status === "publish" || status === "published";
+    })
+    .map((a) => ({
+      url: `${BASE_URL}/article/${a.slug}`,
+      lastModified: a.updatedAt ? new Date(a.updatedAt) : new Date(a.publishedAt),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
+
+  return [...staticEntries, ...authorEntries, ...articleEntries];
+}

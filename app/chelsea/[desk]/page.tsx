@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getArticles, getSiteData } from "@/lib/store";
 import ClubHubView from "@/components/ClubHubView";
@@ -6,6 +7,23 @@ import ClubHubView from "@/components/ClubHubView";
 export const revalidate = 0;
 
 const VALID_DESKS = ["news", "transfers", "matchday", "features"];
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ desk: string }>;
+}): Promise<Metadata> {
+  const { desk } = await params;
+  const lower = desk.toLowerCase();
+  const label = lower.charAt(0).toUpperCase() + lower.slice(1);
+  return {
+    title: `Chelsea ${label} | Three Points London`,
+    description: `Independent Chelsea ${lower} coverage, tactical analysis, and reporting from Three Points London.`,
+    alternates: {
+      canonical: `/chelsea/${lower}`,
+    },
+  };
+}
 
 export default async function ChelseaDeskPage({
   params,

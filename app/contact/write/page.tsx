@@ -5,6 +5,7 @@ import { PenTool, Mail, ArrowRight, BookOpen } from "lucide-react";
 export const metadata = {
   title: "Write For Us · Pitching Guidelines | Three Points London",
   description: "Pitch the Three Points London newsdesk. We commission original tactical reporting, data investigations, and deep features across Arsenal, Chelsea, and Tottenham Hotspur.",
+  alternates: { canonical: "/contact/write" },
 };
 
 export default function WriteForUsPage() {

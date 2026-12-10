@@ -4,6 +4,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Corrections Log | Three Points London",
   description: "Public transparency log of corrections across Arsenal, Chelsea, and Tottenham reporting.",
+  alternates: { canonical: "/corrections" },
 };
 
 export default function CorrectionsPage() {

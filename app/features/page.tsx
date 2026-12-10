@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Data-Led Features | Three Points London",
   description:
     "Tactical analytics, financial sustainability breakdowns, and proprietary metrics for Arsenal, Chelsea, and Tottenham Hotspur.",
+  alternates: { canonical: "/features" },
 };
 
 export default function FeaturesPage() {
