@@ -44,9 +44,13 @@ export default function VisionPage() {
 
         <p>
           No publication can report certainty every time; football, by its nature, runs on sourcing, not statute. What separates credible journalism from noise is not the promise of infallibility but the discipline of judgment, knowing which lines deserve to be trusted, corroborating them across independent sources wherever possible.
-          <br />
+        </p>
+
+        <p>
           That discipline is something I&apos;ve spent nearly six years building long before this project existed. It is worth noting that Three Points London will continue to rely on reporters close to the ground in London, feeding the day-to-day transfer and news lines that keep supporters informed in real time.
-          <br />
+        </p>
+
+        <p>
           However, every line is weighed, not just relayed. This is a one-stop destination for a reliable, rigorously corroborated roundup of everything being said in and around Arsenal, Chelsea and Tottenham, built by a team who believe football deserves journalism as serious as the game itself.
         </p>
 
