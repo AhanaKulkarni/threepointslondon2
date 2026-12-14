@@ -110,7 +110,7 @@ export default function Header() {
 
       {/* 2. Desktop Masthead (4 distinct elements with mathematically equal spacing: Logo, Nav, Tagline, Socials) */}
       <div className="hidden xl:flex w-full items-center min-h-[58px] border-b border-hairline/60 bg-white">
-        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-5 xl:px-5 2xl:px-10 py-2.5 flex items-center justify-between gap-2 2xl:gap-4">
+        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-5 xl:px-5 2xl:px-8 py-2.5 flex items-center justify-between gap-2 2xl:gap-4">
           
           {/* 1. Main Brand Logo */}
           <div className="flex items-center shrink-0">
@@ -123,13 +123,13 @@ export default function Header() {
               <img
                 src="/logo.png"
                 alt="Three Points London"
-                className="h-[17px] xl:h-[18px] 2xl:h-6 w-auto object-contain cursor-pointer"
+                className="h-[17px] xl:h-[18px] 2xl:h-[22px] w-auto object-contain cursor-pointer"
               />
             </Link>
           </div>
 
           {/* 2. Desktop Navigation (All menu options as ONE single unit) */}
-          <nav className="flex items-center gap-0.5 xl:gap-1 2xl:gap-2.5 font-bold text-[12px] xl:text-[12.5px] 2xl:text-[14px] text-ink shrink-0">
+          <nav className="flex items-center gap-0.5 xl:gap-1 2xl:gap-2 font-bold text-[12px] xl:text-[12.5px] 2xl:text-[13.5px] text-ink shrink-0">
             {/* 1. About */}
             <div
               className="relative flex items-center py-2"
@@ -479,12 +479,12 @@ export default function Header() {
             </div>
           </nav>
 
-          {/* 3. Official Tagline (Fluid proportional scaling with generous breathing room) */}
+          {/* 3. Official Tagline (Compact fluid scaling so all 4 socials never clip at 1280px-1536px+) */}
           <div className="hidden xl:flex items-center justify-center shrink-0">
             <img
               src="/tagline-clean.png"
               alt="One City. Three Clubs. Endless Passion."
-              className="w-[clamp(245px,21vw,380px)] 2xl:w-[clamp(420px,28vw,540px)] h-auto object-contain select-none pointer-events-none"
+              className="w-[clamp(220px,19vw,320px)] 2xl:w-[clamp(290px,21vw,440px)] h-auto object-contain select-none pointer-events-none"
             />
           </div>
 
