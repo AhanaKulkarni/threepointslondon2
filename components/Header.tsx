@@ -175,7 +175,7 @@ export default function Header() {
                       href="/editorial-standards"
                       className="block px-3.5 py-2 text-xs font-semibold hover:bg-surface hover:text-indigo"
                     >
-                      Editorial standards
+                      Editorial Standards
                     </Link>
                   </div>
                 </div>
@@ -543,7 +543,7 @@ export default function Header() {
                     Founder's Vision
                   </Link>
                   <Link href="/editorial-standards" className="block py-1 hover:text-indigo">
-                    Editorial standards
+                    Editorial Standards
                   </Link>
                 </div>
               )}

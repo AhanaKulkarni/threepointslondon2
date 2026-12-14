@@ -179,7 +179,7 @@ export default function Footer() {
                 </li>
                 <li>
                   <Link href="/editorial-standards" className="hover:text-white transition-colors">
-                    Editorial standards
+                    Editorial Standards
                   </Link>
                 </li>
                 <li>
