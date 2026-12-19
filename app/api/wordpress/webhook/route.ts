@@ -21,12 +21,14 @@ export async function POST(req: NextRequest) {
     const slug = body.post?.post_name || body.slug;
     const club = body.club || "arsenal";
 
-    // Revalidate paths immediately (including sitemap.xml for publish/unpublish/delete)
+    // Revalidate paths immediately (including club/desk hubs, tag archives, and sitemap.xml)
     revalidatePath("/");
-    revalidatePath("/arsenal");
-    revalidatePath("/chelsea");
-    revalidatePath("/tottenham");
+    revalidatePath("/arsenal", "layout");
+    revalidatePath("/chelsea", "layout");
+    revalidatePath("/tottenham", "layout");
+    revalidatePath("/features");
     revalidatePath("/search");
+    revalidatePath("/tag", "layout");
     revalidatePath("/sitemap.xml");
 
     if (slug) {

@@ -1,10 +1,11 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getArticles, getSiteData } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
+import { fetchClubFootballData } from "@/lib/api-football";
 import ClubHubView from "@/components/ClubHubView";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 const VALID_DESKS = ["news", "transfers", "matchday", "features"];
 
@@ -35,8 +36,8 @@ export default async function TottenhamDeskPage({
     notFound();
   }
 
-  const articles = getArticles("tottenham");
-  const siteData = getSiteData();
+  const articles = await getHybridArticles("tottenham");
+  const liveStandings = await fetchClubFootballData("tottenham");
 
   return (
     <Suspense fallback={<div className="p-8 text-center text-gray-400">Loading Tottenham {desk}...</div>}>
@@ -46,7 +47,7 @@ export default async function TottenhamDeskPage({
         tagline="Tactics, data-led reporting, and recruitment strategy from Tottenham Hotspur Way."
         themeColor="text-[#24376B]"
         borderColor="border-[#24376B]"
-        standings={siteData.standings.tottenham}
+        standings={liveStandings}
         articles={articles}
         initialDesk={desk}
       />

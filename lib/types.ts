@@ -18,6 +18,14 @@ export interface Author {
   writingSince: string;
 }
 
+export interface ArticleTag {
+  id: number;
+  name: string;
+  slug: string;
+  count?: number;
+  description?: string;
+}
+
 export interface Article {
   id: string;
   slug: string;
@@ -37,6 +45,7 @@ export interface Article {
   imageUrl?: string;
   imageCaption?: string;
   subDesk?: string; // e.g. "DATA ANALYSIS", "INVESTIGATION", "ACADEMY", "INTERVIEW"
+  tags?: ArticleTag[];
   isAutoIngested?: boolean;
   sourceUrl?: string;
   sourceName?: string;
@@ -102,24 +111,72 @@ export interface CommunityReply {
   upvotes: number;
 }
 
+export interface MatchEvent {
+  elapsed: number;
+  extra?: number | null;
+  teamId: number;
+  teamName: string;
+  player: string;
+  assist?: string | null;
+  type: string; // "Goal" | "Card" | "subst" | "Var"
+  detail: string; // "Normal Goal" | "Yellow Card" | "Red Card" | "Substitution 1" | etc.
+}
+
+export interface MatchStatPair {
+  type: string;
+  home: string | number | null;
+  away: string | number | null;
+}
+
 export interface MatchResult {
   id: string;
+  fixtureId?: number;
   opponent: string;
   venueType: "H" | "A";
   result: "W" | "L" | "D";
   score: string;
   date: string;
   competition?: string;
+  round?: string;
+  venue?: string;
+  statusShort?: string;
+  homeTeam?: string;
+  awayTeam?: string;
+  homeScore?: number | null;
+  awayScore?: number | null;
+  events?: MatchEvent[];
+  statistics?: MatchStatPair[];
 }
 
 export interface UpcomingFixture {
   id: string;
+  fixtureId?: number;
   opponent: string;
   venueType: "H" | "A";
   date: string;
   time: string;
+  timestamp?: number;
   competition: string;
+  round?: string;
   venue: string;
+  statusShort?: string;
+  statusLong?: string;
+}
+
+export interface LeagueTableRow {
+  rank: number;
+  teamId: number;
+  teamName: string;
+  clubSlug?: "arsenal" | "chelsea" | "tottenham";
+  played: number;
+  win: number;
+  draw: number;
+  loss: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  points: number;
+  form?: string;
 }
 
 export interface ScorelineComparison {
@@ -138,30 +195,51 @@ export interface ClubStandings {
   points: number;
   inGameUpdate?: string;
   played?: number;
+  won?: number;
+  drawn?: number;
+  lost?: number;
   goalDifference?: number;
+  form?: string;
+  source?: "api-football" | "unavailable";
+  error?: string;
   liveMatch?: {
+    fixtureId?: number;
     status: string;
+    statusShort?: string;
     minute?: string;
+    elapsed?: number | null;
     homeTeam: string;
     awayTeam: string;
     homeScore: number;
     awayScore: number;
     competition?: string;
+    venue?: string;
+    events?: MatchEvent[];
+    statistics?: MatchStatPair[];
   };
-  nextMatch: {
+  nextMatch?: {
+    fixtureId?: number;
     opponent: string;
     date: string;
     competition: string;
+    round?: string;
     venue: string;
+    statusShort?: string;
   };
-  lastMatch: {
+  lastMatch?: {
+    fixtureId?: number;
     opponent: string;
     result: string;
     score: string;
+    date?: string;
+    competition?: string;
+    events?: MatchEvent[];
+    statistics?: MatchStatPair[];
   };
   recentResults?: MatchResult[];
   upcomingFixtures?: UpcomingFixture[];
   scorelineComparisons?: ScorelineComparison[];
+  leagueTable?: LeagueTableRow[];
 }
 
 export interface SiteData {

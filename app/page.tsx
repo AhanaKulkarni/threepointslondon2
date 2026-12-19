@@ -6,7 +6,11 @@ import MostRead from "@/components/MostRead";
 import NumbersBand from "@/components/NumbersBand";
 import CommunityTeaser from "@/components/CommunityTeaser";
 import EditorialGraphic from "@/components/EditorialGraphic";
+import LiveMatchDesk from "@/components/LiveMatchDesk";
 import { getSiteData } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
+import { fetchAllClubsFootballData } from "@/lib/api-football";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: {
@@ -14,10 +18,16 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 0;
+export const revalidate = 60;
 
-export default function HomePage() {
+export default async function HomePage() {
   const siteData = getSiteData();
+  const [footballData, allArticles] = await Promise.all([
+    fetchAllClubsFootballData(),
+    getHybridArticles(),
+  ]);
+  const localSlugs = new Set(siteData.articles.map((a) => a.slug));
+  const wpNewArticles = allArticles.filter((a) => !localSlugs.has(a.slug)).slice(0, 6);
 
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-3 pb-8 space-y-8 overflow-x-hidden">
@@ -305,6 +315,72 @@ export default function HomePage() {
           label={"AD — 320×100 · UNIT 1 OF 2\nFIRST AD, BELOW FOUR STORIES"}
         />
       </div>
+
+      {/* ========================================================
+          2B. NEWLY PUBLISHED WORDPRESS COVERAGE (Only when WP has new posts)
+         ======================================================== */}
+      {wpNewArticles.length > 0 && (
+        <section className="w-full">
+          <div className="flex items-center gap-4 mb-4">
+            <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
+              LATEST FROM THE NEWSROOM
+            </h2>
+            <div className="h-[1px] bg-hairline flex-1"></div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-8">
+            {wpNewArticles.map((article) => {
+              const dashColor =
+                article.club === "arsenal"
+                  ? "bg-[#E8192C]"
+                  : article.club === "chelsea"
+                    ? "bg-[#1C6BB0]"
+                    : "bg-[#24376B]";
+              return (
+                <Link
+                  key={article.id}
+                  href={`/article/${article.slug}`}
+                  className="group bg-white border border-hairline rounded-xs overflow-hidden flex flex-col hover:border-navy transition-colors"
+                >
+                  {article.imageUrl && (
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-surface">
+                      <img
+                        src={article.imageUrl}
+                        alt={article.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                      />
+                    </div>
+                  )}
+                  <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-muted">
+                        <span className={`inline-block w-3 h-[2px] ${dashColor}`} />
+                        <span>{article.club}</span>
+                        <span>·</span>
+                        <span>{article.desk}</span>
+                      </div>
+                      <h3 className="font-headline font-bold text-base text-ink group-hover:text-indigo leading-snug">
+                        {article.title}
+                      </h3>
+                      {article.excerpt && (
+                        <p className="font-body text-xs text-muted line-clamp-2 leading-relaxed">
+                          {article.excerpt}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-[12px] text-muted font-medium pt-2 border-t border-hairline flex items-center justify-between">
+                      <span>{article.authorName}</span>
+                      <span>
+                        {formatDate(article.publishedAt)} · {article.readTime}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ========================================================
           3. THE THREE DESKS (Desktop & Mobile - Images 1 & 5)
@@ -757,6 +833,11 @@ export default function HomePage() {
           4. THE NUMBERS BEHIND THE FOOTBALL (Image 2)
          ======================================================== */}
       <NumbersBand stats={siteData.dataStats} />
+
+      {/* ========================================================
+          4B. LIVE MATCH CENTRE, FIXTURES & PREMIER LEAGUE TABLE
+         ======================================================== */}
+      <LiveMatchDesk club="all" standings={footballData.standings} />
 
       {/* ========================================================
           5. MOST READ SECTION + 300x600 HALF-PAGE AD (Image 2)

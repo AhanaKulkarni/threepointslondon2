@@ -1,7 +1,8 @@
-import React from "react";
+import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticleBySlug, getArticles, getSiteData, recordArticleView } from "@/lib/store";
+import { getArticleBySlug, getSiteData, recordArticleView } from "@/lib/store";
+import { enrichArticleWithWordPressTags, fetchWordPressPostBySlug, getHybridArticles } from "@/lib/wordpress";
 import AdSlot from "@/components/AdSlot";
 import { formatDate, getClubBorderClass, getClubTextClass } from "@/lib/utils";
 import { Share2, Bookmark, Clock, ArrowRight, ShieldCheck, TrendingUp } from "lucide-react";
@@ -12,9 +13,17 @@ interface ArticlePageProps {
 
 export const revalidate = 0;
 
+const resolveArticleWithTags = cache(async (slug: string) => {
+  const localArticle = getArticleBySlug(slug);
+  if (localArticle) {
+    return enrichArticleWithWordPressTags(localArticle);
+  }
+  return fetchWordPressPostBySlug(slug);
+});
+
 export async function generateMetadata({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await resolveArticleWithTags(slug);
   if (!article) return { title: "Article Not Found | Three Points London" };
 
   return {
@@ -37,7 +46,7 @@ export async function generateMetadata({ params }: ArticlePageProps) {
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await resolveArticleWithTags(slug);
 
   if (!article) {
     notFound();
@@ -48,7 +57,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const siteData = getSiteData();
   const author = siteData.authors.find((a) => a.id === article.authorId) || siteData.authors[0];
-  const allArticles = getArticles();
+  const allArticles = await getHybridArticles();
 
   // Related stories (more on this)
   const moreOnThis = allArticles
@@ -371,6 +380,26 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </cite>
           </div>
 
+          {/* Article Tags */}
+          {article.tags && article.tags.length > 0 && (
+            <div className="my-8 pt-6 border-t border-hairline">
+              <span className="text-[10px] font-black uppercase tracking-wider text-muted block mb-3">
+                Topics
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {article.tags.map((tag) => (
+                  <Link
+                    key={tag.id}
+                    href={`/tag/${tag.slug}`}
+                    className="px-3 py-1.5 bg-surface border border-hairline rounded-xs text-xs font-bold text-navy hover:border-navy hover:text-navy transition-colors"
+                  >
+                    #{tag.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* End of article Ad Unit */}
           <AdSlot id="infeed_728x90" label="AD — 728×90 END OF ARTICLE · HIGHEST-COMPLETION POSITION" />
 
@@ -567,7 +596,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         {/* Right Sticky Rail */}
         <aside className="lg:col-span-4 space-y-6 sticky top-20">
           {/* Matchday Widget */}
-          {clubStanding && (
+          {clubStanding && clubStanding.nextMatch && (
             <div className="bg-surface border border-hairline p-4 rounded-xl">
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted mb-2">
                 NEXT UP · {clubStanding.nextMatch.competition}
@@ -579,12 +608,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <div className="text-xs text-muted mt-1">
                 {clubStanding.nextMatch.date} · {clubStanding.nextMatch.venue}
               </div>
-              <div className="mt-3 pt-2 border-t border-hairline flex items-center justify-between text-xs font-semibold">
-                <span>Last fixture</span>
-                <span className="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-[11px] font-bold">
-                  {clubStanding.lastMatch.score} {clubStanding.lastMatch.opponent} ({clubStanding.lastMatch.result})
-                </span>
-              </div>
+              {clubStanding.lastMatch && (
+                <div className="mt-3 pt-2 border-t border-hairline flex items-center justify-between text-xs font-semibold">
+                  <span>Last fixture</span>
+                  <span className="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-[11px] font-bold">
+                    {clubStanding.lastMatch.score} {clubStanding.lastMatch.opponent} ({clubStanding.lastMatch.result})
+                  </span>
+                </div>
+              )}
             </div>
           )}
 

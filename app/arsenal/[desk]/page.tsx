@@ -1,10 +1,11 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getArticles, getSiteData } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
+import { fetchClubFootballData } from "@/lib/api-football";
 import ClubHubView from "@/components/ClubHubView";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 const VALID_DESKS = ["news", "transfers", "matchday", "features"];
 
@@ -35,8 +36,8 @@ export default async function ArsenalDeskPage({
     notFound();
   }
 
-  const articles = getArticles("arsenal");
-  const siteData = getSiteData();
+  const articles = await getHybridArticles("arsenal");
+  const liveStandings = await fetchClubFootballData("arsenal");
 
   return (
     <Suspense fallback={<div className="p-8 text-center text-gray-400">Loading Arsenal {desk}...</div>}>
@@ -46,7 +47,7 @@ export default async function ArsenalDeskPage({
         tagline="Tactics, data, recruitment, and academy reporting from London Colney."
         themeColor="text-[#E8192C]"
         borderColor="border-[#E8192C]"
-        standings={siteData.standings.arsenal}
+        standings={liveStandings}
         articles={articles}
         initialDesk={desk}
       />

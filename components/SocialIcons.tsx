@@ -128,7 +128,7 @@ export function SocialLinksBar({
   return (
     <div className={className}>
       <a
-        href="https://x.com/3pointslondon"
+        href="https://x.com/threepointsldn"
         target="_blank"
         rel="noopener noreferrer"
         className={`${badgeClasses} text-gray-800 hover:text-white hover:bg-black hover:border-black`}
@@ -139,7 +139,7 @@ export function SocialLinksBar({
       </a>
 
       <a
-        href="https://instagram.com/3pointslondon"
+        href="https://www.instagram.com/threepointsldn/"
         target="_blank"
         rel="noopener noreferrer"
         className={`${badgeClasses} text-gray-800 hover:text-white hover:bg-gradient-to-tr hover:from-[#fdf497] hover:via-[#d6249f] hover:to-[#285AEB] hover:border-transparent`}
@@ -150,7 +150,7 @@ export function SocialLinksBar({
       </a>
 
       <a
-        href="https://facebook.com/3pointslondon"
+        href="https://www.facebook.com/profile.php?id=61593299046718"
         target="_blank"
         rel="noopener noreferrer"
         className={`${badgeClasses} text-gray-800 hover:text-white hover:bg-[#1877F2] hover:border-[#1877F2]`}
@@ -161,7 +161,7 @@ export function SocialLinksBar({
       </a>
 
       <a
-        href="https://linkedin.com/company/threepointslondon"
+        href="https://www.linkedin.com/company/three-points-london/?viewAsMember=true"
         target="_blank"
         rel="noopener noreferrer"
         className={`${badgeClasses} text-gray-800 hover:text-white hover:bg-[#0A66C2] hover:border-[#0A66C2]`}

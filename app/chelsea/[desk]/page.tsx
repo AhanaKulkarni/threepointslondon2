@@ -1,10 +1,11 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getArticles, getSiteData } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
+import { fetchClubFootballData } from "@/lib/api-football";
 import ClubHubView from "@/components/ClubHubView";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 const VALID_DESKS = ["news", "transfers", "matchday", "features"];
 
@@ -35,8 +36,8 @@ export default async function ChelseaDeskPage({
     notFound();
   }
 
-  const articles = getArticles("chelsea");
-  const siteData = getSiteData();
+  const articles = await getHybridArticles("chelsea");
+  const liveStandings = await fetchClubFootballData("chelsea");
 
   return (
     <Suspense fallback={<div className="p-8 text-center text-gray-400">Loading Chelsea {desk}...</div>}>
@@ -46,7 +47,7 @@ export default async function ChelseaDeskPage({
         tagline="Tactics, recruitment, and financial accounting from Stamford Bridge to Cobham."
         themeColor="text-[#1C6BB0]"
         borderColor="border-[#1C6BB0]"
-        standings={siteData.standings.chelsea}
+        standings={liveStandings}
         articles={articles}
         initialDesk={desk}
       />

@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getArticles, getSiteData } from "@/lib/store";
+import { getSiteData } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
 
 const BASE_URL = "https://www.threepointslondon.com";
 
 export const revalidate = 60;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteData = getSiteData();
-  const articles = getArticles();
+  const articles = await getHybridArticles();
   const now = new Date();
 
   const staticRoutes: Array<{

@@ -7,6 +7,7 @@ import { Article, ClubStandings } from "@/lib/types";
 import AdSlot from "@/components/AdSlot";
 import EditorialGraphic from "@/components/EditorialGraphic";
 import MostRead from "@/components/MostRead";
+import LiveMatchDesk from "@/components/LiveMatchDesk";
 
 interface ClubHubViewProps {
   club: "arsenal" | "chelsea" | "tottenham";
@@ -154,7 +155,7 @@ export default function ClubHubView({
                   POSITION
                 </span>
                 <span className="font-display font-black text-base sm:text-lg lg:text-xl text-white leading-none">
-                  {standings?.position || "1st"}
+                  {standings?.position || "—"}
                 </span>
               </div>
               <div className="w-[1px] h-6 bg-[#273859]"></div>
@@ -163,30 +164,36 @@ export default function ClubHubView({
                   POINTS
                 </span>
                 <span className="font-display font-black text-base sm:text-lg lg:text-xl text-white leading-none">
-                  {standings?.points || 26}
+                  {standings?.points ?? "—"}
                 </span>
               </div>
             </div>
 
-            {/* Bottom Half: In-Game Live Match Scoreline with exact 50% middle line */}
+            {/* Bottom Half: In-Game Live Match Scoreline or Match Status */}
             <div className="h-full border-t border-[#273859] flex items-center justify-center gap-2 px-3">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-              <span className="bg-[#10B981] text-white text-[9px] font-black uppercase px-1.5 py-0.5 rounded-xs tracking-wider">
-                {standings?.liveMatch?.status || "LIVE"} {standings?.liveMatch?.minute || "68'"}
-              </span>
-              <span className="font-display font-black text-xs sm:text-sm text-white tracking-tight">
-                {standings?.liveMatch
-                  ? `${standings.liveMatch.homeTeam} ${standings.liveMatch.homeScore} – ${standings.liveMatch.awayScore} ${standings.liveMatch.awayTeam}`
-                  : club === "tottenham"
-                  ? "Tottenham 3 – 1 Sporting CP"
-                  : "Arsenal 2 – 1 Chelsea"}
-              </span>
+              {standings?.liveMatch ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                  <span className="bg-[#10B981] text-white text-[9px] font-black uppercase px-1.5 py-0.5 rounded-xs tracking-wider">
+                    {standings.liveMatch.statusShort || "LIVE"} {standings.liveMatch.minute}
+                  </span>
+                  <span className="font-display font-black text-xs sm:text-sm text-white tracking-tight truncate">
+                    {standings.liveMatch.homeTeam} {standings.liveMatch.homeScore} – {standings.liveMatch.awayScore} {standings.liveMatch.awayTeam}
+                  </span>
+                </>
+              ) : (
+                <span className="text-[11px] font-mono font-semibold text-gray-300 truncate">
+                  {standings?.source === "unavailable"
+                    ? "Live match data unavailable"
+                    : "No live match in progress"}
+                </span>
+              )}
             </div>
           </div>
 
           {/* RIGHT: Recent Results & Upcoming Fixtures (4 cols - Enlarged size) */}
           <div className="lg:col-span-4 bg-[#142036]/60 border border-[#273859] rounded-xl grid grid-rows-2 h-[106px] sm:h-[114px] text-xs shadow-xs overflow-hidden">
-            {/* Top Half: Last Result & Form - Increased size */}
+            {/* Top Half: Last Result & Form */}
             <div className="h-full flex items-center justify-between gap-3 px-3.5 sm:px-4">
               <div>
                 <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase text-gray-300 block leading-none mb-1">
@@ -195,7 +202,7 @@ export default function ClubHubView({
                 <span className="font-bold text-white text-xs sm:text-sm leading-none">
                   {standings?.lastMatch
                     ? `${standings.lastMatch.score} vs ${standings.lastMatch.opponent}`
-                    : "2–0 vs Everton"}
+                    : "No recent result"}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -224,17 +231,17 @@ export default function ClubHubView({
                   NEXT FIXTURE:
                 </span>
                 <span className="font-bold text-white text-xs sm:text-sm leading-none">
-                  vs {standings?.nextMatch?.opponent || "Hull City"}
+                  {standings?.nextMatch ? `vs ${standings.nextMatch.opponent}` : "TBC"}
                 </span>
               </div>
               <div className="text-right">
                 <span className="text-[11px] sm:text-xs text-gray-200 font-bold block leading-tight">
                   <Link href={`/${club}/matchday`} className="hover:text-white underline underline-offset-2 transition-colors cursor-pointer">
-                    {standings?.nextMatch?.date || "Sat 7 Feb · 15:00 UK"}
+                    {standings?.nextMatch?.date || "Schedule TBC"}
                   </Link>
                 </span>
                 <span className="text-[9px] text-gray-400 block leading-tight mt-0.5">
-                  {standings?.nextMatch?.venue || "Emirates Stadium"}
+                  {standings?.nextMatch?.venue || "—"}
                 </span>
               </div>
             </div>
@@ -517,6 +524,9 @@ export default function ClubHubView({
             </div>
           </div>
         )}
+
+        {/* Club-Specific Live Match Centre, Fixtures, Completed Matches & Premier League Standings */}
+        <LiveMatchDesk club={club} standings={standings} />
       </div>
     </div>
   );

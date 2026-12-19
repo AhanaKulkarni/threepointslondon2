@@ -26,7 +26,7 @@ export default function Footer() {
             {/* Social Media Links with Genuine SVGs */}
             <div className="flex items-center gap-2 pt-2">
               <a
-                href="https://x.com/3pointslondon"
+                href="https://x.com/threepointsldn"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Follow on X"
@@ -35,7 +35,7 @@ export default function Footer() {
                 <XTwitterIcon size={15} />
               </a>
               <a
-                href="https://instagram.com/3pointslondon"
+                href="https://www.instagram.com/threepointsldn/"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Follow on Instagram"
@@ -44,7 +44,7 @@ export default function Footer() {
                 <InstagramIcon size={16} />
               </a>
               <a
-                href="https://linkedin.com/company/threepointslondon"
+                href="https://www.linkedin.com/company/three-points-london/?viewAsMember=true"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Follow on LinkedIn"
@@ -53,7 +53,7 @@ export default function Footer() {
                 <LinkedInIcon size={15} />
               </a>
               <a
-                href="https://facebook.com/3pointslondon"
+                href="https://www.facebook.com/profile.php?id=61593299046718"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Follow on Facebook"

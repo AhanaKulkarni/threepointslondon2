@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getArticles, addArticle } from "@/lib/store";
+import { addArticle } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const club = searchParams.get("club") || undefined;
   const desk = searchParams.get("desk") || undefined;
 
-  const articles = getArticles(club, desk);
+  const articles = await getHybridArticles(club, desk);
   return NextResponse.json({ success: true, articles });
 }
 

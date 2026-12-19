@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@3pointslondon",
+    site: "@threepointsldn",
     creator: "@vayamlahoti",
   },
 };
@@ -81,9 +81,10 @@ export default function RootLayout({
               logo: "https://www.threepointslondon.com/logo.png",
               foundingDate: "2026",
               sameAs: [
-                "https://x.com/3pointslondon",
-                "https://instagram.com/3pointslondon",
-                "https://youtube.com/@3pointslondon",
+                "https://x.com/threepointsldn",
+                "https://www.instagram.com/threepointsldn/",
+                "https://www.facebook.com/profile.php?id=61593299046718",
+                "https://www.linkedin.com/company/three-points-london/?viewAsMember=true",
               ],
             }),
           }}

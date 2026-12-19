@@ -2,7 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticles, getSiteData } from "@/lib/store";
+import { getSiteData } from "@/lib/store";
+import { getHybridArticles } from "@/lib/wordpress";
 import AdSlot from "@/components/AdSlot";
 
 interface AuthorPageProps {
@@ -41,7 +42,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
     notFound();
   }
 
-  const allArticles = getArticles();
+  const allArticles = await getHybridArticles();
   const authorArticles = allArticles.filter((a) => a.authorId === author.id);
   const featuredArticle = authorArticles[0] || allArticles[0];
   const listArticles = authorArticles.slice(1);
