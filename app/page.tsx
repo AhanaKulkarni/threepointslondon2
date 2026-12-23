@@ -28,9 +28,28 @@ export default async function HomePage() {
   ]);
   const localSlugs = new Set(siteData.articles.map((a) => a.slug));
   const wpNewArticles = allArticles.filter((a) => a.id.startsWith("wp-") && !localSlugs.has(a.slug));
-  const wpArsenal = wpNewArticles.filter((a) => a.club === "arsenal").slice(0, 3);
-  const wpChelsea = wpNewArticles.filter((a) => a.club === "chelsea").slice(0, 3);
-  const wpTottenham = wpNewArticles.filter((a) => a.club === "tottenham").slice(0, 3);
+  const heroLead = wpNewArticles[0] || null;
+  const heroHref = heroLead ? `/article/${heroLead.slug}` : "/article/the-press-is-working-the-rest-defence-is-not";
+  const heroTitle = heroLead ? heroLead.title : "The press is working. The rest-defence is not.";
+  const heroExcerpt = heroLead
+    ? heroLead.excerpt
+    : "Eleven games into the title defence, one phase of play accounts for almost all of Arsenal's rise in expected goals against — and it is not the one everyone is arguing about.";
+  const heroImage = heroLead?.imageUrl || "/articles/the-press-is-working.jpg";
+  const heroClub = heroLead ? heroLead.club.toUpperCase() : "ARSENAL";
+  const heroDesk = heroLead ? (heroLead.subDesk || heroLead.desk).toUpperCase() : "TACTICS";
+  const heroAccent =
+    heroLead?.club === "chelsea"
+      ? "bg-[#1C6BB0]"
+      : heroLead?.club === "tottenham"
+        ? "bg-[#24376B]"
+        : "bg-[#E8192C]";
+  const heroByline = heroLead ? `${heroLead.authorName} · ${heroLead.readTime}` : "Vyam Lahoti · 6 min read";
+  const heroDateLabel = heroLead ? formatDate(heroLead.publishedAt) : "2 hours ago";
+  const heroIsExclusive = heroLead ? heroLead.isExclusive : true;
+
+  const wpArsenal = wpNewArticles.filter((a) => a.club === "arsenal" && a.slug !== heroLead?.slug).slice(0, 3);
+  const wpChelsea = wpNewArticles.filter((a) => a.club === "chelsea" && a.slug !== heroLead?.slug).slice(0, 3);
+  const wpTottenham = wpNewArticles.filter((a) => a.club === "tottenham" && a.slug !== heroLead?.slug).slice(0, 3);
 
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-3 pb-8 space-y-8 overflow-x-hidden">
@@ -42,14 +61,14 @@ export default async function HomePage() {
         {/* Left: Lead Feature Card (7 cols) - Full height majestic magazine cover */}
         <div className="col-span-7 h-full flex flex-col min-h-0">
           <Link
-            href="/article/the-press-is-working-the-rest-defence-is-not"
-            title="The press is working. The rest-defence is not."
+            href={heroHref}
+            title={heroTitle}
             className="w-full h-full flex-1 relative rounded-xl overflow-hidden group shadow-2xl drop-shadow-xl border border-white/10 flex flex-col justify-end bg-slate-900 block cursor-pointer"
           >
             {/* Action Image Background */}
             <img
-              src="/articles/the-press-is-working.jpg"
-              alt="The press is working. The rest-defence is not."
+              src={heroImage}
+              alt={heroTitle}
               className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
 
@@ -60,31 +79,31 @@ export default async function HomePage() {
             {/* Text ON the Image with Dropshadow Widget Styling */}
             <div className="relative z-10 p-5 sm:p-6 lg:p-7 xl:p-8 flex flex-col justify-end pointer-events-none">
               <div className="flex items-center gap-2.5 mb-2.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-1 rounded-md tracking-wider shadow-sm">
-                  EXCLUSIVE
-                </span>
+                {heroIsExclusive && (
+                  <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-1 rounded-md tracking-wider shadow-sm">
+                    EXCLUSIVE
+                  </span>
+                )}
                 <div className="flex items-center gap-2 text-[14px] font-extrabold uppercase tracking-wider text-white">
-                  <span className="w-3.5 h-[2.5px] bg-[#E8192C] shadow-sm"></span>
-                  <span className="text-white font-black">ARSENAL</span>
+                  <span className={`w-3.5 h-[2.5px] ${heroAccent} shadow-sm`}></span>
+                  <span className="text-white font-black">{heroClub}</span>
                   <span className="text-gray-300">•</span>
-                  <span className="text-gray-200">TACTICS</span>
+                  <span className="text-gray-200">{heroDesk}</span>
                 </div>
               </div>
 
               <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-[30px] xl:text-[36px] text-white leading-tight mb-2 drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-100 transition-colors">
-                The press is working. The rest-defence is not.
+                {heroTitle}
               </h2>
 
               <p className="font-body text-xs sm:text-sm lg:text-[15px] text-gray-200 leading-snug mb-3 max-w-2xl font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] line-clamp-2">
-                Eleven games into the title defence, one phase of play accounts for almost all of
-                Arsenal's rise in expected goals against — and it is not the one everyone is arguing
-                about.
+                {heroExcerpt}
               </p>
 
               {/* Below Line with Dropshadow and Byline (Scaled +20%) */}
               <div className="pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] text-[14px] text-gray-200 font-medium flex items-center justify-between">
-                <span className="drop-shadow-md">Vyam Lahoti · 6 min read</span>
-                <span className="text-gray-200 drop-shadow-md underline underline-offset-2">2 hours ago</span>
+                <span className="drop-shadow-md">{heroByline}</span>
+                <span className="text-gray-200 drop-shadow-md underline underline-offset-2">{heroDateLabel}</span>
               </div>
             </div>
           </Link>
@@ -164,13 +183,13 @@ export default async function HomePage() {
       <section className="block lg:hidden space-y-4">
         {/* Mobile Lead Card with Direct Photo Link, Text ON Image, and Dropshadow */}
         <Link
-          href="/article/the-press-is-working-the-rest-defence-is-not"
-          title="The press is working. The rest-defence is not."
+          href={heroHref}
+          title={heroTitle}
           className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden shadow-2xl drop-shadow-xl p-5 sm:p-6 flex flex-col justify-end text-white group border border-white/10 bg-slate-900 block cursor-pointer"
         >
           <img
-            src="/articles/the-press-is-working.jpg"
-            alt="The press is working. The rest-defence is not."
+            src={heroImage}
+            alt={heroTitle}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/20 pointer-events-none" />
@@ -178,28 +197,28 @@ export default async function HomePage() {
 
           <div className="relative z-10 space-y-2 pointer-events-none">
             <div className="flex items-center gap-2.5 mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-              <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-wider shadow-sm">
-                EXCLUSIVE
-              </span>
+              {heroIsExclusive && (
+                <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-wider shadow-sm">
+                  EXCLUSIVE
+                </span>
+              )}
               <div className="flex items-center gap-2 text-[14px] font-black uppercase tracking-wider text-white">
-                <span className="w-3 h-[2px] bg-[#E8192C]"></span>
-                <span>ARSENAL · DATA</span>
+                <span className={`w-3 h-[2px] ${heroAccent}`}></span>
+                <span>{heroClub} · {heroLead ? heroDesk : "DATA"}</span>
               </div>
             </div>
 
             <h2 className="font-display font-black text-xl sm:text-2xl text-white leading-tight drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-200 transition-colors">
-              The press is working. The rest-defence is not.
+              {heroTitle}
             </h2>
 
             <p className="font-body text-xs sm:text-sm text-gray-200 leading-relaxed font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] line-clamp-2">
-              Eleven games into the title defence, one phase of play accounts for almost all of
-              Arsenal's rise in expected goals against — and it is not the one everyone is arguing
-              about.
+              {heroExcerpt}
             </p>
 
             <div className="text-[13.5px] text-gray-200 font-medium pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] flex items-center justify-between">
-              <span className="drop-shadow-md">Vayam Lahoti · 6 min read</span>
-              <span className="text-gray-200 drop-shadow-md underline underline-offset-2">2h ago</span>
+              <span className="drop-shadow-md">{heroByline}</span>
+              <span className="text-gray-200 drop-shadow-md underline underline-offset-2">{heroDateLabel}</span>
             </div>
           </div>
         </Link>
