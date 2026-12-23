@@ -46,6 +46,16 @@ export default function AdminPage() {
   const [wpTesting, setWpTesting] = useState(false);
   const [wpStatus, setWpStatus] = useState<any>(null);
 
+  // Editorial Placement Override State (Hero & Club Leads)
+  const [editorialConfig, setEditorialConfig] = useState<{
+    heroSlug: string | null;
+    clubLeads: { arsenal: string | null; chelsea: string | null; tottenham: string | null };
+  }>({
+    heroSlug: null,
+    clubLeads: { arsenal: null, chelsea: null, tottenham: null },
+  });
+  const [savingEditorial, setSavingEditorial] = useState(false);
+
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -82,23 +92,26 @@ export default function AdminPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [artRes, sponRes, tickRes, dataRes] = await Promise.all([
+      const [artRes, sponRes, tickRes, dataRes, edRes] = await Promise.all([
         fetch("/api/articles"),
         fetch("/api/sponsors"),
         fetch("/api/ticker"),
         fetch("/api/data-numbers"),
+        fetch("/api/admin/editorial"),
       ]);
 
       const artData = await artRes.json();
       const sponData = await sponRes.json();
       const tickData = await tickRes.json();
       const numData = await dataRes.json();
+      const edData = await edRes.json();
 
       if (artData.articles) setArticles(artData.articles);
       if (sponData.sponsors) setSponsors(sponData.sponsors);
       if (tickData.ticker) setTicker(tickData.ticker);
       if (numData.dataStats) setDataStats(numData.dataStats);
       if (numData.standings) setStandings(numData.standings);
+      if (edData.editorial) setEditorialConfig(edData.editorial);
     } catch (err) {
       console.error("Failed to load admin data", err);
     } finally {
@@ -615,13 +628,14 @@ export default function AdminPage() {
 
             <div className="bg-surface p-5 border border-hairline rounded-xs">
               <span className="text-[10px] font-black uppercase text-muted block mb-1">
-                TOTAL READ ENGAGEMENT
+                TRACKED ENGAGEMENT (LIVE)
               </span>
-              <span className="font-display font-black text-3xl text-navy">
-                {articles.reduce((acc, a) => acc + (a.views || 0), 0).toLocaleString()}
+              <span className="font-display font-black text-2xl text-navy block">
+                {articles.reduce((acc, a) => acc + (a.trackedViews ?? 0), 0).toLocaleString()} views ·{" "}
+                {articles.reduce((acc, a) => acc + (a.likes ?? 0), 0).toLocaleString()} likes
               </span>
               <span className="text-[11px] text-muted font-bold block mt-1">
-                Feeds "Most Read" algorithm
+                Real deduplicated reads &amp; likes (separate from historical seed)
               </span>
             </div>
           </div>
@@ -860,6 +874,86 @@ export default function AdminPage() {
             </form>
           </div>
 
+          {/* Editorial Placement Controls */}
+          <div className="bg-surface border border-hairline p-6 rounded-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-hairline pb-3">
+              <div>
+                <h3 className="font-headline font-bold text-base text-navy">
+                  Editorial Placement Overrides (Homepage Hero &amp; Three Desks)
+                </h3>
+                <p className="text-xs text-muted">
+                  Leave on Automatic to feature the latest eligible article, or pin a specific story.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingEditorial}
+                onClick={async () => {
+                  setSavingEditorial(true);
+                  try {
+                    const res = await fetch("/api/admin/editorial", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(editorialConfig),
+                    });
+                    if (res.ok) notify("Editorial placement saved & homepage revalidated.");
+                  } finally {
+                    setSavingEditorial(false);
+                  }
+                }}
+                className="bg-navy hover:bg-indigo text-white px-4 py-2 rounded-xs text-xs font-bold transition-colors disabled:opacity-60"
+              >
+                {savingEditorial ? "Saving..." : "Save Placement"}
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-semibold">
+              <div>
+                <label className="block text-muted mb-1">Homepage Hero Lead</label>
+                <select
+                  value={editorialConfig.heroSlug || ""}
+                  onChange={(e) =>
+                    setEditorialConfig({ ...editorialConfig, heroSlug: e.target.value || null })
+                  }
+                  className="w-full bg-white border border-hairline p-2 rounded-xs"
+                >
+                  <option value="">Automatic (Latest Eligible)</option>
+                  {articles.map((a) => (
+                    <option key={a.slug} value={a.slug}>
+                      [{a.club.toUpperCase()}] {a.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {(["arsenal", "chelsea", "tottenham"] as const).map((clubKey) => (
+                <div key={clubKey}>
+                  <label className="block text-muted mb-1 capitalize">{clubKey} Desk Lead</label>
+                  <select
+                    value={editorialConfig.clubLeads?.[clubKey] || ""}
+                    onChange={(e) =>
+                      setEditorialConfig({
+                        ...editorialConfig,
+                        clubLeads: {
+                          ...editorialConfig.clubLeads,
+                          [clubKey]: e.target.value || null,
+                        },
+                      })
+                    }
+                    className="w-full bg-white border border-hairline p-2 rounded-xs"
+                  >
+                    <option value="">Automatic (Latest {clubKey})</option>
+                    {articles
+                      .filter((a) => a.club === clubKey)
+                      .map((a) => (
+                        <option key={a.slug} value={a.slug}>
+                          {a.title}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Published Articles List */}
           <div className="bg-white border border-hairline p-6 rounded-xs">
             <h3 className="font-headline font-bold text-base text-navy mb-4">
@@ -869,7 +963,12 @@ export default function AdminPage() {
               {articles.map((art) => (
                 <div key={art.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase mb-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-extrabold uppercase mb-1">
+                      {art.id.startsWith("wp-") && (
+                        <span className="bg-indigo text-white px-1.5 py-0.2 rounded-xs">
+                          WP CMS
+                        </span>
+                      )}
                       {art.isExclusive && (
                         <span className="bg-ember text-white px-1.5 py-0.2 rounded-xs">
                           EXCLUSIVE
@@ -879,7 +978,12 @@ export default function AdminPage() {
                       <span>•</span>
                       <span className="text-muted">{art.subDesk || art.desk}</span>
                       <span>•</span>
-                      <span className="text-gray-400">{art.views} reads</span>
+                      <span className="text-navy">
+                        {art.trackedViews ?? 0} tracked views · {art.likes ?? 0} likes
+                      </span>
+                      {!art.id.startsWith("wp-") && art.views > 0 && (
+                        <span className="text-gray-400">({art.views} historical)</span>
+                      )}
                     </div>
 
                     <h4 className="font-headline font-bold text-sm text-navy">{art.title}</h4>

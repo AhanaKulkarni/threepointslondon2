@@ -6,10 +6,11 @@ import MostRead from "@/components/MostRead";
 import NumbersBand from "@/components/NumbersBand";
 import CommunityTeaser from "@/components/CommunityTeaser";
 import EditorialGraphic from "@/components/EditorialGraphic";
-import LiveMatchDesk from "@/components/LiveMatchDesk";
+import ImageCreditBadge from "@/components/ImageCreditBadge";
 import { getSiteData } from "@/lib/store";
 import { getHybridArticles } from "@/lib/wordpress";
-import { fetchAllClubsFootballData } from "@/lib/api-football";
+import { getEditorialPlacementAsync } from "@/lib/engagement";
+import { resolveHomepageContent } from "@/lib/homepage";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -22,13 +23,15 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   const siteData = getSiteData();
-  const [footballData, allArticles] = await Promise.all([
-    fetchAllClubsFootballData(),
+  const [allArticles, editorial] = await Promise.all([
     getHybridArticles(),
+    getEditorialPlacementAsync(),
   ]);
-  const localSlugs = new Set(siteData.articles.map((a) => a.slug));
-  const wpNewArticles = allArticles.filter((a) => a.id.startsWith("wp-") && !localSlugs.has(a.slug));
-  const heroLead = wpNewArticles[0] || null;
+  const { hero: heroLead, newsroom, desks } = resolveHomepageContent(
+    allArticles,
+    editorial
+  );
+
   const heroHref = heroLead ? `/article/${heroLead.slug}` : "/article/the-press-is-working-the-rest-defence-is-not";
   const heroTitle = heroLead ? heroLead.title : "The press is working. The rest-defence is not.";
   const heroExcerpt = heroLead
@@ -45,11 +48,7 @@ export default async function HomePage() {
         : "bg-[#E8192C]";
   const heroByline = heroLead ? `${heroLead.authorName} · ${heroLead.readTime}` : "Vyam Lahoti · 6 min read";
   const heroDateLabel = heroLead ? formatDate(heroLead.publishedAt) : "2 hours ago";
-  const heroIsExclusive = heroLead ? heroLead.isExclusive : true;
-
-  const wpArsenal = wpNewArticles.filter((a) => a.club === "arsenal" && a.slug !== heroLead?.slug).slice(0, 3);
-  const wpChelsea = wpNewArticles.filter((a) => a.club === "chelsea" && a.slug !== heroLead?.slug).slice(0, 3);
-  const wpTottenham = wpNewArticles.filter((a) => a.club === "tottenham" && a.slug !== heroLead?.slug).slice(0, 3);
+  const heroIsExclusive = heroLead ? heroLead.isExclusive : false;
 
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-3 pb-8 space-y-8 overflow-x-hidden">
@@ -63,7 +62,7 @@ export default async function HomePage() {
           <Link
             href={heroHref}
             title={heroTitle}
-            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group shadow-2xl drop-shadow-xl border border-white/10 flex flex-col justify-end bg-slate-900 block cursor-pointer"
+            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group shadow-md border border-white/10 flex flex-col justify-end bg-slate-900 block cursor-pointer"
           >
             {/* Action Image Background */}
             <img
@@ -71,6 +70,7 @@ export default async function HomePage() {
               alt={heroTitle}
               className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
+            <ImageCreditBadge credit={heroLead?.imageCredit} />
 
             {/* Deep Dark Bottom Gradient Scrim for Readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 pointer-events-none" />
@@ -185,13 +185,14 @@ export default async function HomePage() {
         <Link
           href={heroHref}
           title={heroTitle}
-          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden shadow-2xl drop-shadow-xl p-5 sm:p-6 flex flex-col justify-end text-white group border border-white/10 bg-slate-900 block cursor-pointer"
+          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden shadow-md p-5 sm:p-6 flex flex-col justify-end text-white group border border-white/10 bg-slate-900 block cursor-pointer"
         >
           <img
             src={heroImage}
             alt={heroTitle}
             className="absolute inset-0 w-full h-full object-cover"
           />
+          <ImageCreditBadge credit={heroLead?.imageCredit} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/20 pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626] via-[#0e1626]/85 to-transparent pointer-events-none" />
 
@@ -339,9 +340,84 @@ export default async function HomePage() {
       </div>
 
       {/* ========================================================
+          2B. LATEST FROM THE NEWSROOM (Dynamic WP + Curated Fill)
+         ======================================================== */}
+      {newsroom.length > 0 && (
+        <section className="w-full">
+          <div className="flex items-center gap-4 mb-5">
+            <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
+              LATEST FROM THE NEWSROOM
+            </h2>
+            <div className="h-[1px] bg-hairline flex-1"></div>
+          </div>
+
+          <div
+            className={`grid grid-cols-1 gap-4 lg:gap-8 items-stretch ${
+              newsroom.length === 1
+                ? "md:grid-cols-1"
+                : newsroom.length === 2
+                  ? "md:grid-cols-2"
+                  : "md:grid-cols-2 lg:grid-cols-3"
+            }`}
+          >
+            {newsroom.map((article) => {
+              const dashColor =
+                article.club === "arsenal"
+                  ? "bg-[#E8192C]"
+                  : article.club === "chelsea"
+                    ? "bg-[#1C6BB0]"
+                    : "bg-[#24376B]";
+              return (
+                <Link
+                  key={article.id}
+                  href={`/article/${article.slug}`}
+                  className="group bg-white border border-hairline rounded-xl overflow-hidden flex flex-col h-full hover:border-navy shadow-xs transition-colors"
+                >
+                  {article.imageUrl && (
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-surface shrink-0 relative shadow-md">
+                      <img
+                        src={article.imageUrl}
+                        alt={article.imageCredit || article.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                      <ImageCreditBadge credit={article.imageCredit} />
+                    </div>
+                  )}
+                  <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between space-y-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-muted">
+                        <span className={`inline-block w-3 h-[2px] ${dashColor}`} />
+                        <span>{article.club}</span>
+                        <span>·</span>
+                        <span>{article.subDesk || article.desk}</span>
+                      </div>
+                      <h3 className="font-headline font-bold text-base sm:text-lg text-ink group-hover:text-indigo leading-snug line-clamp-2">
+                        {article.title}
+                      </h3>
+                      {article.excerpt && (
+                        <p className="font-body text-xs sm:text-sm text-muted line-clamp-2 leading-relaxed">
+                          {article.excerpt}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-[12px] text-muted font-medium pt-2.5 border-t border-hairline flex items-center justify-between">
+                      <span>{article.authorName}</span>
+                      <span>
+                        {formatDate(article.publishedAt)} · {article.readTime}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================
           3. THE THREE DESKS (Desktop & Mobile - Images 1 & 5)
          ======================================================== */}
-      {/* DESKTOP: 3 Columns Grid (Image 1) */}
+      {/* DESKTOP: 3 Columns Grid */}
       <section className="hidden md:block w-full">
         <div className="flex items-center gap-4 mb-6">
           <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
@@ -351,249 +427,88 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-8">
-          {/* 1. ARSENAL (Image 1) */}
-          <div className="group flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-1.5 mb-3 border-b-2 border-b-[#E8192C]">
-                <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy">
-                  ARSENAL
-                </h3>
-                <Link
-                  href="/arsenal"
-                  className="text-[17px] font-bold text-navy hover:text-[#E8192C] transition-colors inline-flex items-center gap-1 group">
-                  <span>All Arsenal</span> <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">→</span>
-                </Link>
-              </div>
+          {(
+            [
+              { key: "arsenal", label: "ARSENAL", allLabel: "All Arsenal", border: "border-b-[#E8192C]", bg: "bg-[#E8192C]", hover: "hover:text-[#E8192C]" },
+              { key: "chelsea", label: "CHELSEA", allLabel: "All Chelsea", border: "border-b-[#1C6BB0]", bg: "bg-[#1C6BB0]", hover: "hover:text-[#1C6BB0]" },
+              { key: "tottenham", label: "TOTTENHAM", allLabel: "All Tottenham", border: "border-b-[#24376B]", bg: "bg-[#24376B]", hover: "hover:text-[#24376B]" },
+            ] as const
+          ).map((cfg) => {
+            const deskData = desks[cfg.key];
+            const lead = deskData.lead;
+            return (
+              <div key={cfg.key} className="group flex flex-col justify-between">
+                <div>
+                  <div className={`flex items-center justify-between pb-1.5 mb-3 border-b-2 ${cfg.border}`}>
+                    <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy">
+                      {cfg.label}
+                    </h3>
+                    <Link
+                      href={`/${cfg.key}`}
+                      className={`text-[17px] font-bold text-navy ${cfg.hover} transition-colors inline-flex items-center gap-1 group`}
+                    >
+                      <span>{cfg.allLabel}</span>{" "}
+                      <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">
+                        →
+                      </span>
+                    </Link>
+                  </div>
 
-              {/* Lead Image with Dropshadow */}
-              <div className="mb-4">
-                <Link
-                  href="/article/player-ratings-three-standouts-villa-park"
-                  className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-lg drop-shadow-md border border-hairline/80 group/img bg-slate-900"
-                  title="Player ratings: three standouts and one real worry at Villa Park"
-                >
-                  <img
-                    src="/articles/villa-park-duel.jpg"
-                    alt="Arsenal Matchday"
-                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-                  
-                </Link>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-3 h-[2.5px] bg-[#E8192C] shrink-0"></span>
-                  <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
-                    MATCHDAY
-                  </span>
+                  {lead && (
+                    <div className="mb-4">
+                      <Link
+                        href={`/article/${lead.slug}`}
+                        className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-lg drop-shadow-md border border-hairline/80 group/img bg-slate-900"
+                        title={lead.title}
+                      >
+                        {lead.imageUrl && (
+                          <>
+                            <img
+                              src={lead.imageUrl}
+                              alt={lead.imageCredit || lead.title}
+                              className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                            />
+                            <ImageCreditBadge credit={lead.imageCredit} />
+                          </>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+                      </Link>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className={`w-3 h-[2.5px] ${cfg.bg} shrink-0`}></span>
+                        <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
+                          {(lead.subDesk || lead.desk).toUpperCase()}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/article/${lead.slug}`}
+                        className="font-headline font-bold text-base sm:text-lg xl:text-xl text-ink group-hover:text-indigo transition-colors leading-snug block"
+                      >
+                        {lead.title}
+                      </Link>
+                    </div>
+                  )}
+
+                  <div className="space-y-3 pt-3 border-t border-hairline/60">
+                    {deskData.secondary.map((article, idx) => (
+                      <Link
+                        key={article.id}
+                        href={`/article/${article.slug}`}
+                        className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
+                          idx > 0 ? "pt-3 border-t border-hairline/60" : ""
+                        }`}
+                      >
+                        {article.title}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-                <Link
-                  href="/article/player-ratings-three-standouts-villa-park"
-                  className="font-headline font-bold text-base sm:text-lg xl:text-xl text-ink group-hover:text-indigo transition-colors leading-snug block"
-                >
-                  Player ratings: three standouts and one real worry at Villa Park
-                </Link>
               </div>
-
-              {/* Secondary Stories matching Image 1 */}
-              <div className="space-y-3 pt-3 border-t border-hairline/60">
-                {wpArsenal.map((article, idx) => (
-                  <Link
-                    key={article.id}
-                    href={`/article/${article.slug}`}
-                    className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
-                      idx > 0 ? "pt-3 border-t border-hairline/60" : ""
-                    }`}
-                  >
-                    {article.title}
-                  </Link>
-                ))}
-                <Link
-                  href="/article/ranked-eight-champions-league-opponents"
-                  className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
-                    wpArsenal.length > 0 ? "pt-3 border-t border-hairline/60" : ""
-                  }`}
-                >
-                  Ranked: the eight Champions League opponents, easiest to hardest
-                </Link>
-                <Link
-                  href="/article/single-pivot-problem-explained-touch-maps"
-                  className="block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug pt-3 border-t border-hairline/60"
-                >
-                  The single-pivot problem, explained with every touch map
-                </Link>
-                <Link
-                  href="/article/why-january-is-already-decided-at-emirates"
-                  className="block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug pt-3 border-t border-hairline/60"
-                >
-                  Why the January window is already decided at the Emirates
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. CHELSEA (Image 1: Tactical Pitch Lead Image!) */}
-          <div className="group flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-1.5 mb-3 border-b-2 border-b-[#1C6BB0]">
-                <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy">
-                  CHELSEA
-                </h3>
-                <Link
-                  href="/chelsea"
-                  className="text-[17px] font-bold text-navy hover:text-[#1C6BB0] transition-colors inline-flex items-center gap-1 group">
-                  <span>All Chelsea</span> <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">→</span>
-                </Link>
-              </div>
-
-              {/* Tactical Pitch Diagram Lead Image matching Image 1 */}
-              <div className="mb-4">
-                <Link
-                  href="/article/alonsos-build-up-has-changed-three-times"
-                  className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-lg drop-shadow-md border border-hairline/80 group/img bg-slate-900"
-                  title="Alonso's build-up has changed three times in six weeks"
-                >
-                  <img
-                    src="/articles/chelsea-alonso-tactics.jpg"
-                    alt="Chelsea Tactics"
-                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-                  
-                </Link>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-3 h-[2.5px] bg-[#1C6BB0] shrink-0"></span>
-                  <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
-                    FEATURES
-                  </span>
-                </div>
-                <Link
-                  href="/article/alonsos-build-up-has-changed-three-times"
-                  className="font-headline font-bold text-base sm:text-lg xl:text-xl text-ink group-hover:text-indigo transition-colors leading-snug block"
-                >
-                  Alonso's build-up has changed three times in six weeks — here is the pattern
-                </Link>
-              </div>
-
-              {/* Secondary Stories matching Image 1 */}
-              <div className="space-y-3 pt-3 border-t border-hairline/60">
-                {wpChelsea.map((article, idx) => (
-                  <Link
-                    key={article.id}
-                    href={`/article/${article.slug}`}
-                    className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
-                      idx > 0 ? "pt-3 border-t border-hairline/60" : ""
-                    }`}
-                  >
-                    {article.title}
-                  </Link>
-                ))}
-                <Link
-                  href="/article/cobhams-class-of-2026-six-names-tracking"
-                  className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
-                    wpChelsea.length > 0 ? "pt-3 border-t border-hairline/60" : ""
-                  }`}
-                >
-                  Cobham's class of 2026: six names the first team is tracking
-                </Link>
-                <Link
-                  href="/article/what-registration-rules-permit-in-january"
-                  className="block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug pt-3 border-t border-hairline/60"
-                >
-                  What the registration rules actually permit in January
-                </Link>
-                <Link
-                  href="/article/stamford-bridge-redevelopment-plans"
-                  className="block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug pt-3 border-t border-hairline/60"
-                >
-                  Stamford Bridge redevelopment: where the plans stand
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. TOTTENHAM (Image 1) */}
-          <div className="group flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-1.5 mb-3 border-b-2 border-b-[#24376B]">
-                <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy">
-                  TOTTENHAM
-                </h3>
-                <Link
-                  href="/tottenham"
-                  className="text-[17px] font-bold text-navy hover:text-[#24376B] transition-colors inline-flex items-center gap-1 group">
-                  <span>All Tottenham</span> <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">→</span>
-                </Link>
-              </div>
-
-              {/* Lead Image with Dropshadow */}
-              <div className="mb-4">
-                <Link
-                  href="/article/inside-recruitment-meeting-reshaped-spurs-shortlist"
-                  className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-lg drop-shadow-md border border-hairline/80 group/img bg-slate-900"
-                  title="Inside the recruitment meeting that reshaped the Spurs shortlist"
-                >
-                  <img
-                    src="/articles/spurs-recruitment-shortlist.jpg"
-                    alt="Spurs Shortlist"
-                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-                  
-                </Link>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-3 h-[2.5px] bg-[#24376B] shrink-0"></span>
-                  <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
-                    REPORTING
-                  </span>
-                </div>
-                <Link
-                  href="/article/inside-recruitment-meeting-reshaped-spurs-shortlist"
-                  className="font-headline font-bold text-base sm:text-lg xl:text-xl text-ink group-hover:text-indigo transition-colors leading-snug block"
-                >
-                  Inside the recruitment meeting that reshaped the Spurs shortlist
-                </Link>
-              </div>
-
-              {/* Secondary Stories matching Image 1 */}
-              <div className="space-y-3 pt-3 border-t border-hairline/60">
-                {wpTottenham.map((article, idx) => (
-                  <Link
-                    key={article.id}
-                    href={`/article/${article.slug}`}
-                    className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
-                      idx > 0 ? "pt-3 border-t border-hairline/60" : ""
-                    }`}
-                  >
-                    {article.title}
-                  </Link>
-                ))}
-                <Link
-                  href="/article/spurs-confirm-carabao-cup-quarter-final"
-                  className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
-                    wpTottenham.length > 0 ? "pt-3 border-t border-hairline/60" : ""
-                  }`}
-                >
-                  A trophy in February would change everything — and the draw says it is on
-                </Link>
-                <Link
-                  href="/article/academy-graduate-outplaying-signing"
-                  className="block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug pt-3 border-t border-hairline/60"
-                >
-                  The academy graduate quietly outplaying a £45m signing
-                </Link>
-                <Link
-                  href="/article/inside-recruitment-meeting-reshaped-spurs-shortlist"
-                  className="block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug pt-3 border-t border-hairline/60"
-                >
-                  Transfers: the three positions Spurs will not leave until summer
-                </Link>
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* MOBILE: THE THREE DESKS (Image 5) */}
+      {/* MOBILE: THE THREE DESKS */}
       <section className="block md:hidden space-y-6">
         <div className="flex items-center gap-4 mb-4">
           <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
@@ -602,274 +517,56 @@ export default async function HomePage() {
           <div className="h-[1px] bg-hairline flex-1"></div>
         </div>
 
-        {/* 1. ARSENAL (Image 5) */}
-        <div>
-          <div className="flex items-center justify-between pb-1.5 border-b-2 border-b-[#E8192C] mb-3">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-[2px] bg-[#E8192C]"></span>
-              <h3 className="font-display font-black text-xs uppercase tracking-wider text-navy">
-                ARSENAL
-              </h3>
-            </div>
-            <Link
-              href="/arsenal"
-              className="text-[17px] font-bold text-[#2B4BC4] hover:underline inline-flex items-center gap-1 group">
-              <span>All Arsenal</span> <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">→</span>
-            </Link>
-          </div>
-
-          <div className="divide-y divide-hairline">
-            {wpArsenal.map((article) => (
-              <div key={article.id} className="py-2.5">
-                <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                  {article.subDesk || article.desk}
+        {(
+          [
+            { key: "arsenal", label: "ARSENAL", allLabel: "All Arsenal", border: "border-b-[#E8192C]", bg: "bg-[#E8192C]" },
+            { key: "chelsea", label: "CHELSEA", allLabel: "All Chelsea", border: "border-b-[#1C6BB0]", bg: "bg-[#1C6BB0]" },
+            { key: "tottenham", label: "TOTTENHAM", allLabel: "All Tottenham", border: "border-b-[#24376B]", bg: "bg-[#24376B]" },
+          ] as const
+        ).map((cfg) => {
+          const deskData = desks[cfg.key];
+          const mobileItems = [deskData.lead, ...deskData.secondary].filter(Boolean);
+          return (
+            <div key={cfg.key}>
+              <div className={`flex items-center justify-between pb-1.5 ${cfg.border} border-b-2 mb-3`}>
+                <div className="flex items-center gap-1.5">
+                  <span className={`w-3 h-[2px] ${cfg.bg}`}></span>
+                  <h3 className="font-display font-black text-xs uppercase tracking-wider text-navy">
+                    {cfg.label}
+                  </h3>
                 </div>
                 <Link
-                  href={`/article/${article.slug}`}
-                  className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
+                  href={`/${cfg.key}`}
+                  className="text-[17px] font-bold text-[#2B4BC4] hover:underline inline-flex items-center gap-1 group"
                 >
-                  {article.title}
+                  <span>{cfg.allLabel}</span>{" "}
+                  <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">
+                    →
+                  </span>
                 </Link>
-                <div className="text-[12px] text-muted font-medium">
-                  {article.authorName} · {formatDate(article.publishedAt)}
-                </div>
               </div>
-            ))}
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                MATCHDAY
-              </div>
-              <Link
-                href="/article/player-ratings-three-standouts-villa-park"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Arteta confirms Saliba fit to face Hull after the Villa Park knock
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 4h</div>
-            </div>
 
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                DATA
+              <div className="divide-y divide-hairline">
+                {mobileItems.map((article) => (
+                  <div key={article.id} className="py-2.5">
+                    <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
+                      {(article.subDesk || article.desk).toUpperCase()}
+                    </div>
+                    <Link
+                      href={`/article/${article.slug}`}
+                      className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
+                    >
+                      {article.title}
+                    </Link>
+                    <div className="text-[12px] text-muted font-medium">
+                      {article.authorName} · {formatDate(article.publishedAt)}
+                    </div>
+                  </div>
+                ))}
               </div>
-              <Link
-                href="/article/single-pivot-problem-explained-touch-maps"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                The single-pivot problem, explained with every touch map
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vayam Lahoti · 8h</div>
             </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                INVESTIGATION
-              </div>
-              <Link
-                href="/article/arsenal-quietly-rebuilt-scouting-south-america"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                The scouting network Arsenal quietly rebuilt in South America
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · Yesterday</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                TRANSFERS
-              </div>
-              <Link
-                href="/article/why-january-is-already-decided-at-emirates"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Why the January window is already decided at the Emirates
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · Yesterday</div>
-            </div>
-          </div>
-        </div>
-
-        {/* 2. CHELSEA (Image 5) */}
-        <div>
-          <div className="flex items-center justify-between pb-1.5 border-b-2 border-b-[#1C6BB0] mb-3">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-[2px] bg-[#1C6BB0]"></span>
-              <h3 className="font-display font-black text-xs uppercase tracking-wider text-navy">
-                CHELSEA
-              </h3>
-            </div>
-            <Link
-              href="/chelsea"
-              className="text-[17px] font-bold text-[#2B4BC4] hover:underline inline-flex items-center gap-1 group">
-              <span>All Chelsea</span> <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">→</span>
-            </Link>
-          </div>
-
-          <div className="divide-y divide-hairline">
-            {wpChelsea.map((article) => (
-              <div key={article.id} className="py-2.5">
-                <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                  {article.subDesk || article.desk}
-                </div>
-                <Link
-                  href={`/article/${article.slug}`}
-                  className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-                >
-                  {article.title}
-                </Link>
-                <div className="text-[12px] text-muted font-medium">
-                  {article.authorName} · {formatDate(article.publishedAt)}
-                </div>
-              </div>
-            ))}
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                TRANSFERS
-              </div>
-              <Link
-                href="/article/chelsea-wage-structure-question-before-january"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Chelsea open talks over a January move for the Porto midfielder
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 2h</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                NEWS
-              </div>
-              <Link
-                href="/article/cobhams-class-of-2026-six-names-tracking"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Cobham graduate handed a first senior start at Sunderland
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 7h</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                FEATURES
-              </div>
-              <Link
-                href="/article/former-cobham-coach-lost-decade-interview"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                “We were told to stop playing out”: a coach on the lost decade
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · Yesterday</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                NEWS
-              </div>
-              <Link
-                href="/article/stamford-bridge-redevelopment-plans"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Stamford Bridge redevelopment: where the plans stand
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · Yesterday</div>
-            </div>
-          </div>
-        </div>
-
-        {/* MOBILE MID-SCROLL AD UNIT 2 (Image 5) */}
-        <div className="py-2">
-          <AdSlot
-            id="midscroll_320x480"
-            label={"AD — 320×480 MID-SCROLL · UNIT 2 OF 2\nBetween CHELSEA and TOTTENHAM · 40% depth · lazy-loaded"}
-          />
-        </div>
-
-        {/* 3. TOTTENHAM (Image 5) */}
-        <div>
-          <div className="flex items-center justify-between pb-1.5 border-b-2 border-b-[#24376B] mb-3">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-[2px] bg-[#24376B]"></span>
-              <h3 className="font-display font-black text-xs uppercase tracking-wider text-navy">
-                TOTTENHAM
-              </h3>
-            </div>
-            <Link
-              href="/tottenham"
-              className="text-[17px] font-bold text-[#2B4BC4] hover:underline inline-flex items-center gap-1 group">
-              <span>All Tottenham</span> <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">→</span>
-            </Link>
-          </div>
-
-          <div className="divide-y divide-hairline">
-            {wpTottenham.map((article) => (
-              <div key={article.id} className="py-2.5">
-                <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                  {article.subDesk || article.desk}
-                </div>
-                <Link
-                  href={`/article/${article.slug}`}
-                  className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-                >
-                  {article.title}
-                </Link>
-                <div className="text-[12px] text-muted font-medium">
-                  {article.authorName} · {formatDate(article.publishedAt)}
-                </div>
-              </div>
-            ))}
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                NEWS
-              </div>
-              <Link
-                href="/article/spurs-confirm-carabao-cup-quarter-final"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Spurs confirm the Carabao Cup quarter-final date at the Lane
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 3h</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                TRANSFERS
-              </div>
-              <Link
-                href="/article/de-zerbi-spurs-rebuild-in-five-numbers"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                De Zerbi: “We are three signings from a title race”
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 6h</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                EXCLUSIVES
-              </div>
-              <Link
-                href="/article/inside-recruitment-meeting-reshaped-spurs-shortlist"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                Inside the recruitment meeting that reshaped the Spurs shortlist
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · Yesterday</div>
-            </div>
-
-            <div className="py-2.5">
-              <div className="text-[14px] font-black uppercase text-muted tracking-wider mb-0.5">
-                TRANSFERS
-              </div>
-              <Link
-                href="/article/academy-graduate-outplaying-signing"
-                className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
-              >
-                The three positions Spurs will not leave until summer
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · Yesterday</div>
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </section>
 
       {/* ========================================================
@@ -878,38 +575,17 @@ export default async function HomePage() {
       <NumbersBand stats={siteData.dataStats} />
 
       {/* ========================================================
-          4B. LIVE MATCH CENTRE, FIXTURES & PREMIER LEAGUE TABLE
+          5. MOST READ SECTION
          ======================================================== */}
-      <LiveMatchDesk club="all" standings={footballData.standings} />
-
-      {/* ========================================================
-          5. MOST READ SECTION + 300x600 HALF-PAGE AD (Image 2)
-         ======================================================== */}
-      <section className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8">
-          <MostRead />
-        </div>
-        <div className="hidden lg:block lg:col-span-4 sticky top-24">
-          <AdSlot
-            id="halfpage_300x600_1"
-            label={"AD — 300×600 HALF-PAGE · STICKY\nSEQUENTIAL: 2-3 CREATIVES PER SCROLL\n30s VIEWABLE REFRESH"}
-          />
-        </div>
+      <section className="w-full">
+        <MostRead />
       </section>
 
       {/* ========================================================
-          7. COMMUNITY SECTION + 300x600 HALF-PAGE AD (Image 2 & 3)
+          7. COMMUNITY SECTION
          ======================================================== */}
-      <section className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8">
-          <CommunityTeaser />
-        </div>
-        <div className="hidden lg:block lg:col-span-4 sticky top-24">
-          <AdSlot
-            id="halfpage_300x600_2"
-            label={"AD — 300×600 HALF-PAGE · STICKY\nSEQUENTIAL: 2-3 CREATIVES PER SCROLL\n30s VIEWABLE REFRESH"}
-          />
-        </div>
+      <section className="w-full">
+        <CommunityTeaser />
       </section>
     </div>
   );

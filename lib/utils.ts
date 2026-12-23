@@ -31,6 +31,56 @@ export function formatTimeAgo(dateString: string): string {
   }
 }
 
+export function formatUkDateTime(dateString: string): string {
+  try {
+    const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return dateString;
+    const datePart = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+    const timePart = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+      .format(date)
+      .toUpperCase();
+    return `${datePart} · ${timePart} UK time`;
+  } catch {
+    return dateString;
+  }
+}
+
+export function formatRelativeUpdate(
+  updatedAt?: string,
+  publishedAt?: string
+): string | null {
+  if (!updatedAt || !publishedAt) return null;
+  const upd = new Date(updatedAt);
+  const pub = new Date(publishedAt);
+  if (Number.isNaN(upd.getTime()) || Number.isNaN(pub.getTime())) return null;
+
+  // Only show updated indicator if genuinely edited > 60s after publication
+  const diffFromPubMs = upd.getTime() - pub.getTime();
+  if (diffFromPubMs <= 60 * 1000) return null;
+
+  const diffFromNowSec = Math.floor((Date.now() - upd.getTime()) / 1000);
+  if (diffFromNowSec >= 0 && diffFromNowSec < 3600) {
+    const mins = Math.max(1, Math.floor(diffFromNowSec / 60));
+    return `Updated ${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
+  }
+  if (diffFromNowSec >= 3600 && diffFromNowSec < 86400) {
+    const hrs = Math.floor(diffFromNowSec / 3600);
+    return `Updated ${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;
+  }
+
+  return `Last updated ${formatUkDateTime(updatedAt)}`;
+}
+
 export function formatDate(dateString: string): string {
   try {
     const date = new Date(dateString);

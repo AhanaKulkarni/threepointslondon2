@@ -110,7 +110,7 @@ export default function Header() {
 
       {/* 2. Desktop Masthead (4 distinct elements with mathematically equal spacing: Logo, Nav, Tagline, Socials) */}
       <div className="hidden xl:flex w-full items-center min-h-[58px] border-b border-hairline/60 bg-white">
-        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-5 xl:px-5 2xl:px-8 py-2.5 flex items-center justify-between gap-2 2xl:gap-4">
+        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-5 xl:px-6 2xl:px-8 py-2.5 flex items-center justify-between gap-3 xl:gap-4">
           
           {/* 1. Main Brand Logo */}
           <div className="flex items-center shrink-0">
@@ -158,12 +158,6 @@ export default function Header() {
                       className="block px-3.5 py-2 text-xs font-semibold hover:bg-surface hover:text-indigo border-b border-hairline/60"
                     >
                       Who We Are
-                    </Link>
-                    <Link
-                      href="/about/team"
-                      className="block px-3.5 py-2 text-xs font-semibold hover:bg-surface hover:text-indigo border-b border-hairline/60"
-                    >
-                      The Team
                     </Link>
                     <Link
                       href="/about/vision"
@@ -535,9 +529,6 @@ export default function Header() {
                 <div className="bg-surface/50 px-5 py-2 space-y-2 text-xs font-semibold border-t border-hairline/60">
                   <Link href="/about" className="block py-1 hover:text-indigo">
                     Who We Are
-                  </Link>
-                  <Link href="/about/team" className="block py-1 hover:text-indigo">
-                    The Team
                   </Link>
                   <Link href="/about/vision" className="block py-1 hover:text-indigo">
                     Founder's Vision

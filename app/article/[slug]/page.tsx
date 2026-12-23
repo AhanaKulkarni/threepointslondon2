@@ -1,12 +1,19 @@
 import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticleBySlug, getSiteData, recordArticleView } from "@/lib/store";
-import { Author } from "@/lib/types";
+import { getArticleBySlug, getSiteData } from "@/lib/store";
+import { getArticleEngagementAsync } from "@/lib/engagement";
+import ArticleEngagement from "@/components/ArticleEngagement";
+import ImageCreditBadge from "@/components/ImageCreditBadge";
+import { Article, Author } from "@/lib/types";
 import { enrichArticleWithWordPressTags, fetchWordPressPostBySlug, getHybridArticles } from "@/lib/wordpress";
 import AdSlot from "@/components/AdSlot";
-import { formatDate, getClubBorderClass, getClubTextClass } from "@/lib/utils";
-import { Share2, Bookmark, Clock, ArrowRight, ShieldCheck, TrendingUp } from "lucide-react";
+import {
+  formatRelativeUpdate,
+  formatUkDateTime,
+  getClubTextClass,
+} from "@/lib/utils";
+import { Share2, Bookmark, TrendingUp } from "lucide-react";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -14,12 +21,68 @@ interface ArticlePageProps {
 
 export const revalidate = 0;
 
+function normalizeForExcerptCompare(input: string): string {
+  return input
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&hellip;|&#8230;/gi, "...")
+    .replace(/&#8217;|&rsquo;/gi, "'")
+    .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/gi, '"')
+    .replace(/&#8211;|&#8212;|&ndash;|&mdash;/gi, "-")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/(?:\.\.\.|…)+$/, "")
+    .trim()
+    .toLowerCase();
+}
+
+function stripDuplicateExcerptFromBody(body: string, excerpt: string): string {
+  const normExcerpt = normalizeForExcerptCompare(excerpt);
+  if (!normExcerpt || !body) return body;
+
+  const isHtml = /<\/?[a-z][\s\S]*>/i.test(body);
+  if (isHtml) {
+    const firstPMatch = body.match(/^\s*<p\b[^>]*>([\s\S]*?)<\/p>\s*/i);
+    if (firstPMatch) {
+      const normFirstP = normalizeForExcerptCompare(firstPMatch[1]);
+      if (
+        normFirstP === normExcerpt ||
+        (normExcerpt.length >= 40 && normFirstP.startsWith(normExcerpt)) ||
+        (normFirstP.length >= 40 && normExcerpt.startsWith(normFirstP))
+      ) {
+        return body.slice(firstPMatch[0].length).trimStart();
+      }
+    }
+    return body;
+  }
+
+  const paragraphs = body.split("\n\n");
+  if (paragraphs.length > 1) {
+    const normFirstP = normalizeForExcerptCompare(paragraphs[0]);
+    if (
+      normFirstP === normExcerpt ||
+      (normExcerpt.length >= 40 && normFirstP.startsWith(normExcerpt)) ||
+      (normFirstP.length >= 40 && normExcerpt.startsWith(normFirstP))
+    ) {
+      return paragraphs.slice(1).join("\n\n");
+    }
+  }
+  return body;
+}
+
 const resolveArticleWithTags = cache(async (slug: string) => {
   const localArticle = getArticleBySlug(slug);
-  if (localArticle) {
-    return enrichArticleWithWordPressTags(localArticle);
-  }
-  return fetchWordPressPostBySlug(slug);
+  const base = localArticle
+    ? await enrichArticleWithWordPressTags(localArticle)
+    : await fetchWordPressPostBySlug(slug);
+  if (!base) return null;
+  const eng = await getArticleEngagementAsync(slug);
+  return {
+    ...base,
+    trackedViews: eng.views,
+    likes: eng.likes,
+  };
 });
 
 export async function generateMetadata({ params }: ArticlePageProps) {
@@ -53,9 +116,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound();
   }
 
-  // Increment view count for the Most Read engine
-  recordArticleView(slug);
-
   const siteData = getSiteData();
   const matchedAuthor = siteData.authors.find(
     (a) =>
@@ -83,19 +143,59 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   };
   const allArticles = await getHybridArticles();
 
-  // Related stories (more on this)
-  const moreOnThis = allArticles
-    .filter((a) => a.id !== article.id && (a.club === article.club || a.desk === article.desk))
-    .slice(0, 4);
+  // Cross-club relevance ranking for READ NEXT (up to 6 unique published articles)
+  const stopWords = new Set([
+    "the", "and", "for", "with", "that", "this", "from", "into", "after", "before",
+    "have", "will", "what", "when", "where", "how", "why", "who", "are", "was", "not",
+    "but", "his", "her", "their", "our", "out", "over", "one", "two", "three", "more",
+  ]);
+  const extractKeywords = (text: string): Set<string> => {
+    const words = text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !stopWords.has(w));
+    return new Set(words);
+  };
 
-  // Read Next across the three clubs
-  const readNextArsenal = allArticles.find((a) => a.club === "arsenal" && a.id !== article.id);
-  const readNextChelsea = allArticles.find((a) => a.club === "chelsea" && a.id !== article.id);
-  const readNextSpurs = allArticles.find((a) => a.club === "tottenham" && a.id !== article.id);
+  const currentTagSlugs = new Set((article.tags || []).map((t) => t.slug.toLowerCase()));
+  const currentKeywords = extractKeywords(`${article.title} ${article.excerpt}`);
 
-  // Standings / next match for this club
-  const clubStanding =
-    article.club !== "all" ? siteData.standings[article.club] : siteData.standings.arsenal;
+  const seenRelated = new Set<string>([article.slug]);
+  const readNextArticles = allArticles
+    .filter((a) => {
+      if (!a.slug || a.id === article.id || seenRelated.has(a.slug)) return false;
+      seenRelated.add(a.slug);
+      return true;
+    })
+    .map((candidate) => {
+      let score = 0;
+      const candTags = (candidate.tags || []).map((t) => t.slug.toLowerCase());
+      for (const t of candTags) {
+        if (currentTagSlugs.has(t)) score += 10;
+      }
+      const candKeywords = extractKeywords(`${candidate.title} ${candidate.excerpt}`);
+      for (const kw of candKeywords) {
+        if (currentKeywords.has(kw)) score += 3;
+      }
+      if (candidate.club === article.club) score += 4;
+      if (candidate.desk === article.desk) score += 3;
+      if (candidate.id.startsWith("wp-")) score += 1;
+
+      return {
+        candidate,
+        score,
+        ts: new Date(candidate.publishedAt).getTime() || 0,
+      };
+    })
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : b.ts - a.ts))
+    .slice(0, 6)
+    .map((x) => x.candidate);
+
+  const publishedUkLabel = formatUkDateTime(article.publishedAt);
+  const updatedLabel = formatRelativeUpdate(article.updatedAt, article.publishedAt);
+
+  const renderedBody = stripDuplicateExcerptFromBody(article.body, article.excerpt);
 
   return (
     <article className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
@@ -164,12 +264,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
 
           {/* Title */}
-          <h1 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-ink leading-tight tracking-tight mb-4">
+          <h1 className="font-display font-extrabold text-3xl sm:text-4xl md:text-[42px] text-ink leading-[1.12] tracking-tight mb-4">
             {article.title}
           </h1>
 
           {/* Standfirst / Excerpt */}
-          <p className="font-body text-lg sm:text-xl text-[#333] leading-relaxed mb-6 font-medium">
+          <p className="font-body text-lg sm:text-[20px] text-[#2c3442] leading-[1.6] mb-6 font-normal">
             {article.excerpt}
           </p>
 
@@ -192,8 +292,16 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   </Link>
                   <span className="text-muted text-[14px]">• {author.role}</span>
                 </div>
-                <div className="text-muted text-[13.5px] flex items-center gap-2 mt-0.5">
-                  <Link href={`/${article.club}`} className="hover:text-indigo underline cursor-pointer" title="Browse club archive">Published {formatDate(article.publishedAt)}</Link>
+                <div className="text-muted text-[13.5px] flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+                  <Link href={`/${article.club}`} className="hover:text-indigo underline cursor-pointer" title="Browse club archive">
+                    Published {publishedUkLabel}
+                  </Link>
+                  {updatedLabel && (
+                    <>
+                      <span>•</span>
+                      <span className="font-medium text-navy/80">{updatedLabel}</span>
+                    </>
+                  )}
                   <span>•</span>
                   <span>{article.readTime}</span>
                 </div>
@@ -201,6 +309,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
 
             <div className="flex items-center gap-2 text-muted">
+              <ArticleEngagement
+                slug={article.slug}
+                initialViews={article.trackedViews ?? 0}
+                initialLikes={article.likes ?? 0}
+              />
               <button
                 className="p-2 border border-hairline rounded hover:bg-surface hover:text-navy transition-colors flex items-center gap-1"
                 title="Share this piece"
@@ -223,12 +336,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <figure className="mb-8">
               <img
                 src={article.imageUrl}
-                alt={article.title}
-                className="w-full h-auto max-h-[520px] object-cover rounded-2xl shadow-lg"
+                alt={article.imageCredit || article.title}
+                className="w-full h-auto max-h-[520px] object-cover rounded-2xl shadow-md"
               />
-              {article.imageCaption && (
-                <figcaption className="text-xs text-muted mt-2 italic flex items-center justify-between">
-                  <span>{article.imageCaption}</span>
+              {(article.imageCaption || article.imageCredit) && (
+                <figcaption className="text-xs text-muted mt-2.5 leading-relaxed space-y-1">
+                  {article.imageCaption && (
+                    <span className="block italic">{article.imageCaption}</span>
+                  )}
+                  {article.imageCredit && (
+                    <span className="block font-semibold text-navy/80 not-italic">
+                      Credit: {article.imageCredit}
+                    </span>
+                  )}
                 </figcaption>
               )}
             </figure>
@@ -265,18 +385,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <AdSlot id="infeed_728x90" label="AD — 728×90 IN-ARTICLE · UNIT 1 OF 3 · HEIGHT RESERVED" />
 
           {/* Article Body Content */}
-          {/<\/?[a-z][\s\S]*>/i.test(article.body) ? (
+          {/<\/?[a-z][\s\S]*>/i.test(renderedBody) ? (
             <div
-              className="editorial-prose text-ink font-body [&>p]:mb-5 [&>h2]:font-display [&>h2]:font-extrabold [&>h2]:text-2xl [&>h2]:text-navy [&>h2]:mt-8 [&>h2]:mb-3 [&>h3]:font-display [&>h3]:font-bold [&>h3]:text-xl [&>h3]:text-navy [&>h3]:mt-6 [&>h3]:mb-2 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-5 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-5 [&>blockquote]:border-l-4 [&>blockquote]:border-navy [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:my-6 [&_a]:text-indigo [&_a]:underline [&_figure]:my-6 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figcaption]:mt-2"
+              className="editorial-prose text-ink font-body text-[17px] sm:text-[18.5px] leading-[1.8] [&>p]:mb-5 [&>h2]:font-display [&>h2]:font-extrabold [&>h2]:text-2xl [&>h2]:text-navy [&>h2]:leading-snug [&>h2]:mt-9 [&>h2]:mb-3.5 [&>h3]:font-display [&>h3]:font-bold [&>h3]:text-xl [&>h3]:text-navy [&>h3]:mt-7 [&>h3]:mb-2.5 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-5 [&>ul>li]:mb-1.5 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-5 [&>ol>li]:mb-1.5 [&>blockquote]:border-l-4 [&>blockquote]:border-navy [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:my-6 [&_strong]:font-bold [&_strong]:text-navy [&_a]:text-indigo [&_a]:underline [&_figure]:my-6 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figcaption]:mt-2"
               dangerouslySetInnerHTML={{
-                __html: article.body
+                __html: renderedBody
                   .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
                   .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, ""),
               }}
             />
           ) : (
-            <div className="editorial-prose text-ink font-body">
-              {article.body.split("\n\n").map((para, i) => (
+            <div className="editorial-prose text-ink font-body text-[17px] sm:text-[18.5px] leading-[1.8] [&>p]:mb-5">
+              {renderedBody.split("\n\n").map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
             </div>
@@ -440,226 +560,86 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           {/* End of article Ad Unit */}
           <AdSlot id="infeed_728x90" label="AD — 728×90 END OF ARTICLE · HIGHEST-COMPLETION POSITION" />
 
-          {/* Author Box */}
-          <div className="bg-surface border border-hairline p-6 rounded-xl my-8 flex flex-col sm:flex-row items-start gap-4">
-            <div className="w-14 h-14 rounded-full bg-navy text-white flex items-center justify-center font-display font-black text-lg shrink-0">
-              {author.initials}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/author/${author.slug}`}
-                  className="font-headline font-bold text-lg text-navy hover:text-indigo"
-                >
-                  {author.name}
-                </Link>
-                <span className="text-xs font-bold text-muted bg-white px-2 py-0.5 rounded border border-hairline">
-                  {author.role}
-                </span>
+          {/* "READ NEXT" (Up to 6 relevant recommendations across London desks) */}
+          {readNextArticles.length > 0 && (
+            <section className="my-10 border-t border-hairline pt-6">
+              <div className="flex items-center gap-4 mb-5">
+                <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy shrink-0">
+                  READ NEXT
+                </h3>
+                <div className="h-[1px] bg-hairline flex-1"></div>
               </div>
-              <p className="text-xs text-muted leading-relaxed mt-2 mb-3">
-                {author.bio}
-              </p>
-              <div className="flex items-center gap-4 text-xs font-bold">
-                <Link
-                  href={`/author/${author.slug}`}
-                  className="text-indigo hover:text-ember transition-colors"
-                >
-                  All pieces by {author.name.split(" ")[0]} ({author.piecesCount}) →
-                </Link>
-                {author.twitter && (
-                  <a
-                    href={author.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-muted hover:text-navy"
-                  >
-                    @vayamlahoti
-                  </a>
-                )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {readNextArticles.map((item) => {
+                  const borderColor =
+                    item.club === "arsenal"
+                      ? "border-t-[#E8192C]"
+                      : item.club === "chelsea"
+                        ? "border-t-[#1C6BB0]"
+                        : "border-t-[#24376B]";
+                  const labelColor =
+                    item.club === "arsenal"
+                      ? "text-[#E8192C]"
+                      : item.club === "chelsea"
+                        ? "text-[#1C6BB0]"
+                        : "text-[#24376B]";
+                  const clubDisplay =
+                    item.club === "arsenal"
+                      ? "Arsenal"
+                      : item.club === "chelsea"
+                        ? "Chelsea"
+                        : "Tottenham";
+
+                  return (
+                    <div
+                      key={item.id || item.slug}
+                      className={`bg-white border border-hairline p-3.5 sm:p-4 rounded-xl border-t-4 ${borderColor} shadow-xs hover:shadow-md transition-all flex flex-col justify-between group`}
+                    >
+                      <div>
+                        <Link
+                          href={`/article/${item.slug}`}
+                          className="block aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 relative bg-slate-100 shadow-md cursor-pointer"
+                        >
+                          {item.imageUrl ? (
+                            <>
+                              <img
+                                src={item.imageUrl}
+                                alt={item.imageCredit || item.title}
+                                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                              />
+                              <ImageCreditBadge credit={item.imageCredit} />
+                            </>
+                          ) : (
+                            <div className="w-full h-full bg-slate-800 flex items-center justify-center text-white text-xs font-bold">
+                              {clubDisplay}
+                            </div>
+                          )}
+                        </Link>
+                        <span className={`text-[10px] font-black uppercase ${labelColor} tracking-wider block mb-1`}>
+                          {clubDisplay} · {(item.subDesk || item.desk)?.toUpperCase()}
+                        </span>
+                        <Link
+                          href={`/article/${item.slug}`}
+                          className="font-headline font-bold text-sm sm:text-base text-navy hover:text-indigo transition-colors line-clamp-2 block leading-snug mb-2"
+                        >
+                          {item.title}
+                        </Link>
+                      </div>
+                      <div className="text-[12.5px] text-muted font-medium pt-2 border-t border-hairline/60 flex items-center justify-between">
+                        <span>{item.authorName}</span>
+                        <span>{item.readTime}</span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          </div>
-
-          {/* "MORE ON THIS" */}
-          <section className="my-10 border-t border-hairline pt-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display font-extrabold text-sm uppercase tracking-wider text-navy">
-                More On This
-              </h3>
-              <span className="text-xs text-muted font-bold">
-                Matched on subject, not on traffic
-              </span>
-            </div>
-
-            <div className="divide-y divide-hairline">
-              {moreOnThis.map((m) => (
-                <div key={m.id} className="py-3 flex items-center justify-between gap-4 group">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-muted tracking-wider block mb-0.5">
-                      {m.subDesk || m.desk}
-                    </span>
-                    <Link
-                      href={`/article/${m.slug}`}
-                      className="font-headline font-bold text-sm text-ink group-hover:text-indigo transition-colors"
-                    >
-                      {m.title}
-                    </Link>
-                  </div>
-                  <span className="text-[14px] text-muted shrink-0 font-semibold">{m.readTime}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* "READ NEXT" Across London Desks - Picture-Led News Section */}
-          <section className="my-10 border-t border-hairline pt-6">
-            <div className="flex items-center gap-4 mb-5">
-              <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy shrink-0">
-                Read Next
-              </h3>
-              <div className="h-[1px] bg-hairline flex-1"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {readNextArsenal && (
-                <div className="bg-white border border-hairline p-3.5 sm:p-4 rounded-xl border-t-4 border-t-[#E8192C] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
-                  <div>
-                    <Link
-                      href={`/article/${readNextArsenal.slug}`}
-                      className="block aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 relative bg-slate-100 shadow-sm group-hover:scale-102 transition-transform cursor-pointer"
-                    >
-                      {readNextArsenal.imageUrl ? (
-                        <img
-                          src={readNextArsenal.imageUrl}
-                          alt={readNextArsenal.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-slate-800 flex items-center justify-center text-white text-xs font-bold">
-                          Arsenal Feature
-                        </div>
-                      )}
-                    </Link>
-                    <span className="text-[10px] font-black uppercase text-[#E8192C] tracking-wider block mb-1">
-                      Arsenal · {readNextArsenal.desk?.toUpperCase()}
-                    </span>
-                    <Link
-                      href={`/article/${readNextArsenal.slug}`}
-                      className="font-headline font-bold text-sm sm:text-base text-navy hover:text-[#E8192C] transition-colors line-clamp-2 block leading-snug mb-2"
-                    >
-                      {readNextArsenal.title}
-                    </Link>
-                  </div>
-                  <div className="text-[13.5px] text-muted font-medium pt-2 border-t border-hairline/60 flex items-center justify-between">
-                    <span>{readNextArsenal.authorName || "Vyam Lahoti"}</span>
-                    <span>{readNextArsenal.readTime || "5 min read"}</span>
-                  </div>
-                </div>
-              )}
-              {readNextChelsea && (
-                <div className="bg-white border border-hairline p-3.5 sm:p-4 rounded-xl border-t-4 border-t-[#1C6BB0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
-                  <div>
-                    <Link
-                      href={`/article/${readNextChelsea.slug}`}
-                      className="block aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 relative bg-slate-100 shadow-sm group-hover:scale-102 transition-transform cursor-pointer"
-                    >
-                      {readNextChelsea.imageUrl ? (
-                        <img
-                          src={readNextChelsea.imageUrl}
-                          alt={readNextChelsea.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-slate-800 flex items-center justify-center text-white text-xs font-bold">
-                          Chelsea Feature
-                        </div>
-                      )}
-                    </Link>
-                    <span className="text-[10px] font-black uppercase text-[#1C6BB0] tracking-wider block mb-1">
-                      Chelsea · {readNextChelsea.desk?.toUpperCase()}
-                    </span>
-                    <Link
-                      href={`/article/${readNextChelsea.slug}`}
-                      className="font-headline font-bold text-sm sm:text-base text-navy hover:text-[#1C6BB0] transition-colors line-clamp-2 block leading-snug mb-2"
-                    >
-                      {readNextChelsea.title}
-                    </Link>
-                  </div>
-                  <div className="text-[13.5px] text-muted font-medium pt-2 border-t border-hairline/60 flex items-center justify-between">
-                    <span>{readNextChelsea.authorName || "Vyam Lahoti"}</span>
-                    <span>{readNextChelsea.readTime || "6 min read"}</span>
-                  </div>
-                </div>
-              )}
-              {readNextSpurs && (
-                <div className="bg-white border border-hairline p-3.5 sm:p-4 rounded-xl border-t-4 border-t-[#24376B] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
-                  <div>
-                    <Link
-                      href={`/article/${readNextSpurs.slug}`}
-                      className="block aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 relative bg-slate-100 shadow-sm group-hover:scale-102 transition-transform cursor-pointer"
-                    >
-                      {readNextSpurs.imageUrl ? (
-                        <img
-                          src={readNextSpurs.imageUrl}
-                          alt={readNextSpurs.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-slate-800 flex items-center justify-center text-white text-xs font-bold">
-                          Tottenham Feature
-                        </div>
-                      )}
-                    </Link>
-                    <span className="text-[10px] font-black uppercase text-[#24376B] tracking-wider block mb-1">
-                      Tottenham · {readNextSpurs.desk?.toUpperCase()}
-                    </span>
-                    <Link
-                      href={`/article/${readNextSpurs.slug}`}
-                      className="font-headline font-bold text-sm sm:text-base text-navy hover:text-[#24376B] transition-colors line-clamp-2 block leading-snug mb-2"
-                    >
-                      {readNextSpurs.title}
-                    </Link>
-                  </div>
-                  <div className="text-[13.5px] text-muted font-medium pt-2 border-t border-hairline/60 flex items-center justify-between">
-                    <span>{readNextSpurs.authorName || "Vyam Lahoti"}</span>
-                    <span>{readNextSpurs.readTime || "7 min read"}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
+            </section>
+          )}
         </div>
 
         {/* Right Sticky Rail */}
         <aside className="lg:col-span-4 space-y-6 sticky top-20">
-          {/* Matchday Widget */}
-          {clubStanding && clubStanding.nextMatch && (
-            <div className="bg-surface border border-hairline p-4 rounded-xl">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted mb-2">
-                NEXT UP · {clubStanding.nextMatch.competition}
-              </div>
-              <div className="font-headline font-bold text-base text-navy">
-                {article.club === "arsenal" ? "Arsenal" : article.club === "chelsea" ? "Chelsea" : "Tottenham"}{" "}
-                v {clubStanding.nextMatch.opponent}
-              </div>
-              <div className="text-xs text-muted mt-1">
-                {clubStanding.nextMatch.date} · {clubStanding.nextMatch.venue}
-              </div>
-              {clubStanding.lastMatch && (
-                <div className="mt-3 pt-2 border-t border-hairline flex items-center justify-between text-xs font-semibold">
-                  <span>Last fixture</span>
-                  <span className="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-[11px] font-bold">
-                    {clubStanding.lastMatch.score} {clubStanding.lastMatch.opponent} ({clubStanding.lastMatch.result})
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Sticky Rail Ad */}
-          <AdSlot id="rail_300x600" label="AD — 300×600 HALF-PAGE · STICKY 30s REFRESH" />
-
-          {/* Trending in London - Enlarged */}
+          {/* Trending in London */}
           <div className="bg-white border border-hairline p-5 rounded-2xl shadow-xs">
             <div className="flex items-center gap-2.5 pb-3 mb-4 border-b border-hairline">
               <div className="w-6 h-6 rounded-md bg-[#CE3426]/10 flex items-center justify-center text-[#CE3426]">
@@ -694,23 +674,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Editorial Standards Pledge */}
-          <div className="bg-surface border border-hairline p-4 rounded-xl text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-navy mb-1.5">
-              <ShieldCheck className="w-4 h-4 text-green-600" />
-              <span>How We Work</span>
-            </div>
-            <p className="text-muted leading-relaxed mb-3">
-              Every data piece names its source and its date. Where we are uncertain, we say so. Corrections are published, never quietly edited.
-            </p>
-            <Link
-              href="/editorial-standards"
-              className="font-bold text-indigo hover:text-ember transition-colors"
-            >
-              Our editorial standards →
-            </Link>
           </div>
         </aside>
       </div>

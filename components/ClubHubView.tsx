@@ -6,8 +6,7 @@ import Link from "next/link";
 import { Article, ClubStandings } from "@/lib/types";
 import AdSlot from "@/components/AdSlot";
 import EditorialGraphic from "@/components/EditorialGraphic";
-import MostRead from "@/components/MostRead";
-import LiveMatchDesk from "@/components/LiveMatchDesk";
+import ImageCreditBadge from "@/components/ImageCreditBadge";
 
 interface ClubHubViewProps {
   club: "arsenal" | "chelsea" | "tottenham";
@@ -84,8 +83,27 @@ export default function ClubHubView({
   }
 
   const leadArticle = displayedArticles[0];
-  const secondaryArticles = displayedArticles.slice(1, 4);
-  const moreArticles = displayedArticles.slice(4);
+  let secondaryArticles = displayedArticles.slice(1, 4);
+  let moreArticles = displayedArticles.slice(4);
+  if (displayedArticles.length >= 2 && displayedArticles.length <= 4) {
+    const splitAt = displayedArticles.length === 4 ? 3 : displayedArticles.length === 3 ? 2 : 1;
+    secondaryArticles = displayedArticles.slice(1, splitAt);
+    moreArticles = displayedArticles.slice(splitAt);
+  }
+
+  const latestFourArticles = [...articles]
+    .sort(
+      (a, b) =>
+        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    )
+    .slice(0, 4);
+
+  const moreHeading =
+    activeFilter === "all"
+      ? `More ${clubNameCapitalized}`
+      : `More ${clubNameCapitalized} ${
+          activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)
+        }`;
 
   return (
     <div className="w-full">
@@ -97,16 +115,16 @@ export default function ClubHubView({
       <div className="bg-[#1D2B45] text-white pt-6 sm:pt-8 pb-0 px-4 sm:px-6 md:px-8 lg:px-10 border-b border-[#2B3C5C]">
         <div className="w-full max-w-[1720px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pb-6">
-          {/* LEFT: Desk Title, Club Switcher, Tagline (4 cols) */}
-          <div className="lg:col-span-4 space-y-2.5 flex flex-col justify-center">
+          {/* LEFT: Desk Title & Club Switcher (4 cols) */}
+          <div className="lg:col-span-4 space-y-3 flex flex-col justify-center">
             {/* Club Switcher Navigation Pills */}
-            <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs font-bold">
-              <span className="text-[10px] uppercase tracking-wider text-gray-400 font-mono">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 font-bold">
+              <span className="text-[11px] uppercase tracking-wider text-gray-400 font-mono">
                 DESK:
               </span>
               <Link
                 href="/arsenal"
-                className={`shrink-0 px-2.5 sm:px-3 py-1 rounded-md transition-colors text-xs font-black uppercase tracking-wider ${
+                className={`shrink-0 px-3 sm:px-3.5 py-1 rounded-md transition-colors text-[13px] sm:text-sm font-black uppercase tracking-wider ${
                   club === "arsenal"
                     ? "bg-[#E8192C] text-white shadow-xs"
                     : "bg-[#142036] text-gray-300 hover:text-white border border-[#273859]"
@@ -116,7 +134,7 @@ export default function ClubHubView({
               </Link>
               <Link
                 href="/chelsea"
-                className={`shrink-0 px-2.5 sm:px-3 py-1 rounded-md transition-colors text-xs font-black uppercase tracking-wider ${
+                className={`shrink-0 px-3 sm:px-3.5 py-1 rounded-md transition-colors text-[13px] sm:text-sm font-black uppercase tracking-wider ${
                   club === "chelsea"
                     ? "bg-[#1C6BB0] text-white shadow-xs"
                     : "bg-[#142036] text-gray-300 hover:text-white border border-[#273859]"
@@ -126,7 +144,7 @@ export default function ClubHubView({
               </Link>
               <Link
                 href="/tottenham"
-                className={`shrink-0 px-2.5 sm:px-3 py-1 rounded-md transition-colors text-xs font-black uppercase tracking-wider ${
+                className={`shrink-0 px-3 sm:px-3.5 py-1 rounded-md transition-colors text-[13px] sm:text-sm font-black uppercase tracking-wider ${
                   club === "tottenham"
                     ? "bg-[#24376B] text-white border border-[#3B82F6] shadow-xs"
                     : "bg-[#142036] text-gray-300 hover:text-white border border-[#273859]"
@@ -137,121 +155,44 @@ export default function ClubHubView({
             </div>
 
             <div>
-              <h1 className="font-display font-bold text-xl sm:text-2xl text-white tracking-tight mb-1">
+              <h1 className="font-display font-bold text-2xl sm:text-[26px] text-white tracking-tight">
                 The <span className="font-black text-white">{clubNameCapitalized}</span> Desk
               </h1>
-              <p className="text-xs text-gray-300 font-normal leading-relaxed">
-                {tagline ||
-                  `Tactics, data, recruitment, and academy reporting for ${clubNameCapitalized}.`}
-              </p>
             </div>
           </div>
 
-          {/* CENTER: Position & Points in Center + Live In-Game Match Scoreline (4 cols) */}
-          <div className="lg:col-span-4 bg-[#142036]/80 border border-[#273859] rounded-xl grid grid-rows-2 h-[106px] sm:h-[114px] text-center shadow-xs overflow-hidden">
-            {/* Top Half: Position and Points centered - Clearly visible and prominent */}
-            <div className="h-full flex items-center justify-center gap-6 px-3">
-              <div className="text-center">
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase text-gray-300 tracking-wider block leading-none mb-1">
-                  POSITION
-                </span>
-                <span className="font-display font-black text-base sm:text-lg lg:text-xl text-white leading-none">
-                  {standings?.position || "—"}
-                </span>
-              </div>
-              <div className="w-[1px] h-6 bg-[#273859]"></div>
-              <div className="text-center">
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase text-gray-300 tracking-wider block leading-none mb-1">
-                  POINTS
-                </span>
-                <span className="font-display font-black text-base sm:text-lg lg:text-xl text-white leading-none">
-                  {standings?.points ?? "—"}
-                </span>
-              </div>
+          {/* RIGHT: Four Most Recent Stories (8 cols) */}
+          <div className="lg:col-span-8 bg-[#142036]/80 border border-[#273859] rounded-xl p-4 flex flex-col justify-center">
+            <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-gray-300 mb-2.5">
+              LATEST {clubNameCapitalized.toUpperCase()}
             </div>
-
-            {/* Bottom Half: In-Game Live Match Scoreline or Match Status */}
-            <div className="h-full border-t border-[#273859] flex items-center justify-center gap-2 px-3">
-              {standings?.liveMatch ? (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-                  <span className="bg-[#10B981] text-white text-[9px] font-black uppercase px-1.5 py-0.5 rounded-xs tracking-wider">
-                    {standings.liveMatch.statusShort || "LIVE"} {standings.liveMatch.minute}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              {latestFourArticles.map((item, idx) => (
+                <Link
+                  key={item.id || item.slug}
+                  href={`/article/${item.slug}`}
+                  className="flex items-start gap-2.5 group"
+                >
+                  <span className="font-display font-black text-sm text-gray-400 group-hover:text-white shrink-0 w-4">
+                    {idx + 1}.
                   </span>
-                  <span className="font-display font-black text-xs sm:text-sm text-white tracking-tight truncate">
-                    {standings.liveMatch.homeTeam} {standings.liveMatch.homeScore} – {standings.liveMatch.awayScore} {standings.liveMatch.awayTeam}
-                  </span>
-                </>
-              ) : (
-                <span className="text-[11px] font-mono font-semibold text-gray-300 truncate">
-                  {standings?.source === "unavailable"
-                    ? "Live match data unavailable"
-                    : "No live match in progress"}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* RIGHT: Recent Results & Upcoming Fixtures (4 cols - Enlarged size) */}
-          <div className="lg:col-span-4 bg-[#142036]/60 border border-[#273859] rounded-xl grid grid-rows-2 h-[106px] sm:h-[114px] text-xs shadow-xs overflow-hidden">
-            {/* Top Half: Last Result & Form */}
-            <div className="h-full flex items-center justify-between gap-3 px-3.5 sm:px-4">
-              <div>
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase text-gray-300 block leading-none mb-1">
-                  LAST MATCH:
-                </span>
-                <span className="font-bold text-white text-xs sm:text-sm leading-none">
-                  {standings?.lastMatch
-                    ? `${standings.lastMatch.score} vs ${standings.lastMatch.opponent}`
-                    : "No recent result"}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {(standings?.recentResults || []).slice(0, 5).map((r, i) => (
-                  <span
-                    key={i}
-                    className={`w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-xs flex items-center justify-center text-[10px] sm:text-[11px] font-black ${
-                      r.result === "W"
-                        ? "bg-[#10B981] text-white shadow-xs"
-                        : r.result === "L"
-                        ? "bg-[#CE3426] text-white shadow-xs"
-                        : "bg-gray-400 text-white shadow-xs"
-                    }`}
-                    title={`${r.opponent} (${r.score})`}
-                  >
-                    {r.result}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom Half: Upcoming Fixture with exact 50% middle line & UK local time */}
-            <div className="h-full border-t border-[#273859] flex items-center justify-between gap-3 px-3.5 sm:px-4">
-              <div>
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase text-gray-300 block leading-none mb-1">
-                  NEXT FIXTURE:
-                </span>
-                <span className="font-bold text-white text-xs sm:text-sm leading-none">
-                  {standings?.nextMatch ? `vs ${standings.nextMatch.opponent}` : "TBC"}
-                </span>
-              </div>
-              <div className="text-right">
-                <span className="text-[11px] sm:text-xs text-gray-200 font-bold block leading-tight">
-                  <Link href={`/${club}/matchday`} className="hover:text-white underline underline-offset-2 transition-colors cursor-pointer">
-                    {standings?.nextMatch?.date || "Schedule TBC"}
-                  </Link>
-                </span>
-                <span className="text-[9px] text-gray-400 block leading-tight mt-0.5">
-                  {standings?.nextMatch?.venue || "—"}
-                </span>
-              </div>
+                  <div className="min-w-0">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-gray-400 block leading-none mb-1">
+                      {item.subDesk || item.desk}
+                    </span>
+                    <span className="font-headline font-bold text-xs sm:text-[13px] text-white group-hover:text-gray-200 leading-snug line-clamp-2 block">
+                      {item.title}
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Bottom Tab Bar inside the Dark Banner */}
         <div className="flex flex-wrap items-center justify-between border-t border-[#2B3C5C] pt-3 pb-3 gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none text-xs font-semibold">
+          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none text-sm sm:text-[15px] font-semibold">
             {[
               { key: "all", label: "All" },
               { key: "news", label: "News" },
@@ -262,7 +203,7 @@ export default function ClubHubView({
               <button
                 key={tab.key}
                 onClick={() => handleTabClick(tab.key)}
-                className={`px-3.5 py-1 rounded-full text-xs transition-colors cursor-pointer ${
+                className={`px-3.5 py-1 rounded-full text-sm sm:text-[15px] transition-colors cursor-pointer ${
                   activeFilter === tab.key
                     ? "bg-white text-navy font-bold shadow-xs"
                     : "text-gray-300 hover:text-white"
@@ -297,7 +238,7 @@ export default function ClubHubView({
           /* Split Grid: Left Main Stream (8 cols) + Right Sticky Rail (4 cols) */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Main 8-Column Area */}
-            <div className="lg:col-span-8 space-y-8">
+            <div className="lg:col-span-12 space-y-8">
               {/* Lead Story: Relevant Photography / Graphic + Typography */}
               {leadArticle && (
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
@@ -306,11 +247,14 @@ export default function ClubHubView({
                     className="md:col-span-6 aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 group shadow-md"
                   >
                     {leadArticle.imageUrl ? (
-                      <img
-                        src={leadArticle.imageUrl}
-                        alt={leadArticle.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+                      <>
+                        <img
+                          src={leadArticle.imageUrl}
+                          alt={leadArticle.imageCredit || leadArticle.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <ImageCreditBadge credit={leadArticle.imageCredit} />
+                      </>
                     ) : (
                       <EditorialGraphic type="contour" label="1600 × 900" />
                     )}
@@ -352,11 +296,14 @@ export default function ClubHubView({
                         className="aspect-[16/10] w-full rounded-xl overflow-hidden mb-2.5 block relative bg-slate-100 shadow-md group-hover:shadow-lg transition-all"
                       >
                         {article.imageUrl ? (
-                          <img
-                            src={article.imageUrl}
-                            alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                          />
+                          <>
+                            <img
+                              src={article.imageUrl}
+                              alt={article.imageCredit || article.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                            />
+                            <ImageCreditBadge credit={article.imageCredit} />
+                          </>
                         ) : (
                           <EditorialGraphic type={idx === 2 ? "pitch" : "contour"} />
                         )}
@@ -391,17 +338,12 @@ export default function ClubHubView({
                 label="AD — 728×90 IN-FEED · UNIT 1 OF 2 · HEIGHT RESERVED"
               />
 
-              {/* Most Read Section for this Club */}
-              <div className="pt-2">
-                <MostRead club={club} defaultTab={club} />
-              </div>
-
-              {/* "MORE [CLUB]" Section */}
+              {/* "MORE [CLUB] [DESK]" Section */}
               {moreArticles.length > 0 && (
                 <div className="space-y-6 pt-2">
                   <div className="flex items-center gap-4">
                     <h3 className="font-display font-black text-base sm:text-lg lg:text-xl uppercase tracking-wider text-navy shrink-0">
-                      MORE {clubNameCapitalized.toUpperCase()}
+                      {moreHeading.toUpperCase()}
                     </h3>
                     <div className="h-[1px] bg-hairline flex-1 hidden sm:block"></div>
                   </div>
@@ -416,11 +358,14 @@ export default function ClubHubView({
                         className="w-48 sm:w-56 md:w-64 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 shadow-md group-hover:shadow-lg transition-all"
                       >
                         {article.imageUrl ? (
-                          <img
-                            src={article.imageUrl}
-                            alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                          />
+                          <>
+                            <img
+                              src={article.imageUrl}
+                              alt={article.imageCredit || article.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                            />
+                            <ImageCreditBadge credit={article.imageCredit} />
+                          </>
                         ) : (
                           <EditorialGraphic type="contour" />
                         )}
@@ -470,11 +415,14 @@ export default function ClubHubView({
                         className="w-44 sm:w-52 md:w-60 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 shadow-md group-hover:shadow-lg transition-all"
                       >
                         {article.imageUrl ? (
-                          <img
-                            src={article.imageUrl}
-                            alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                          />
+                          <>
+                            <img
+                              src={article.imageUrl}
+                              alt={article.imageCredit || article.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                            />
+                            <ImageCreditBadge credit={article.imageCredit} />
+                          </>
                         ) : (
                           <EditorialGraphic type="contour" />
                         )}
@@ -515,19 +463,8 @@ export default function ClubHubView({
                 </div>
               )}
             </div>
-
-            {/* Right Rail: 300x600 Sticky Ad (4 cols) */}
-            <div className="lg:col-span-4 sticky top-20">
-              <AdSlot
-                id="rail_300x600"
-                label="AD — 300×600 HALF-PAGE · STICKY · SEQUENTIAL · 30s VIEWABLE REFRESH"
-              />
-            </div>
           </div>
         )}
-
-        {/* Club-Specific Live Match Centre, Fixtures, Completed Matches & Premier League Standings */}
-        <LiveMatchDesk club={club} standings={standings} />
       </div>
     </div>
   );

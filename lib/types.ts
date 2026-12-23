@@ -44,8 +44,11 @@ export interface Article {
   isLead: boolean;
   imageUrl?: string;
   imageCaption?: string;
+  imageCredit?: string;
   subDesk?: string; // e.g. "DATA ANALYSIS", "INVESTIGATION", "ACADEMY", "INTERVIEW"
   tags?: ArticleTag[];
+  trackedViews?: number;
+  likes?: number;
   isAutoIngested?: boolean;
   sourceUrl?: string;
   sourceName?: string;

@@ -77,5 +77,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     }));
 
-  return [...staticEntries, ...authorEntries, ...articleEntries];
+  const seenUrls = new Set<string>();
+  const dedupe = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
+    entries.filter((entry) => {
+      if (seenUrls.has(entry.url)) return false;
+      seenUrls.add(entry.url);
+      return true;
+    });
+
+  return dedupe([...staticEntries, ...authorEntries, ...articleEntries]);
 }

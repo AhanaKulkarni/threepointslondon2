@@ -1,5 +1,6 @@
 import { Article, ArticleTag, Club, Desk } from "@/lib/types";
 import { getArticles } from "@/lib/store";
+import { loadEngagementStoreAsync } from "@/lib/engagement";
 
 /**
  * WordPress Headless CMS Integration Layer for Three Points London
@@ -293,16 +294,18 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
   const cleanExcerpt = cleanHtml(wp.excerpt?.rendered || "").replace(/\s*\[(?:…|\.\.\.)\]\s*$/, "...");
   const cleanBody = wp.content?.rendered || "";
 
-  // 1. Featured Media Extraction
+  // 1. Featured Media Extraction (preserve full caption & photographer/agency credit)
   const featuredMedia = wp._embedded?.["wp:featuredmedia"]?.[0];
   const imageUrl =
     featuredMedia?.source_url ||
     "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1600&q=80";
-  const imageCaption =
-    wp.acf?.custom_caption ||
-    cleanHtml(featuredMedia?.caption?.rendered || "") ||
-    featuredMedia?.alt_text ||
-    "Three Points London Editorial Coverage.";
+  const rawCaption = cleanHtml(featuredMedia?.caption?.rendered || "");
+  const rawCredit = cleanHtml(featuredMedia?.alt_text || "");
+  const imageCaption = wp.acf?.custom_caption || rawCaption || rawCredit || undefined;
+  const imageCredit =
+    rawCredit && imageCaption && !imageCaption.toLowerCase().includes(rawCredit.toLowerCase())
+      ? rawCredit
+      : undefined;
 
   // 2. Author Extraction (map known WP author aliases to local profiles, preserve others)
   const authorObj = wp._embedded?.author?.[0];
@@ -376,6 +379,7 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
     isExclusive: Boolean(wp.acf?.is_exclusive),
     imageUrl,
     imageCaption,
+    imageCredit,
     tags,
   };
 }
@@ -610,7 +614,20 @@ export async function getHybridArticles(
         new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
 
-  return [...wpOnly, ...enrichedLocal];
+  const engagementStore = await loadEngagementStoreAsync();
+  const attachEngagement = (a: Article): Article => {
+    const rec = engagementStore.articles[a.slug];
+    const trackedViews = rec?.views ?? 0;
+    const likes = rec?.likes ?? 0;
+    return {
+      ...a,
+      trackedViews,
+      likes,
+      views: a.id.startsWith("wp-") ? trackedViews : a.views,
+    };
+  };
+
+  return [...wpOnly, ...enrichedLocal].map(attachEngagement);
 }
 
 export function mapWordPressTag(wpTag: WordPressTag): ArticleTag {

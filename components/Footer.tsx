@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { InstagramIcon, XTwitterIcon, FacebookIcon, LinkedInIcon } from "@/components/SocialIcons";
 
 export default function Footer() {
@@ -68,28 +68,30 @@ export default function Footer() {
           <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 text-xs text-left items-start">
             {/* 1. ARSENAL */}
             <div>
-              <h3 className="font-extrabold uppercase tracking-wider text-white mb-3 text-[11px] flex items-center gap-1.5">
-                <span className="w-2 h-[2px] bg-[#E8192C]"></span>
-                <span>ARSENAL</span>
+              <h3 className="font-extrabold uppercase tracking-wider text-white mb-3 text-[11px]">
+                <Link href="/arsenal" className="inline-flex items-center gap-1.5 hover:text-gray-300 transition-colors">
+                  <span className="w-2 h-[2px] bg-[#E8192C]"></span>
+                  <span>ARSENAL</span>
+                </Link>
               </h3>
               <ul className="space-y-2 text-gray-300 font-medium">
                 <li>
-                  <Link href="/arsenal?desk=news" className="hover:text-white transition-colors">
+                  <Link href="/arsenal/news" className="hover:text-white transition-colors">
                     News
                   </Link>
                 </li>
                 <li>
-                  <Link href="/arsenal?desk=transfers" className="hover:text-white transition-colors">
+                  <Link href="/arsenal/transfers" className="hover:text-white transition-colors">
                     Transfers
                   </Link>
                 </li>
                 <li>
-                  <Link href="/arsenal?desk=matchday" className="hover:text-white transition-colors">
+                  <Link href="/arsenal/matchday" className="hover:text-white transition-colors">
                     Matchday
                   </Link>
                 </li>
                 <li>
-                  <Link href="/arsenal?desk=features" className="hover:text-white transition-colors">
+                  <Link href="/arsenal/features" className="hover:text-white transition-colors">
                     Features
                   </Link>
                 </li>
@@ -98,28 +100,30 @@ export default function Footer() {
 
             {/* 2. CHELSEA */}
             <div>
-              <h3 className="font-extrabold uppercase tracking-wider text-white mb-3 text-[11px] flex items-center gap-1.5">
-                <span className="w-2 h-[2px] bg-[#1C6BB0]"></span>
-                <span>CHELSEA</span>
+              <h3 className="font-extrabold uppercase tracking-wider text-white mb-3 text-[11px]">
+                <Link href="/chelsea" className="inline-flex items-center gap-1.5 hover:text-gray-300 transition-colors">
+                  <span className="w-2 h-[2px] bg-[#1C6BB0]"></span>
+                  <span>CHELSEA</span>
+                </Link>
               </h3>
               <ul className="space-y-2 text-gray-300 font-medium">
                 <li>
-                  <Link href="/chelsea?desk=news" className="hover:text-white transition-colors">
+                  <Link href="/chelsea/news" className="hover:text-white transition-colors">
                     News
                   </Link>
                 </li>
                 <li>
-                  <Link href="/chelsea?desk=transfers" className="hover:text-white transition-colors">
+                  <Link href="/chelsea/transfers" className="hover:text-white transition-colors">
                     Transfers
                   </Link>
                 </li>
                 <li>
-                  <Link href="/chelsea?desk=matchday" className="hover:text-white transition-colors">
+                  <Link href="/chelsea/matchday" className="hover:text-white transition-colors">
                     Matchday
                   </Link>
                 </li>
                 <li>
-                  <Link href="/chelsea?desk=features" className="hover:text-white transition-colors">
+                  <Link href="/chelsea/features" className="hover:text-white transition-colors">
                     Features
                   </Link>
                 </li>
@@ -128,28 +132,30 @@ export default function Footer() {
 
             {/* 3. TOTTENHAM */}
             <div>
-              <h3 className="font-extrabold uppercase tracking-wider text-white mb-3 text-[11px] flex items-center gap-1.5">
-                <span className="w-2 h-[2px] bg-[#24376B]"></span>
-                <span>TOTTENHAM</span>
+              <h3 className="font-extrabold uppercase tracking-wider text-white mb-3 text-[11px]">
+                <Link href="/tottenham" className="inline-flex items-center gap-1.5 hover:text-gray-300 transition-colors">
+                  <span className="w-2 h-[2px] bg-[#24376B]"></span>
+                  <span>TOTTENHAM</span>
+                </Link>
               </h3>
               <ul className="space-y-2 text-gray-300 font-medium">
                 <li>
-                  <Link href="/tottenham?desk=news" className="hover:text-white transition-colors">
+                  <Link href="/tottenham/news" className="hover:text-white transition-colors">
                     News
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tottenham?desk=transfers" className="hover:text-white transition-colors">
+                  <Link href="/tottenham/transfers" className="hover:text-white transition-colors">
                     Transfers
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tottenham?desk=matchday" className="hover:text-white transition-colors">
+                  <Link href="/tottenham/matchday" className="hover:text-white transition-colors">
                     Matchday
                   </Link>
                 </li>
                 <li>
-                  <Link href="/tottenham?desk=features" className="hover:text-white transition-colors">
+                  <Link href="/tottenham/features" className="hover:text-white transition-colors">
                     Features
                   </Link>
                 </li>
@@ -168,12 +174,7 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/author/vayam-lahoti" className="hover:text-white transition-colors">
-                    The Team
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about#vision" className="hover:text-white transition-colors">
+                  <Link href="/about/vision" className="hover:text-white transition-colors">
                     Founder's Vision
                   </Link>
                 </li>
@@ -183,14 +184,8 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact#feedback" className="hover:text-white transition-colors">
+                  <Link href="/corrections" className="hover:text-white transition-colors">
                     Corrections
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="text-gray-400 hover:text-white transition-colors inline-flex items-center gap-1 text-[11px] pt-1">
-                    <ShieldCheck className="w-3 h-3 text-indigo-400" />
-                    <span>Admin</span>
                   </Link>
                 </li>
               </ul>
@@ -203,17 +198,17 @@ export default function Footer() {
               </h3>
               <ul className="space-y-2 text-gray-300 font-medium">
                 <li>
-                  <Link href="/contact?topic=ads" className="hover:text-white transition-colors">
+                  <Link href="/contact/advertise" className="hover:text-white transition-colors">
                     Advertise
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact?topic=pitch" className="hover:text-white transition-colors">
+                  <Link href="/contact/write" className="hover:text-white transition-colors">
                     Write For Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact?topic=feedback" className="hover:text-white transition-colors">
+                  <Link href="/contact/feedback" className="hover:text-white transition-colors">
                     Editorial Feedback
                   </Link>
                 </li>
