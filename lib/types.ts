@@ -10,6 +10,7 @@ export interface Author {
   desk: string;
   bio: string;
   initials: string;
+  avatarUrl?: string;
   twitter?: string;
   linkedin?: string;
   email?: string;

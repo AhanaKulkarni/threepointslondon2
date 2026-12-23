@@ -50,6 +50,13 @@ export default async function HomePage() {
   const heroDateLabel = heroLead ? formatDate(heroLead.publishedAt) : "2 hours ago";
   const heroIsExclusive = heroLead ? heroLead.isExclusive : false;
 
+  // Dynamic secondary hero stories (newest published stories excluding heroLead)
+  const heroSecondary = [
+    ...allArticles.filter((a) => a.id.startsWith("wp-") && a.slug !== heroLead?.slug),
+    ...allArticles.filter((a) => !a.id.startsWith("wp-") && a.slug !== heroLead?.slug),
+  ].slice(0, 3);
+  const desktopHeroRight = heroSecondary.slice(0, 2);
+
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-3 pb-8 space-y-8 overflow-x-hidden">
       {/* ========================================================
@@ -62,7 +69,7 @@ export default async function HomePage() {
           <Link
             href={heroHref}
             title={heroTitle}
-            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group shadow-md border border-white/10 flex flex-col justify-end bg-slate-900 block cursor-pointer"
+            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-white/10 flex flex-col justify-end bg-slate-900 block cursor-pointer"
           >
             {/* Action Image Background */}
             <img
@@ -109,73 +116,63 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {/* Right: 2 Stacked Priority Pieces (5 cols) - Exactly equal in height, filling right half */}
+        {/* Right: 2 Stacked Priority Pieces (5 cols) - Dynamic latest secondary stories */}
         <div className="col-span-5 h-full flex flex-col justify-between gap-5 xl:gap-6 min-h-0">
-          {/* Card 1: Chelsea Transfers */}
-          <div className="group flex-1 flex flex-col justify-between min-h-0">
-            <Link
-              href="/article/chelsea-wage-structure-question-before-january"
-              className="block w-full flex-1 min-h-[135px] xl:min-h-[160px] rounded-xl overflow-hidden mb-2 relative bg-slate-100 group/img shadow-md border border-hairline/80 cursor-pointer"
-              title="The wage-structure question Chelsea must answer before January"
-            >
-              <img
-                src="/articles/chelsea-wage-structure.jpg"
-                alt="Chelsea Transfers"
-                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none"></div>
-            </Link>
-            <div className="shrink-0">
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-2.5 h-[2px] bg-[#1C6BB0]"></span>
-                <span className="text-[14px] font-black uppercase tracking-wider text-muted">
-                  CHELSEA • TRANSFERS
-                </span>
-              </div>
-              <Link
-                href="/article/chelsea-wage-structure-question-before-january"
-                className="font-headline font-bold text-base sm:text-lg lg:text-[18px] text-ink group-hover:text-indigo transition-colors leading-snug block line-clamp-2 mb-1"
+          {desktopHeroRight.map((item, idx) => {
+            const barColor =
+              item.club === "chelsea"
+                ? "bg-[#1C6BB0]"
+                : item.club === "tottenham"
+                  ? "bg-[#24376B]"
+                  : "bg-[#E8192C]";
+            return (
+              <div
+                key={item.id || item.slug}
+                className={`group flex-1 flex flex-col justify-between min-h-0 ${
+                  idx > 0 ? "pt-4 border-t border-hairline" : ""
+                }`}
               >
-                The wage-structure question Chelsea must answer before January
-              </Link>
-              <div className="text-[13.5px] text-muted font-medium">
-                Vyam Lahoti · <Link href="/article/chelsea-wage-structure-question-before-january" className="hover:text-indigo underline cursor-pointer">4 hours ago</Link>
+                <Link
+                  href={`/article/${item.slug}`}
+                  className="block w-full flex-1 min-h-[135px] xl:min-h-[160px] rounded-xl overflow-hidden mb-2 relative bg-slate-100 group/img shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/80 cursor-pointer"
+                  title={item.title}
+                >
+                  {item.imageUrl ? (
+                    <>
+                      <img
+                        src={item.imageUrl}
+                        alt={item.imageCredit || item.title}
+                        className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                      />
+                      <ImageCreditBadge credit={item.imageCredit} />
+                    </>
+                  ) : (
+                    <EditorialGraphic type="contour" />
+                  )}
+                </Link>
+                <div className="shrink-0">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className={`w-2.5 h-[2px] ${barColor}`}></span>
+                    <span className="text-[14px] font-black uppercase tracking-wider text-muted">
+                      {item.club.toUpperCase()} • {(item.subDesk || item.desk).toUpperCase()}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/article/${item.slug}`}
+                    className="font-headline font-bold text-base sm:text-lg lg:text-[18px] text-ink group-hover:text-indigo transition-colors leading-snug block line-clamp-2 mb-1"
+                  >
+                    {item.title}
+                  </Link>
+                  <div className="text-[13.5px] text-muted font-medium">
+                    {item.authorName} ·{" "}
+                    <Link href={`/article/${item.slug}`} className="hover:text-indigo underline cursor-pointer">
+                      {formatDate(item.publishedAt)}
+                    </Link>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-
-          {/* Card 2: Tottenham Features */}
-          <div className="group flex-1 flex flex-col justify-between min-h-0 pt-4 border-t border-hairline">
-            <Link
-              href="/article/de-zerbi-spurs-rebuild-in-five-numbers"
-              className="block w-full flex-1 min-h-[135px] xl:min-h-[160px] rounded-xl overflow-hidden mb-2 relative bg-slate-100 group/img shadow-md border border-hairline/80 cursor-pointer"
-              title="De Zerbi's rebuild in five numbers: progression up, control down"
-            >
-              <img
-                src="/articles/de-zerbi-spurs.jpg"
-                alt="Tottenham Features"
-                className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none"></div>
-            </Link>
-            <div className="shrink-0">
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-2.5 h-[2px] bg-[#24376B]"></span>
-                <span className="text-[14px] font-black uppercase tracking-wider text-muted">
-                  TOTTENHAM • FEATURES
-                </span>
-              </div>
-              <Link
-                href="/article/de-zerbi-spurs-rebuild-in-five-numbers"
-                className="font-headline font-bold text-base sm:text-lg lg:text-[18px] text-ink group-hover:text-indigo transition-colors leading-snug block line-clamp-2 mb-1"
-              >
-                De Zerbi's rebuild in five numbers: progression up, control down
-              </Link>
-              <div className="text-[13.5px] text-muted font-medium">
-                Vyam Lahoti · <Link href="/article/de-zerbi-spurs-rebuild-in-five-numbers" className="hover:text-indigo underline cursor-pointer">6 hours ago</Link>
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </section>
 
@@ -185,7 +182,7 @@ export default async function HomePage() {
         <Link
           href={heroHref}
           title={heroTitle}
-          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden shadow-md p-5 sm:p-6 flex flex-col justify-end text-white group border border-white/10 bg-slate-900 block cursor-pointer"
+          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden shadow-[0_1px_4px_rgba(15,23,42,0.06)] p-5 sm:p-6 flex flex-col justify-end text-white group border border-white/10 bg-slate-900 block cursor-pointer"
         >
           <img
             src={heroImage}
@@ -224,100 +221,55 @@ export default async function HomePage() {
           </div>
         </Link>
 
-        {/* 3 Secondary Stacked Stories with Right Dropshadow Thumbnail (Mockup Image 5) */}
+        {/* 3 Secondary Stacked Stories (Dynamic latest stories) */}
         <div className="divide-y divide-hairline">
-          {/* Story 1: Chelsea Transfers */}
-          <div className="py-3.5 flex items-center justify-between gap-3 group">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-2.5 h-[2px] bg-[#1C6BB0]"></span>
-                <span className="text-[14px] font-black uppercase tracking-wider text-muted">
-                  CHELSEA · TRANSFERS
-                </span>
-              </div>
-              <Link
-                href="/article/chelsea-wage-structure-question-before-january"
-                className="font-headline font-bold text-sm text-ink leading-snug block mb-1 group-hover:text-indigo transition-colors"
-              >
-                The wage-structure question Chelsea must answer before January
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 4h</div>
-            </div>
-            <Link
-              href="/article/chelsea-wage-structure-question-before-january"
-              className="w-32 sm:w-36 md:w-40 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative shadow-lg drop-shadow-sm border border-hairline/80 bg-slate-900 group-hover:scale-105 transition-transform"
-              title="Chelsea Transfers"
-            >
-              <img
-                src="/articles/chelsea-wage-structure.jpg"
-                alt="Chelsea Transfers"
-                className="w-full h-full object-cover"
-              />
-            </Link>
-          </div>
-
-          {/* Story 2: Tottenham Features */}
-          <div className="py-3.5 flex items-center justify-between gap-3 group">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-2.5 h-[2px] bg-[#24376B]"></span>
+          {heroSecondary.map((item) => {
+            const barColor =
+              item.club === "chelsea"
+                ? "bg-[#1C6BB0]"
+                : item.club === "tottenham"
+                  ? "bg-[#24376B]"
+                  : "bg-[#E8192C]";
+            return (
+              <div key={item.id || item.slug} className="py-3.5 flex items-center justify-between gap-3 group">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className={`w-2.5 h-[2px] ${barColor}`}></span>
+                    <span className="text-[14px] font-black uppercase tracking-wider text-muted">
+                      {item.club.toUpperCase()} · {(item.subDesk || item.desk).toUpperCase()}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/article/${item.slug}`}
+                    className="font-headline font-bold text-sm text-ink leading-snug block mb-1 group-hover:text-indigo transition-colors"
+                  >
+                    {item.title}
+                  </Link>
+                  <div className="text-[12px] text-muted font-medium">
+                    {item.authorName} · {formatDate(item.publishedAt)}
+                  </div>
+                </div>
                 <Link
-                  href="/tottenham/features"
-                  className="text-[14px] font-black uppercase tracking-wider text-muted hover:text-[#24376B] transition-colors"
+                  href={`/article/${item.slug}`}
+                  className="w-32 sm:w-36 md:w-40 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/80 bg-slate-100 group-hover:scale-105 transition-transform"
+                  title={item.title}
                 >
-                  TOTTENHAM · FEATURES
+                  {item.imageUrl ? (
+                    <>
+                      <img
+                        src={item.imageUrl}
+                        alt={item.imageCredit || item.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <ImageCreditBadge credit={item.imageCredit} />
+                    </>
+                  ) : (
+                    <EditorialGraphic type="contour" />
+                  )}
                 </Link>
               </div>
-              <Link
-                href="/article/de-zerbi-spurs-rebuild-in-five-numbers"
-                className="font-headline font-bold text-sm text-ink leading-snug block mb-1 group-hover:text-indigo transition-colors"
-              >
-                De Zerbi's rebuild in five numbers
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 6h</div>
-            </div>
-            <Link
-              href="/article/de-zerbi-spurs-rebuild-in-five-numbers"
-              className="w-32 sm:w-36 md:w-40 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative shadow-lg drop-shadow-sm border border-hairline/80 bg-slate-900 group-hover:scale-105 transition-transform"
-              title="Tottenham Features"
-            >
-              <img
-                src="/articles/de-zerbi-spurs.jpg"
-                alt="Tottenham Features"
-                className="w-full h-full object-cover"
-              />
-            </Link>
-          </div>
-
-          {/* Story 3: Arsenal Academy */}
-          <div className="py-3.5 flex items-center justify-between gap-3 group">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-2.5 h-[2px] bg-[#E8192C]"></span>
-                <span className="text-[14px] font-black uppercase tracking-wider text-muted">
-                  ARSENAL · ACADEMY
-                </span>
-              </div>
-              <Link
-                href="/article/four-hale-end-teenagers-train-first-team"
-                className="font-headline font-bold text-sm text-ink leading-snug block mb-1 group-hover:text-indigo transition-colors"
-              >
-                The four Hale End teenagers who will train with the first team
-              </Link>
-              <div className="text-[12px] text-muted font-medium">Vyam Lahoti · 9h</div>
-            </div>
-            <Link
-              href="/article/four-hale-end-teenagers-train-first-team"
-              className="w-32 sm:w-36 md:w-40 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative shadow-lg drop-shadow-sm border border-hairline/80 bg-slate-900 group-hover:scale-105 transition-transform"
-              title="Arsenal Academy"
-            >
-              <img
-                src="/articles/hale-end-teenagers.jpg"
-                alt="Arsenal Academy"
-                className="w-full h-full object-cover"
-              />
-            </Link>
-          </div>
+            );
+          })}
         </div>
       </section>
 
@@ -371,10 +323,10 @@ export default async function HomePage() {
                 <Link
                   key={article.id}
                   href={`/article/${article.slug}`}
-                  className="group bg-white border border-hairline rounded-xl overflow-hidden flex flex-col h-full hover:border-navy shadow-xs transition-colors"
+                  className="group bg-white border border-hairline rounded-xl overflow-hidden flex flex-col h-full hover:border-navy shadow-[0_1px_4px_rgba(15,23,42,0.06)] transition-colors"
                 >
                   {article.imageUrl && (
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-surface shrink-0 relative shadow-md">
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-surface shrink-0 relative">
                       <img
                         src={article.imageUrl}
                         alt={article.imageCredit || article.title}
@@ -458,7 +410,7 @@ export default async function HomePage() {
                     <div className="mb-4">
                       <Link
                         href={`/article/${lead.slug}`}
-                        className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-lg drop-shadow-md border border-hairline/80 group/img bg-slate-900"
+                        className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/80 group/img bg-slate-100"
                         title={lead.title}
                       >
                         {lead.imageUrl && (
@@ -471,7 +423,6 @@ export default async function HomePage() {
                             <ImageCreditBadge credit={lead.imageCredit} />
                           </>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
                       </Link>
                       <div className="flex items-center gap-2 mb-1.5">
                         <span className={`w-3 h-[2.5px] ${cfg.bg} shrink-0`}></span>
@@ -578,7 +529,7 @@ export default async function HomePage() {
           5. MOST READ SECTION
          ======================================================== */}
       <section className="w-full">
-        <MostRead />
+        <MostRead initialArticles={allArticles} />
       </section>
 
       {/* ========================================================

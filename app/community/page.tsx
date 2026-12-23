@@ -7,8 +7,6 @@ import {
   MessageSquare,
   ThumbsUp,
   Share2,
-  Shield,
-  Award,
   Lock,
   X,
   ShieldCheck,
@@ -17,7 +15,6 @@ import {
   UserCheck,
   ArrowLeft,
 } from "lucide-react";
-import AdSlot from "@/components/AdSlot";
 
 interface Reply {
   author: string;
@@ -372,31 +369,34 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
     setLoginModalOpen(false);
   };
 
-  const filteredPosts = selectedThreadId
-    ? posts.filter((p) => p.id === selectedThreadId)
-    : posts.filter((p) => {
-        if (activeClub === "all") return true;
-        return p.club === activeClub || p.club === "all";
-      });
+  const parseRelativeMinutes = (timeStr: string): number => {
+    const t = timeStr.trim().toLowerCase();
+    if (t === "just now") return 0;
+    if (t === "yesterday") return 24 * 60;
+    const mMatch = t.match(/^(\d+)\s*m\s+ago$/);
+    if (mMatch) return Number(mMatch[1]);
+    const hMatch = t.match(/^(\d+)\s*h\s+ago$/);
+    if (hMatch) return Number(hMatch[1]) * 60;
+    const dMatch = t.match(/^(\d+)\s*d\s+ago$/);
+    if (dMatch) return Number(dMatch[1]) * 24 * 60;
+    return Number.MAX_SAFE_INTEGER;
+  };
+
+  const filteredPosts = (
+    selectedThreadId
+      ? posts.filter((p) => p.id === selectedThreadId)
+      : posts.filter((p) => {
+          if (activeClub === "all") return true;
+          return p.club === activeClub || p.club === "all";
+        })
+  )
+    .slice()
+    .sort((a, b) => parseRelativeMinutes(a.time) - parseRelativeMinutes(b.time));
 
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 py-8">
-      {/* Header */}
-      <div className="pb-6 border-b border-hairline mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted">
-            THE COMMUNITY HUB
-          </span>
-          <h1 className="font-display font-black text-3xl sm:text-4xl uppercase text-navy">
-            Three clubs, one room
-          </h1>
-          <p className="text-sm text-muted mt-1 max-w-2xl font-normal">
-            Argue about the football, debate tactical xGA models, and get direct answers from the people who write the site. Moderated, named, and open to all three fanbases.
-          </p>
-        </div>
-
-        {/* Counter Stats & Subscriber Status */}
-        <div className="flex flex-wrap items-center gap-3">
+      {/* Header Bar (Subscriber Status & Counter Stats) */}
+      <div className="pb-6 border-b border-hairline mb-8 flex flex-wrap items-center justify-end gap-3">
           {isSubscriber ? (
             <div className="bg-green-50 border border-green-200 px-3 py-2 rounded-xs flex items-center gap-2 text-xs font-bold text-green-700">
               <UserCheck className="w-4 h-4 text-green-600" />
@@ -426,11 +426,10 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
             <span className="block text-[9px] font-extrabold text-muted uppercase">ACTIVE</span>
             <span className="font-display font-black text-base text-green-600">212</span>
           </div>
-        </div>
       </div>
 
       {/* Club Selector Tabs: Automatically highlights active club if clicked from nav dropdown */}
-      <div className="overflow-x-auto scrollbar-none whitespace-nowrap flex items-center gap-2 pb-4 sm:pb-6 border-b border-hairline mb-6 sm:mb-8 text-xs font-bold">
+      <div className="overflow-x-auto scrollbar-none whitespace-nowrap flex items-center gap-2.5 pb-4 sm:pb-6 border-b border-hairline mb-6 sm:mb-8 text-sm font-bold">
         {[
           { key: "all", label: "All Rooms" },
           { key: "arsenal", label: "Arsenal Room", color: "text-[#E8192C]" },
@@ -444,7 +443,7 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               setActiveClub(c.key);
               router.push(c.key === "all" ? "/community" : `/community/${c.key}`);
             }}
-            className={`shrink-0 px-3.5 py-1.5 rounded-xs transition-colors cursor-pointer text-xs ${
+            className={`shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xs transition-colors cursor-pointer text-sm ${
               activeClub === c.key && !selectedThreadId
                 ? "bg-navy text-white font-black shadow-xs"
                 : "bg-surface hover:bg-gray-200 text-ink"
@@ -455,10 +454,10 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
         ))}
       </div>
 
-      {/* Main Grid: Feed + Rules/Trending Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Posts Feed (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
+      {/* Main Community Feed */}
+      <div className="w-full">
+        {/* Posts Feed */}
+        <div className="space-y-6">
           {selectedThreadId ? (
             <div className="flex items-center justify-between pb-3 border-b border-hairline">
               <Link
@@ -662,54 +661,7 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               </div>
             </div>
           ))}
-
-          <AdSlot id="infeed_728x90" label="AD — 970×250 IN-FEED · AFTER POST 2, HEIGHT RESERVED" />
         </div>
-
-        {/* Sidebar: House Rules & Top Contributors (4 cols) */}
-        <aside className="lg:col-span-4 space-y-6">
-          {/* House Rules */}
-          <div className="bg-white border border-hairline p-5 rounded-xs">
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-hairline">
-              <Shield className="w-4 h-4 text-navy" />
-              <h3 className="font-display font-extrabold text-xs uppercase tracking-wider text-navy">
-                House Rules
-              </h3>
-            </div>
-            <ol className="space-y-2.5 text-xs text-muted leading-relaxed list-decimal list-inside font-medium">
-              <li><strong className="text-ink">Argue with the point</strong>, never the person.</li>
-              <li><strong className="text-ink">Credit and link</strong> anything that is not yours.</li>
-              <li><strong className="text-ink">No tragedy chanting</strong>, no abuse, no unverified leaks.</li>
-              <li><strong className="text-ink">Rival fans are guests</strong>, not targets. All three London badges live here.</li>
-            </ol>
-          </div>
-
-          {/* Top Contributors */}
-          <div className="bg-surface border border-hairline p-5 rounded-xs">
-            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-hairline">
-              <Award className="w-4 h-4 text-amber-500" />
-              <h3 className="font-display font-extrabold text-xs uppercase tracking-wider text-navy">
-                Top Contributors This Month
-              </h3>
-            </div>
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-navy">@danny_k (Arsenal)</span>
-                <span className="font-extrabold text-muted">1,204 pts</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-navy">@spursmatt (Tottenham)</span>
-                <span className="font-extrabold text-muted">988 pts</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-navy">@rhys_bridge (Chelsea)</span>
-                <span className="font-extrabold text-muted">743 pts</span>
-              </div>
-            </div>
-          </div>
-
-          <AdSlot id="rail_300x600" label="AD — 300×600 HALF-PAGE · HIGHEST-DWELL PAGE ON SITE" />
-        </aside>
       </div>
 
       {/* Subscriber Login Modal */}

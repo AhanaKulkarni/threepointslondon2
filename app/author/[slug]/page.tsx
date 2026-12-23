@@ -120,9 +120,17 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
         <div className="flex flex-col lg:flex-row items-start justify-between gap-6">
           {/* Left & Middle Info */}
           <div className="flex flex-col sm:flex-row items-start gap-5 sm:gap-6 flex-1">
-            {/* Circular Monogram Avatar */}
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#142036] border border-[#273859] text-white font-display font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0">
-              {author.initials}
+            {/* Circular Monogram or Uploaded Author Photo */}
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#142036] border border-[#273859] text-white font-display font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0 overflow-hidden">
+              {author.avatarUrl ? (
+                <img
+                  src={author.avatarUrl}
+                  alt={author.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                author.initials
+              )}
             </div>
 
             <div className="space-y-2 flex-1">

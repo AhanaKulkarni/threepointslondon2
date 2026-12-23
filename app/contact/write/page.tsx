@@ -37,7 +37,7 @@ export default function WriteForUsPage() {
         <div className="p-6 bg-surface border border-hairline rounded-xs space-y-3">
           <h3 className="font-headline font-bold text-sm text-navy uppercase">How to Pitch</h3>
           <p className="text-xs text-muted leading-relaxed">
-            Send a brief (2-3 paragraphs) outline of your proposed piece, why it matters now, what data or sources you will use, and links to your previous work. Address pitches directly to Founder & Editor Vyam Lahoti:
+            Send a brief (2-3 paragraphs) outline of your proposed piece, why it matters now, what data or sources you will use, and links to your previous work. Address pitches directly to Founder &amp; Editor-in-Chief Vyam Lahoti:
           </p>
           <a
             href="mailto:pitches@threepointslondon.com?subject=Pitch%20-%20Three%20Points%20London"

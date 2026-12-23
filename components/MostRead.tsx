@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import EditorialGraphic from "@/components/EditorialGraphic";
+import ImageCreditBadge from "@/components/ImageCreditBadge";
+import { Article } from "@/lib/types";
+import { formatDate } from "@/lib/utils";
 
 interface MostReadStory {
   id: string;
@@ -15,219 +18,17 @@ interface MostReadStory {
   readTime: string;
   publishedDate?: string;
   imageUrl?: string;
+  imageCredit?: string;
 }
 
-const mostReadByTab: Record<string, MostReadStory[]> = {
-  all: [
-    {
-      id: "mr-all-1",
-      rank: 1,
-      club: "chelsea",
-      desk: "INTERVIEW",
-      title: '"We were told to stop playing out": a former Cobham coach on the academy\'s lost decade',
-      slug: "former-cobham-coach-lost-decade-interview",
-      author: "Vyam Lahoti",
-      readTime: "12 min read",
-      publishedDate: "Yesterday",
-      imageUrl: "/articles/cobham-coach-interview.jpg",
-    },
-    {
-      id: "mr-all-2",
-      rank: 2,
-      club: "arsenal",
-      desk: "INVESTIGATION · EXCLUSIVE",
-      title: "The scouting network Arsenal quietly rebuilt in South America",
-      slug: "arsenal-quietly-rebuilt-scouting-south-america",
-      author: "Vyam Lahoti",
-      readTime: "9 min read",
-      publishedDate: "2 days ago",
-      imageUrl: "/articles/scouting-south-america.jpg",
-    },
-    {
-      id: "mr-all-3",
-      rank: 3,
-      club: "tottenham",
-      desk: "REPORTING",
-      title: "Inside the recruitment meeting that reshaped the Spurs shortlist",
-      slug: "inside-recruitment-meeting-reshaped-spurs-shortlist",
-      author: "Vyam Lahoti",
-      readTime: "10 min read",
-      publishedDate: "3 days ago",
-      imageUrl: "/articles/spurs-recruitment-shortlist.jpg",
-    },
-    {
-      id: "mr-all-4",
-      rank: 4,
-      club: "all",
-      desk: "INVESTIGATION",
-      title: "The agent who has brokered deals at all three London clubs — and what he says about January",
-      slug: "agent-brokered-deals-three-london-clubs-january",
-      author: "Vyam Lahoti",
-      readTime: "14 min read",
-      publishedDate: "4 days ago",
-      imageUrl: "/articles/football-agent-deals.jpg",
-    },
-  ],
-  arsenal: [
-    {
-      id: "mr-ars-1",
-      rank: 1,
-      club: "arsenal",
-      desk: "INVESTIGATION · EXCLUSIVE",
-      title: "The scouting network Arsenal quietly rebuilt in South America",
-      slug: "arsenal-quietly-rebuilt-scouting-south-america",
-      author: "Vyam Lahoti",
-      readTime: "9 min read",
-      publishedDate: "2 days ago",
-      imageUrl: "/articles/scouting-south-america.jpg",
-    },
-    {
-      id: "mr-ars-2",
-      rank: 2,
-      club: "arsenal",
-      desk: "DATA · EXCLUSIVE",
-      title: "The press is working. The rest-defence is not.",
-      slug: "the-press-is-working-the-rest-defence-is-not",
-      author: "Vyam Lahoti",
-      readTime: "6 min read",
-      publishedDate: "Today",
-      imageUrl: "/articles/the-press-is-working.jpg",
-    },
-    {
-      id: "mr-ars-3",
-      rank: 3,
-      club: "arsenal",
-      desk: "MATCHDAY · EXCLUSIVE",
-      title: "Player ratings: three standouts and one real worry at Villa Park",
-      slug: "player-ratings-three-standouts-villa-park",
-      author: "Vyam Lahoti",
-      readTime: "5 min read",
-      publishedDate: "Yesterday",
-      imageUrl: "/articles/villa-park-duel.jpg",
-    },
-    {
-      id: "mr-ars-4",
-      rank: 4,
-      club: "arsenal",
-      desk: "TRANSFERS · EXCLUSIVE",
-      title: "Why the January window is already decided at the Emirates",
-      slug: "why-january-is-already-decided-at-emirates",
-      author: "Vyam Lahoti",
-      readTime: "7 min read",
-      publishedDate: "3 days ago",
-      imageUrl: "/articles/emirates-transfer-plans.jpg",
-    },
-  ],
-  chelsea: [
-    {
-      id: "mr-che-1",
-      rank: 1,
-      club: "chelsea",
-      desk: "INTERVIEW",
-      title: '"We were told to stop playing out": a former Cobham coach on the academy\'s lost decade',
-      slug: "former-cobham-coach-lost-decade-interview",
-      author: "Vyam Lahoti",
-      readTime: "12 min read",
-      publishedDate: "Yesterday",
-      imageUrl: "/articles/cobham-coach-interview.jpg",
-    },
-    {
-      id: "mr-che-2",
-      rank: 2,
-      club: "chelsea",
-      desk: "TRANSFERS",
-      title: "The wage-structure question Chelsea must answer before January",
-      slug: "chelsea-wage-structure-question-before-january",
-      author: "Vyam Lahoti",
-      readTime: "7 min read",
-      publishedDate: "Today",
-      imageUrl: "/articles/chelsea-wage-structure.jpg",
-    },
-    {
-      id: "mr-che-3",
-      rank: 3,
-      club: "chelsea",
-      desk: "FEATURES",
-      title: "Alonso's build-up has changed three times in six weeks — here is the pattern",
-      slug: "alonsos-build-up-has-changed-three-times",
-      author: "Vyam Lahoti",
-      readTime: "6 min read",
-      publishedDate: "2 days ago",
-      imageUrl: "/articles/chelsea-alonso-tactics.jpg",
-    },
-    {
-      id: "mr-che-4",
-      rank: 4,
-      club: "chelsea",
-      desk: "NEWS",
-      title: "Cobham's class of 2026: six names the first team is tracking",
-      slug: "cobhams-class-of-2026-six-names-tracking",
-      author: "Vyam Lahoti",
-      readTime: "8 min read",
-      publishedDate: "3 days ago",
-      imageUrl: "/articles/cobham-class-2026.jpg",
-    },
-  ],
-  tottenham: [
-    {
-      id: "mr-tot-1",
-      rank: 1,
-      club: "tottenham",
-      desk: "REPORTING",
-      title: "Inside the recruitment meeting that reshaped the Spurs shortlist",
-      slug: "inside-recruitment-meeting-reshaped-spurs-shortlist",
-      author: "Vyam Lahoti",
-      readTime: "10 min read",
-      publishedDate: "Yesterday",
-      imageUrl: "/articles/spurs-recruitment-shortlist.jpg",
-    },
-    {
-      id: "mr-tot-2",
-      rank: 2,
-      club: "tottenham",
-      desk: "FEATURES",
-      title: "De Zerbi's rebuild in five numbers: progression up, control down",
-      slug: "de-zerbi-spurs-rebuild-in-five-numbers",
-      author: "Vyam Lahoti",
-      readTime: "8 min read",
-      publishedDate: "Today",
-      imageUrl: "/articles/de-zerbi-spurs.jpg",
-    },
-    {
-      id: "mr-tot-3",
-      rank: 3,
-      club: "tottenham",
-      desk: "NEWS",
-      title: "Spurs confirm the Carabao Cup quarter-final date at the Lane",
-      slug: "spurs-confirm-carabao-cup-quarter-final",
-      author: "Vyam Lahoti",
-      readTime: "4 min read",
-      publishedDate: "2 days ago",
-      imageUrl: "/articles/spurs-carabao-cup-night.jpg",
-    },
-    {
-      id: "mr-tot-4",
-      rank: 4,
-      club: "tottenham",
-      desk: "TRANSFERS",
-      title: "A trophy in February would change everything — and the draw says it is on",
-      slug: "trophy-february-change-everything",
-      author: "Vyam Lahoti",
-      readTime: "6 min read",
-      publishedDate: "3 days ago",
-      imageUrl: "/articles/spurs-trophy-celebration.jpg",
-    },
-  ],
-};
-
 interface MostReadProps {
-  initialArticles?: any;
+  initialArticles?: Article[];
   club?: "all" | "arsenal" | "chelsea" | "tottenham";
   defaultTab?: "all" | "arsenal" | "chelsea" | "tottenham";
 }
 
 export default function MostRead({
-  initialArticles,
+  initialArticles = [],
   club,
   defaultTab,
 }: MostReadProps = {}) {
@@ -255,7 +56,37 @@ export default function MostRead({
     }
   };
 
-  const currentStories = mostReadByTab[activeTab] || mostReadByTab.all;
+  const currentStories = useMemo<MostReadStory[]>(() => {
+    const source = Array.isArray(initialArticles) ? initialArticles : [];
+    let filtered = source;
+    if (activeTab !== "all") {
+      filtered = filtered.filter((a) => a.club === activeTab);
+    }
+    if (exclusivesOnly) {
+      filtered = filtered.filter((a) => a.isExclusive);
+    }
+    return [...filtered]
+      .sort((a, b) => {
+        const viewsA = a.trackedViews ?? a.views ?? 0;
+        const viewsB = b.trackedViews ?? b.views ?? 0;
+        if (viewsB !== viewsA) return viewsB - viewsA;
+        return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+      })
+      .slice(0, 4)
+      .map((a, idx) => ({
+        id: a.id || `mr-${idx}`,
+        rank: idx + 1,
+        club: a.club,
+        desk: (a.subDesk || a.desk || "news").toUpperCase(),
+        title: a.title,
+        slug: a.slug,
+        author: a.authorName,
+        readTime: a.readTime,
+        publishedDate: formatDate(a.publishedAt),
+        imageUrl: a.imageUrl,
+        imageCredit: a.imageCredit,
+      }));
+  }, [initialArticles, activeTab, exclusivesOnly]);
 
   const getClubLineColor = (club: string) => {
     if (club === "arsenal") return "bg-[#E8192C]";
@@ -384,28 +215,30 @@ export default function MostRead({
         {currentStories.map((story) => (
           <div
             key={`mobile-${story.id}`}
-            className="bg-white border border-hairline/80 rounded-xl p-4 shadow-xs group"
+            className="bg-white border border-hairline/80 rounded-xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.06)] group"
           >
-            {/* Picture-Led Mobile Image with Dropshadow and Red Rank Badge */}
+            {/* Picture-Led Mobile Image with Subtle Shadow and Red Rank Badge */}
             <Link
               href={`/article/${story.slug}`}
-              className="block relative aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 shadow-md border border-hairline/60 bg-slate-900 group/img cursor-pointer"
+              className="block relative aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/60 bg-slate-100 group/img cursor-pointer"
               title={story.title}
             >
               {story.imageUrl ? (
-                <img
-                  src={story.imageUrl}
-                  alt={story.title}
-                  className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                />
+                <>
+                  <img
+                    src={story.imageUrl}
+                    alt={story.imageCredit || story.title}
+                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                  />
+                  <ImageCreditBadge credit={story.imageCredit} />
+                </>
               ) : (
                 <EditorialGraphic type="contour" />
               )}
               {/* Refined Rank badge */}
-              <div className="absolute top-2.5 left-2.5 w-7 h-7 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs rounded-md shadow-md z-10">
+              <div className="absolute top-2.5 left-2.5 w-7 h-7 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs rounded-md shadow-xs z-10">
                 {story.rank}
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
             </Link>
 
             <div className="flex items-center gap-1.5 mb-1.5">
@@ -444,29 +277,31 @@ export default function MostRead({
         {currentStories.map((story) => (
           <div
             key={`desktop-${story.id}`}
-            className="bg-white border border-hairline rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-gray-300 transition-all group flex flex-col justify-between"
+            className="bg-white border border-hairline rounded-xl p-4 sm:p-5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] hover:shadow-[0_2px_8px_rgba(15,23,42,0.08)] hover:border-gray-300 transition-all group flex flex-col justify-between"
           >
             <div>
-              {/* Picture-led Photo with Dropshadow and Red rank square badge */}
+              {/* Picture-led Photo with Subtle Shadow and Red rank square badge */}
               <Link
                 href={`/article/${story.slug}`}
-                className="block relative aspect-[16/10] w-full rounded-lg overflow-hidden mb-3.5 shadow-md border border-hairline/60 bg-slate-900 group/img cursor-pointer"
+                className="block relative aspect-[16/10] w-full rounded-lg overflow-hidden mb-3.5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/60 bg-slate-100 group/img cursor-pointer"
                 title={story.title}
               >
                 {story.imageUrl ? (
-                  <img
-                    src={story.imageUrl}
-                    alt={story.title}
-                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                  />
+                  <>
+                    <img
+                      src={story.imageUrl}
+                      alt={story.imageCredit || story.title}
+                      className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                    />
+                    <ImageCreditBadge credit={story.imageCredit} />
+                  </>
                 ) : (
                   <EditorialGraphic type="contour" />
                 )}
                 {/* Red rank square badge */}
-                <div className="absolute top-2.5 left-2.5 w-7 h-7 sm:w-8 sm:h-8 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs sm:text-sm rounded-md shadow-md z-10">
+                <div className="absolute top-2.5 left-2.5 w-7 h-7 sm:w-8 sm:h-8 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs sm:text-sm rounded-md shadow-xs z-10">
                   {story.rank}
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
               </Link>
 
               {/* Eyebrow with colored rule */}

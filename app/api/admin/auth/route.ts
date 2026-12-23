@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
         user: {
           username: "threepointslondon",
           name: "Vayam Lahoti",
-          role: "Founder & Editor in Chief",
+          role: "Founder & Editor-in-Chief",
         },
         token: `tpl_session_${Date.now()}`,
       });

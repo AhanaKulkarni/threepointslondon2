@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getArticleBySlug, getSiteData } from "@/lib/store";
 import { getArticleEngagementAsync } from "@/lib/engagement";
 import ArticleEngagement from "@/components/ArticleEngagement";
+import ArticleShareSave from "@/components/ArticleShareSave";
 import ImageCreditBadge from "@/components/ImageCreditBadge";
 import { Article, Author } from "@/lib/types";
 import { enrichArticleWithWordPressTags, fetchWordPressPostBySlug, getHybridArticles } from "@/lib/wordpress";
@@ -13,7 +14,7 @@ import {
   formatUkDateTime,
   getClubTextClass,
 } from "@/lib/utils";
-import { Share2, Bookmark, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -278,9 +279,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <div className="flex items-center gap-3">
               <Link
                 href={`/author/${author.slug}`}
-                className="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-display font-black text-xs hover:bg-indigo transition-colors"
+                className="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-display font-black text-xs hover:bg-indigo transition-colors overflow-hidden shrink-0"
               >
-                {author.initials}
+                {author.avatarUrl ? (
+                  <img
+                    src={author.avatarUrl}
+                    alt={author.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  author.initials
+                )}
               </Link>
               <div>
                 <div className="flex items-center gap-2">
@@ -314,20 +323,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 initialViews={article.trackedViews ?? 0}
                 initialLikes={article.likes ?? 0}
               />
-              <button
-                className="p-2 border border-hairline rounded hover:bg-surface hover:text-navy transition-colors flex items-center gap-1"
-                title="Share this piece"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span className="font-semibold text-[11px]">Share</span>
-              </button>
-              <button
-                className="p-2 border border-hairline rounded hover:bg-surface hover:text-navy transition-colors flex items-center gap-1"
-                title="Save"
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-                <span className="font-semibold text-[11px]">Save</span>
-              </button>
+              <ArticleShareSave slug={article.slug} title={article.title} />
             </div>
           </div>
 
@@ -354,8 +350,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </figure>
           )}
 
-          {/* Key Facts Box (curated local Arsenal pieces only) */}
-          {!article.id.startsWith("wp-") && article.club === "arsenal" && (
+          {/* Key Facts Box (Saliba article only) */}
+          {!article.id.startsWith("wp-") && article.slug.includes("saliba") && (
             <div className="bg-surface border-l-4 border-l-[#E8192C] border-hairline border p-4 my-6 rounded-r-xl">
               <div className="text-[10px] font-black uppercase tracking-wider text-muted mb-2">
                 KEY FACTS · WILLIAM SALIBA
@@ -532,7 +528,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 "The press has not stopped working. What has changed is who is left behind it when it fails — and that is a choice Arteta has made deliberately."
               </blockquote>
               <cite className="text-xs font-bold text-muted not-italic block">
-                — Vayam Lahoti, Founder & Editor
+                — Vayam Lahoti, Founder &amp; Editor-in-Chief
               </cite>
             </div>
           )}

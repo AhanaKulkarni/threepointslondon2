@@ -168,7 +168,7 @@ export default function CommunityTeaser({ posts }: { posts?: any }) {
         {rooms.map((room) => (
           <div
             key={room.club}
-            className="min-w-[260px] xs:min-w-[280px] sm:min-w-0 snap-start flex-1 border border-hairline rounded-xl p-5 sm:p-6 lg:p-7 bg-white flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+            className="min-w-[260px] xs:min-w-[280px] sm:min-w-0 snap-start flex-1 border border-hairline rounded-xl p-5 sm:p-6 lg:p-7 bg-white flex flex-col justify-between shadow-[0_1px_4px_rgba(15,23,42,0.06)] hover:shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition-shadow"
           >
             <div>
               {/* Room Header with Club Name and Online Count */}

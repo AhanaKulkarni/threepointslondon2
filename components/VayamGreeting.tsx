@@ -29,7 +29,7 @@ export default function VayamGreeting({ onLogout }: VayamGreetingProps) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-black uppercase tracking-widest bg-white/15 px-2 py-0.5 rounded-xs text-gray-200">
-              FOUNDER & EDITOR IN CHIEF
+              FOUNDER &amp; EDITOR-IN-CHIEF
             </span>
             <span className="text-[10px] text-green-400 font-bold flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
