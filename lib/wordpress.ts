@@ -266,6 +266,7 @@ export function cleanHtml(htmlStr: string): string {
   return htmlStr
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/g, " ")
+    .replace(/&hellip;|&#8230;/g, "…")
     .replace(/&#8217;/g, "'")
     .replace(/&#8220;/g, '"')
     .replace(/&#8221;/g, '"')
@@ -289,7 +290,7 @@ export function calculateReadTime(text: string): string {
  */
 export function mapWordPressPostToArticle(wp: WordPressPost): Article {
   const cleanTitle = cleanHtml(wp.title?.rendered || "Untitled Article");
-  const cleanExcerpt = cleanHtml(wp.excerpt?.rendered || "");
+  const cleanExcerpt = cleanHtml(wp.excerpt?.rendered || "").replace(/\s*\[(?:…|\.\.\.)\]\s*$/, "...");
   const cleanBody = wp.content?.rendered || "";
 
   // 1. Featured Media Extraction
@@ -303,37 +304,44 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
     featuredMedia?.alt_text ||
     "Three Points London Editorial Coverage.";
 
-  // 2. Author Extraction
+  // 2. Author Extraction (map known WP author aliases to local profiles, preserve others)
   const authorObj = wp._embedded?.author?.[0];
   const authorName = authorObj?.name || "Vayam Lahoti";
-  const authorId = (authorObj?.slug || "vayam-lahoti").toLowerCase();
+  const rawAuthorSlug = (authorObj?.slug || "").toLowerCase().trim();
+  let authorId = rawAuthorSlug || authorName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (rawAuthorSlug === "vlahoti" || authorName.toLowerCase() === "vayam lahoti") {
+    authorId = "vayam-lahoti";
+  }
 
-  // 3. Club & Desk Category Resolution from WordPress taxonomy
+  // 3. Club & Desk Category Resolution from WordPress categories ONLY (not post_tag)
   const terms = wp._embedded?.["wp:term"]?.flat() || [];
-  let detectedClub: Club = "arsenal";
-  let detectedDesk: Desk = "features";
-  let detectedSubDesk = "DATA ANALYSIS";
+  const categoryTerms = terms.filter((t) => t.taxonomy === "category");
+  const categorySlugs = new Set(categoryTerms.map((t) => t.slug.toLowerCase()));
 
+  let detectedClub: Club = "arsenal";
   if (wp.acf?.club) {
     detectedClub = wp.acf.club;
-  } else {
-    const termSlugs = terms.map((t) => t.slug.toLowerCase());
-    if (termSlugs.includes("chelsea")) detectedClub = "chelsea";
-    else if (termSlugs.includes("tottenham") || termSlugs.includes("spurs")) detectedClub = "tottenham";
-    else if (termSlugs.includes("arsenal")) detectedClub = "arsenal";
+  } else if (categorySlugs.has("chelsea")) {
+    detectedClub = "chelsea";
+  } else if (categorySlugs.has("tottenham") || categorySlugs.has("spurs")) {
+    detectedClub = "tottenham";
+  } else if (categorySlugs.has("arsenal")) {
+    detectedClub = "arsenal";
   }
 
-  for (const t of terms) {
-    const s = t.slug.toLowerCase();
-    if (["transfers", "transfer", "signings"].includes(s)) detectedDesk = "transfers";
-    else if (["matchday", "ratings", "fixtures"].includes(s)) detectedDesk = "matchday";
-    else if (["news", "latest", "academy"].includes(s)) detectedDesk = "news";
-    else if (["features", "tactics", "data"].includes(s)) detectedDesk = "features";
+  // Deterministic desk mapping; default to "news" rather than "features"
+  let detectedDesk: Desk = "news";
+  if (categorySlugs.has("transfers") || categorySlugs.has("transfer") || categorySlugs.has("signings")) {
+    detectedDesk = "transfers";
+  } else if (categorySlugs.has("matchday") || categorySlugs.has("ratings") || categorySlugs.has("fixtures")) {
+    detectedDesk = "matchday";
+  } else if (categorySlugs.has("features") || categorySlugs.has("tactics") || categorySlugs.has("data")) {
+    detectedDesk = "features";
+  } else if (categorySlugs.has("news") || categorySlugs.has("latest") || categorySlugs.has("academy")) {
+    detectedDesk = "news";
   }
 
-  if (wp.acf?.sub_desk) {
-    detectedSubDesk = wp.acf.sub_desk.toUpperCase();
-  }
+  const detectedSubDesk = wp.acf?.sub_desk ? wp.acf.sub_desk.toUpperCase() : undefined;
 
   // 4. Post Tags Extraction (deduplicated by WordPress tag ID)
   const seenTagIds = new Set<number>();
@@ -362,8 +370,8 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
     authorName,
     publishedAt: wp.date || new Date().toISOString(),
     updatedAt: wp.modified || wp.date,
-    readTime: wp.acf?.read_time || calculateReadTime(cleanBody),
-    views: 1200,
+    readTime: wp.acf?.read_time || calculateReadTime(cleanHtml(cleanBody)),
+    views: 0,
     isLead: Boolean(wp.acf?.is_lead),
     isExclusive: Boolean(wp.acf?.is_exclusive),
     imageUrl,

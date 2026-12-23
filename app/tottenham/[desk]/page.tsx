@@ -36,7 +36,7 @@ export default async function TottenhamDeskPage({
     notFound();
   }
 
-  const articles = await getHybridArticles("tottenham");
+  const articles = await getHybridArticles("tottenham", desk.toLowerCase());
   const liveStandings = await fetchClubFootballData("tottenham");
 
   return (

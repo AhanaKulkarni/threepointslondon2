@@ -67,8 +67,9 @@ export default function ClubHubView({
     displayedArticles = displayedArticles.filter((a) => a.isExclusive);
   }
 
-  // Ensure lead article matches mockup for Arsenal if unfiltered
-  if (club === "arsenal" && !exclusivesOnly && activeFilter === "all") {
+  // Pin the curated Arsenal lead only when no newer WordPress article is available
+  const hasWordPressArticle = displayedArticles.some((a) => a.id.startsWith("wp-"));
+  if (club === "arsenal" && !hasWordPressArticle && !exclusivesOnly && activeFilter === "all") {
     const leadIndex = displayedArticles.findIndex(
       (a) => a.slug === "the-press-is-working-the-rest-defence-is-not"
     );

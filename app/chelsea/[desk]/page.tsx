@@ -36,7 +36,7 @@ export default async function ChelseaDeskPage({
     notFound();
   }
 
-  const articles = await getHybridArticles("chelsea");
+  const articles = await getHybridArticles("chelsea", desk.toLowerCase());
   const liveStandings = await fetchClubFootballData("chelsea");
 
   return (

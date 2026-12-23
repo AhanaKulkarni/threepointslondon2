@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Metadata } from "next";
 import FeaturesSection from "@/components/FeaturesSection";
 import AdSlot from "@/components/AdSlot";
+import { getHybridArticles } from "@/lib/wordpress";
 import { ArrowLeft } from "lucide-react";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Data-Led Features | Three Points London",
@@ -12,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/features" },
 };
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const wpFeatures = await getHybridArticles(undefined, "features");
   return (
     <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 py-6 sm:py-8 space-y-8">
       {/* Top Breadcrumb & Return to Home */}
@@ -30,7 +34,7 @@ export default function FeaturesPage() {
       </div>
 
       {/* Main Features Content */}
-      <FeaturesSection />
+      <FeaturesSection wpFeatures={wpFeatures} />
 
       {/* Billboard Ad Slot */}
       <div className="pt-6">

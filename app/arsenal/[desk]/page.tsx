@@ -36,7 +36,7 @@ export default async function ArsenalDeskPage({
     notFound();
   }
 
-  const articles = await getHybridArticles("arsenal");
+  const articles = await getHybridArticles("arsenal", desk.toLowerCase());
   const liveStandings = await fetchClubFootballData("arsenal");
 
   return (

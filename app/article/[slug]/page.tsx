@@ -2,6 +2,7 @@ import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticleBySlug, getSiteData, recordArticleView } from "@/lib/store";
+import { Author } from "@/lib/types";
 import { enrichArticleWithWordPressTags, fetchWordPressPostBySlug, getHybridArticles } from "@/lib/wordpress";
 import AdSlot from "@/components/AdSlot";
 import { formatDate, getClubBorderClass, getClubTextClass } from "@/lib/utils";
@@ -56,7 +57,30 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   recordArticleView(slug);
 
   const siteData = getSiteData();
-  const author = siteData.authors.find((a) => a.id === article.authorId) || siteData.authors[0];
+  const matchedAuthor = siteData.authors.find(
+    (a) =>
+      a.id === article.authorId ||
+      a.slug === article.authorId ||
+      a.name.toLowerCase() === article.authorName.toLowerCase()
+  );
+  const author: Author = matchedAuthor || {
+    id: article.authorId,
+    name: article.authorName,
+    slug: article.authorId,
+    role: "Contributor",
+    desk: "Three Points London",
+    bio: `Reporting and analysis by ${article.authorName} for Three Points London.`,
+    initials:
+      article.authorName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join("") || "TP",
+    piecesCount: 1,
+    exclusivesCount: 0,
+    writingSince: new Date(article.publishedAt).getFullYear().toString(),
+  };
   const allArticles = await getHybridArticles();
 
   // Related stories (more on this)
@@ -90,14 +114,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             author: {
               "@type": "Person",
               name: author.name,
-              url: `https://threepointslondon.com/author/${author.slug}`,
+              url: `https://www.threepointslondon.com/author/${author.slug}`,
             },
             publisher: {
               "@type": "Organization",
               name: "Three Points London",
               logo: {
                 "@type": "ImageObject",
-                url: "https://threepointslondon.com/logo.png",
+                url: "https://www.threepointslondon.com/logo.png",
               },
             },
             articleSection: article.club,
@@ -210,8 +234,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </figure>
           )}
 
-          {/* Key Facts Box (if Arsenal piece) */}
-          {article.club === "arsenal" && (
+          {/* Key Facts Box (curated local Arsenal pieces only) */}
+          {!article.id.startsWith("wp-") && article.club === "arsenal" && (
             <div className="bg-surface border-l-4 border-l-[#E8192C] border-hairline border p-4 my-6 rounded-r-xl">
               <div className="text-[10px] font-black uppercase tracking-wider text-muted mb-2">
                 KEY FACTS · WILLIAM SALIBA
@@ -241,11 +265,22 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <AdSlot id="infeed_728x90" label="AD — 728×90 IN-ARTICLE · UNIT 1 OF 3 · HEIGHT RESERVED" />
 
           {/* Article Body Content */}
-          <div className="editorial-prose text-ink font-body">
-            {article.body.split("\n\n").map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
+          {/<\/?[a-z][\s\S]*>/i.test(article.body) ? (
+            <div
+              className="editorial-prose text-ink font-body [&>p]:mb-5 [&>h2]:font-display [&>h2]:font-extrabold [&>h2]:text-2xl [&>h2]:text-navy [&>h2]:mt-8 [&>h2]:mb-3 [&>h3]:font-display [&>h3]:font-bold [&>h3]:text-xl [&>h3]:text-navy [&>h3]:mt-6 [&>h3]:mb-2 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:mb-5 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:mb-5 [&>blockquote]:border-l-4 [&>blockquote]:border-navy [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:my-6 [&_a]:text-indigo [&_a]:underline [&_figure]:my-6 [&_figcaption]:text-xs [&_figcaption]:text-muted [&_figcaption]:mt-2"
+              dangerouslySetInnerHTML={{
+                __html: article.body
+                  .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+                  .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, ""),
+              }}
+            />
+          ) : (
+            <div className="editorial-prose text-ink font-body">
+              {article.body.split("\n\n").map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          )}
 
           {/* Interactive Data Chart Callout (As shown on page 5 & 11) */}
           {article.slug.includes("rest-defence") && (
@@ -367,18 +402,20 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
           )}
 
-          {/* Pull Quote Box */}
-          <div className="my-8 p-6 bg-surface border-l-4 border-l-navy border border-hairline rounded-r-xl">
-            <span className="text-[10px] font-black uppercase tracking-wider text-muted mb-2 block">
-              THE KEY POINT
-            </span>
-            <blockquote className="font-display font-extrabold text-lg sm:text-xl text-navy leading-snug mb-3">
-              "The press has not stopped working. What has changed is who is left behind it when it fails — and that is a choice Arteta has made deliberately."
-            </blockquote>
-            <cite className="text-xs font-bold text-muted not-italic block">
-              — Vayam Lahoti, Founder & Editor
-            </cite>
-          </div>
+          {/* Pull Quote Box (Intended only for the Arsenal rest-defence feature) */}
+          {article.slug.includes("rest-defence") && (
+            <div className="my-8 p-6 bg-surface border-l-4 border-l-navy border border-hairline rounded-r-xl">
+              <span className="text-[10px] font-black uppercase tracking-wider text-muted mb-2 block">
+                THE KEY POINT
+              </span>
+              <blockquote className="font-display font-extrabold text-lg sm:text-xl text-navy leading-snug mb-3">
+                "The press has not stopped working. What has changed is who is left behind it when it fails — and that is a choice Arteta has made deliberately."
+              </blockquote>
+              <cite className="text-xs font-bold text-muted not-italic block">
+                — Vayam Lahoti, Founder & Editor
+              </cite>
+            </div>
+          )}
 
           {/* Article Tags */}
           {article.tags && article.tags.length > 0 && (

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Article } from "@/lib/types";
 import { TrendingUp, BarChart3, Clock, ArrowRight } from "lucide-react";
 
 interface FeatureStory {
@@ -22,10 +23,10 @@ interface FeatureStory {
   imageUrl: string;
 }
 
-export default function FeaturesSection() {
+export default function FeaturesSection({ wpFeatures = [] }: { wpFeatures?: Article[] }) {
   const [selectedClub, setSelectedClub] = useState<"all" | "arsenal" | "chelsea" | "tottenham">("all");
 
-  const features: FeatureStory[] = [
+  const curatedFeatures: FeatureStory[] = [
     {
       id: "feat-arsenal",
       club: "arsenal",
@@ -81,6 +82,36 @@ export default function FeaturesSection() {
       imageUrl: "/articles/de-zerbi-spurs.jpg",
     },
   ];
+
+  const curatedSlugs = new Set(curatedFeatures.map((f) => f.slug));
+  const dynamicFeatures: FeatureStory[] = wpFeatures
+    .filter((a) => a.id.startsWith("wp-") && !curatedSlugs.has(a.slug))
+    .map((a) => {
+      const club = a.club === "all" ? "arsenal" : a.club;
+      const clubConfig =
+        club === "chelsea"
+          ? { clubName: "CHELSEA", themeColor: "border-[#1C6BB0] text-[#1C6BB0]", badgeBg: "bg-[#1C6BB0]" }
+          : club === "tottenham"
+            ? { clubName: "TOTTENHAM", themeColor: "border-[#24376B] text-[#24376B]", badgeBg: "bg-[#24376B]" }
+            : { clubName: "ARSENAL", themeColor: "border-[#E8192C] text-[#E8192C]", badgeBg: "bg-[#E8192C]" };
+      return {
+        id: a.id,
+        club,
+        ...clubConfig,
+        badgeText: a.subDesk || a.desk.toUpperCase(),
+        title: a.title,
+        excerpt: a.excerpt,
+        slug: a.slug,
+        statNumber: "",
+        statLabel: "",
+        statContext: "",
+        readTime: a.readTime,
+        author: a.authorName,
+        imageUrl: a.imageUrl || "/articles/the-press-is-working.jpg",
+      };
+    });
+
+  const features = [...dynamicFeatures, ...curatedFeatures];
 
   const filteredFeatures =
     selectedClub === "all" ? features : features.filter((f) => f.club === selectedClub);
@@ -173,17 +204,19 @@ export default function FeaturesSection() {
                 </p>
 
                 {/* Tactical Metric Badge */}
-                <div className="bg-surface border border-hairline p-3 rounded-md flex items-center justify-between gap-2 mt-4">
-                  <div>
-                    <span className="font-display font-black text-xl text-navy block leading-none">
-                      {item.statNumber}
-                    </span>
-                    <span className="text-[10px] font-bold text-gray-700 block mt-0.5">
-                      {item.statLabel}
-                    </span>
+                {item.statNumber && (
+                  <div className="bg-surface border border-hairline p-3 rounded-md flex items-center justify-between gap-2 mt-4">
+                    <div>
+                      <span className="font-display font-black text-xl text-navy block leading-none">
+                        {item.statNumber}
+                      </span>
+                      <span className="text-[10px] font-bold text-gray-700 block mt-0.5">
+                        {item.statLabel}
+                      </span>
+                    </div>
+                    <BarChart3 className="w-5 h-5 text-gray-400 shrink-0" />
                   </div>
-                  <BarChart3 className="w-5 h-5 text-gray-400 shrink-0" />
-                </div>
+                )}
               </div>
             </div>
 

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSiteData } from "@/lib/store";
+import { Author } from "@/lib/types";
 import { getHybridArticles } from "@/lib/wordpress";
 import AdSlot from "@/components/AdSlot";
 
@@ -12,10 +13,53 @@ interface AuthorPageProps {
 
 export const revalidate = 0;
 
+function normalizeAuthorSlug(slug: string): string {
+  const lower = slug.toLowerCase();
+  if (lower === "vlahoti") return "vayam-lahoti";
+  return lower;
+}
+
+function resolveAuthorProfile(
+  slug: string,
+  authors: ReturnType<typeof getSiteData>["authors"],
+  articles: Awaited<ReturnType<typeof getHybridArticles>>
+): Author | null {
+  const normalized = normalizeAuthorSlug(slug);
+  const local = authors.find(
+    (a) => a.slug.toLowerCase() === normalized || a.id.toLowerCase() === normalized
+  );
+  if (local) return local;
+
+  const wpArticlesForAuthor = articles.filter((a) => a.authorId.toLowerCase() === normalized);
+  const wpArticle = wpArticlesForAuthor[0];
+  if (!wpArticle) return null;
+
+  const initials = wpArticle.authorName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
+  return {
+    id: wpArticle.authorId,
+    name: wpArticle.authorName,
+    slug: wpArticle.authorId,
+    role: "Contributor",
+    desk: "Three Points London",
+    bio: `Reporting and analysis by ${wpArticle.authorName} for Three Points London.`,
+    initials: initials || "TP",
+    piecesCount: wpArticlesForAuthor.length,
+    exclusivesCount: wpArticlesForAuthor.filter((a) => a.isExclusive).length,
+    writingSince: new Date(wpArticle.publishedAt).getFullYear().toString(),
+  };
+}
+
 export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
   const { slug } = await params;
   const siteData = getSiteData();
-  const author = siteData.authors.find((a) => a.slug === slug);
+  const allArticles = await getHybridArticles();
+  const author = resolveAuthorProfile(slug, siteData.authors, allArticles);
   if (!author) {
     return { title: "Author Not Found | Three Points London" };
   }
@@ -23,12 +67,12 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
     title: `${author.name} — ${author.role} | Three Points London`,
     description: author.bio,
     alternates: {
-      canonical: `/author/${slug}`,
+      canonical: `/author/${author.slug}`,
     },
     openGraph: {
       title: `${author.name} | Three Points London`,
       description: author.bio,
-      url: `/author/${slug}`,
+      url: `/author/${author.slug}`,
     },
   };
 }
@@ -36,14 +80,18 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
 export default async function AuthorPage({ params }: AuthorPageProps) {
   const { slug } = await params;
   const siteData = getSiteData();
-  const author = siteData.authors.find((a) => a.slug === slug);
+  const allArticles = await getHybridArticles();
+  const author = resolveAuthorProfile(slug, siteData.authors, allArticles);
 
   if (!author) {
     notFound();
   }
 
-  const allArticles = await getHybridArticles();
-  const authorArticles = allArticles.filter((a) => a.authorId === author.id);
+  const authorArticles = allArticles.filter(
+    (a) =>
+      a.authorId.toLowerCase() === author.id.toLowerCase() ||
+      a.authorName.toLowerCase() === author.name.toLowerCase()
+  );
   const featuredArticle = authorArticles[0] || allArticles[0];
   const listArticles = authorArticles.slice(1);
 
