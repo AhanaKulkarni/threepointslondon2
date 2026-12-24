@@ -35,7 +35,7 @@ export default function NumbersBand({ stats }: NumbersBandProps) {
   ];
 
   return (
-    <section className="bg-[#1D2B45] text-white p-5 sm:p-7 md:p-9 rounded-2xl my-6 sm:my-8 shadow-md">
+    <section className="bg-[#1D2B45] text-white p-5 sm:p-7 md:p-9 rounded-2xl my-6 sm:my-8">
       {/* Header Row: Increased title and arrow by >30% */}
       <div className="flex items-center justify-between pb-3.5 sm:pb-4.5 border-b border-[#2B3C5C] mb-5 sm:mb-7">
         <h2 className="font-display font-black text-sm sm:text-base lg:text-lg tracking-wider uppercase text-white">
@@ -58,7 +58,7 @@ export default function NumbersBand({ stats }: NumbersBandProps) {
             key={item.key}
             href={`/article/${item.slug}`}
             title={`Read analysis: ${item.linkText}`}
-            className={`min-w-[260px] xs:min-w-[280px] sm:min-w-0 snap-start bg-[#142036] p-5 sm:p-6 lg:p-7 rounded-xl border border-[#23334F] flex flex-col justify-between flex-1 shadow-md hover:border-slate-400 transition-all cursor-pointer group no-underline ${
+            className={`min-w-[260px] xs:min-w-[280px] sm:min-w-0 snap-start bg-[#142036] p-5 sm:p-6 lg:p-7 rounded-xl border border-[#23334F] flex flex-col justify-between flex-1 hover:border-slate-400 transition-all cursor-pointer group no-underline ${
               item.key === "arsenal"
                 ? "border-t-4 border-t-[#E8192C]"
                 : item.key === "chelsea"

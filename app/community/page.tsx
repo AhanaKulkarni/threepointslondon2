@@ -52,12 +52,13 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
   const [newPostTitle, setNewPostTitle] = useState("");
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
-  // Subscriber Authentication Demo State
+  // Shared Google Authentication State
   const [isSubscriber, setIsSubscriber] = useState(false);
-  const [subscriberName, setSubscriberName] = useState("Vayam Lahoti");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [subscriberName, setSubscriberName] = useState("");
+  const [oauthConfigured, setOauthConfigured] = useState(true);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPass, setLoginPass] = useState("");
+  const [communityError, setCommunityError] = useState<string | null>(null);
 
   const initialPosts: Post[] = [
     {
@@ -305,38 +306,130 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
     setSelectedThreadId(thread || null);
   }, [searchParams, initialClub]);
 
-  const handlePostSubmit = (e: React.FormEvent) => {
+  // Hydrate Google session and persistent Community threads
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setOauthConfigured(data.oauthConfigured !== false);
+        if (data.authenticated && data.user) {
+          setIsSubscriber(true);
+          setSubscriberName(data.user.name || data.user.email);
+          setIsAdmin(data.user.role === "admin");
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/community/threads")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data?.success || !Array.isArray(data.threads) || data.threads.length === 0) return;
+        const dbPosts: Post[] = data.threads.map((t: any) => ({
+          id: t.id,
+          club: t.club,
+          authorName: t.authorName,
+          badge: t.isAdmin ? "EDITOR" : "MEMBER",
+          time: "Just now",
+          desk: t.desk,
+          title: t.title,
+          content: t.content,
+          upvotes: t.upvotes ?? 1,
+          repliesCount: (t.replies || []).length,
+          replies: (t.replies || []).map((r: any) => ({
+            author: r.authorName,
+            badge: r.isAdmin ? "EDITOR" : "MEMBER",
+            time: "Just now",
+            text: r.text,
+          })),
+        }));
+        setPosts((prev) => {
+          const seen = new Set(dbPosts.map((p) => p.id));
+          return [...dbPosts, ...prev.filter((p) => !seen.has(p.id))];
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handlePostSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isSubscriber) {
       setLoginModalOpen(true);
       return;
     }
     if (!newPostTitle.trim()) return;
+    setCommunityError(null);
 
-    const newPost: Post = {
-      id: `c-${Date.now()}`,
-      club: (activeClub === "all" ? "arsenal" : activeClub) as any,
-      authorName: subscriberName,
-      badge: "SUBSCRIBER",
-      time: "Just now",
-      desk: "General Discussion",
-      title: newPostTitle,
-      content: "Shared with the Three Points London community.",
-      upvotes: 1,
-      repliesCount: 0,
-      replies: [],
-    };
-    setPosts([newPost, ...posts]);
-    setNewPostTitle("");
+    try {
+      const res = await fetch("/api/community/threads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          action: "create",
+          club: activeClub === "all" ? "arsenal" : activeClub,
+          desk: "Discussion",
+          title: newPostTitle,
+          content: newPostTitle,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setCommunityError(json.error || "Unable to create discussion.");
+        return;
+      }
+      const newPost: Post = {
+        id: json.thread.id,
+        club: json.thread.club,
+        authorName: json.thread.authorName,
+        badge: json.thread.isAdmin ? "EDITOR" : "MEMBER",
+        time: "Just now",
+        desk: json.thread.desk,
+        title: json.thread.title,
+        content: json.thread.content,
+        upvotes: json.thread.upvotes ?? 1,
+        repliesCount: 0,
+        replies: [],
+      };
+      setPosts([newPost, ...posts]);
+      setNewPostTitle("");
+    } catch {
+      setCommunityError("Network error while creating discussion.");
+    }
   };
 
-  const handleAddReply = (postId: string) => {
+  const handleAddReply = async (postId: string) => {
     if (!isSubscriber) {
       setLoginModalOpen(true);
       return;
     }
     const text = commentInputs[postId]?.trim();
     if (!text) return;
+    setCommunityError(null);
+
+    if (postId.startsWith("thr_")) {
+      try {
+        const res = await fetch("/api/community/threads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ action: "reply", threadId: postId, text }),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          setCommunityError(json.error || "Unable to post reply.");
+          return;
+        }
+      } catch {
+        setCommunityError("Network error while posting reply.");
+        return;
+      }
+    }
 
     setPosts((prev) =>
       prev.map((p) => {
@@ -348,7 +441,7 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               ...p.replies,
               {
                 author: subscriberName,
-                badge: "SUBSCRIBER",
+                badge: isAdmin ? "EDITOR" : "MEMBER",
                 time: "Just now",
                 text,
               },
@@ -361,12 +454,25 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
     setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
   };
 
-  const handleLoginDemoSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = loginEmail.split("@")[0] || "subscriber";
-    setSubscriberName(name);
-    setIsSubscriber(true);
-    setLoginModalOpen(false);
+  const handleGoogleCommunityLogin = () => {
+    if (!oauthConfigured) {
+      setCommunityError("Google OAuth is awaiting configuration (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).");
+      return;
+    }
+    window.location.href = `/api/auth/google?redirectTo=${encodeURIComponent(
+      activeClub === "all" ? "/community" : `/community/${activeClub}`
+    )}`;
+  };
+
+  const handleCommunityLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // ignore
+    }
+    setIsSubscriber(false);
+    setIsAdmin(false);
+    setSubscriberName("");
   };
 
   const parseRelativeMinutes = (timeStr: string): number => {
@@ -402,7 +508,7 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               <UserCheck className="w-4 h-4 text-green-600" />
               <span>Signed in as @{subscriberName}</span>
               <button
-                onClick={() => setIsSubscriber(false)}
+                onClick={handleCommunityLogout}
                 className="text-[10px] text-gray-500 hover:text-navy underline ml-1 cursor-pointer"
               >
                 Sign out
@@ -695,58 +801,28 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
               </button>
             </div>
 
-            <form onSubmit={handleLoginDemoSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-[11px] font-mono font-bold uppercase text-navy mb-1">
-                  Subscriber Email or Username
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="e.g. danny_k or subscriber@threepointslondon.com"
-                  className="w-full text-xs bg-surface border border-hairline rounded px-3 py-2 text-ink focus:outline-navy"
-                />
-              </div>
+            <div className="p-6 space-y-4">
+              {communityError && (
+                <div className="p-2.5 bg-red-50 border border-red-200 rounded text-xs text-red-700 font-medium">
+                  {communityError}
+                </div>
+              )}
 
-              <div>
-                <label className="block text-[11px] font-mono font-bold uppercase text-navy mb-1">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={loginPass}
-                  onChange={(e) => setLoginPass(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full text-xs bg-surface border border-hairline rounded px-3 py-2 text-ink focus:outline-navy"
-                />
-              </div>
-
-              <div className="p-2.5 bg-blue-50 border border-blue-200 rounded text-[11px] text-[#1C6BB0] font-medium flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 shrink-0 text-[#1C6BB0]" />
+              <div className="p-3 bg-surface border border-hairline rounded text-xs text-muted leading-relaxed flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 shrink-0 text-navy mt-0.5" />
                 <span>
-                  Demo Mode: Sign in with any email to unlock full commenting and topic posting access!
+                  Three Points London uses Google Authentication for all Community threads, replies, and article comments.
                 </span>
               </div>
 
               <button
-                type="submit"
-                className="w-full bg-[#1D2B45] hover:bg-indigo text-white font-display font-extrabold text-xs uppercase tracking-wider py-2.5 rounded transition-colors shadow-xs cursor-pointer"
+                type="button"
+                onClick={handleGoogleCommunityLogin}
+                className="w-full bg-[#1D2B45] hover:bg-indigo text-white font-display font-extrabold text-xs uppercase tracking-wider py-3 rounded transition-colors cursor-pointer"
               >
-                Log In & Unlock Commenting
+                Sign in with Google
               </button>
-
-              <div className="text-center pt-2">
-                <span className="text-[11px] text-muted">
-                  Need a subscriber account?{" "}
-                  <Link href="/contact#subscribe" className="font-bold text-navy hover:underline">
-                    Get Access
-                  </Link>
-                </span>
-              </div>
-            </form>
+            </div>
           </div>
         </div>
       )}

@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getSiteData } from "@/lib/store";
 import { getHybridArticles } from "@/lib/wordpress";
+import { getArticleUrl } from "@/lib/utils";
 
 const BASE_URL = "https://www.threepointslondon.com";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteData = getSiteData();
@@ -71,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return !status || status === "publish" || status === "published";
     })
     .map((a) => ({
-      url: `${BASE_URL}/article/${a.slug}`,
+      url: `${BASE_URL}${getArticleUrl(a)}`,
       lastModified: a.updatedAt ? new Date(a.updatedAt) : new Date(a.publishedAt),
       changeFrequency: "weekly",
       priority: 0.85,

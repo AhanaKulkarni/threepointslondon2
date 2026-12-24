@@ -26,6 +26,7 @@ yarn-error.log*
 # local env files
 .env*.local
 data/engagement.json
+data/community-store.json
 
 # vercel
 .vercel

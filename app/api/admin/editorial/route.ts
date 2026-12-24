@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { getSessionUser, isAdminUser } from "@/lib/auth";
 import {
   getEditorialPlacementAsync,
   getEngagementStorageMode,
@@ -7,6 +8,10 @@ import {
 } from "@/lib/engagement";
 
 export async function GET() {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   return NextResponse.json({
     success: true,
     storageMode: getEngagementStorageMode(),
@@ -15,6 +20,10 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const editorial = await updateEditorialPlacementAsync({

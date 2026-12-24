@@ -62,13 +62,13 @@ export default function NotFound() {
         </span>
         <div className="space-y-2">
           <Link
-            href="/article/the-press-is-working-the-rest-defence-is-not"
+            href="/arsenal/features/the-press-is-working-the-rest-defence-is-not"
             className="block font-headline font-bold text-navy hover:text-indigo text-center"
           >
             The press is working. The rest-defence is not.
           </Link>
           <Link
-            href="/article/alonsos-build-up-has-changed-three-times"
+            href="/chelsea/features/alonsos-build-up-has-changed-three-times"
             className="block font-headline font-bold text-navy hover:text-indigo text-center"
           >
             Alonso's build-up has changed three times in six weeks

@@ -78,14 +78,6 @@ export interface WordPressPost {
 
 export type WordPressRestMode = "pretty" | "rest_route";
 
-export interface WordPressMediaItem {
-  id: number;
-  source_url?: string;
-  alt_text?: string;
-  caption?: { rendered: string };
-  description?: { rendered: string };
-}
-
 export interface WordPressFetchResult<T> {
   ok: boolean;
   status: number;
@@ -296,16 +288,22 @@ export function calculateReadTime(text: string): string {
 }
 
 /**
- * Extracts plain attribution text from a WordPress Media Library `description.rendered` field,
- * stripping WordPress's `<p class="attachment">...</p>` thumbnail wrapper.
+ * Extracts a genuine image attribution credit from WordPress Media Library `alt_text`,
+ * rejecting empty strings, generic placeholders, bare filenames, or article title duplicates.
  */
-function extractMediaDescriptionText(rendered?: string): string {
-  if (!rendered) return "";
-  const withoutAttachment = rendered.replace(
-    /<p[^>]*class=["'][^"']*\battachment\b[^"']*["'][^>]*>[\s\S]*?<\/p>/gi,
-    ""
-  );
-  return cleanHtml(withoutAttachment);
+function extractValidAltCredit(altText?: string, articleTitle?: string): string | undefined {
+  const cleaned = cleanHtml(altText || "").trim();
+  if (!cleaned || cleaned.length < 3) return undefined;
+  if (/^(image|photo|picture|thumbnail|featured image|untitled|img[_\s-]?\d+)$/i.test(cleaned)) {
+    return undefined;
+  }
+  if (/^[\w.-]+\.(jpe?g|png|webp|gif)$/i.test(cleaned)) {
+    return undefined;
+  }
+  if (articleTitle && cleaned.toLowerCase() === articleTitle.trim().toLowerCase()) {
+    return undefined;
+  }
+  return cleaned;
 }
 
 /**
@@ -316,17 +314,14 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
   const cleanExcerpt = cleanHtml(wp.excerpt?.rendered || "").replace(/\s*\[(?:…|\.\.\.)\]\s*$/, "...");
   const cleanBody = wp.content?.rendered || "";
 
-  // 1. Featured Media Extraction (preserve full caption & Media Library Description attribution)
+  // 1. Featured Media Extraction (use Alt Text for image credit, preserve editorial caption separately)
   const featuredMedia = wp._embedded?.["wp:featuredmedia"]?.[0];
   const imageUrl =
     featuredMedia?.source_url ||
     "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1600&q=80";
   const rawCaption = cleanHtml(featuredMedia?.caption?.rendered || "");
-  const rawDescriptionCredit = extractMediaDescriptionText(
-    featuredMedia?.description?.rendered
-  );
   const imageCaption = wp.acf?.custom_caption || rawCaption || undefined;
-  const imageCredit = rawDescriptionCredit || undefined;
+  const imageCredit = extractValidAltCredit(featuredMedia?.alt_text, cleanTitle);
 
   // 2. Author Extraction (map known WP author aliases to local profiles, preserve others)
   const authorObj = wp._embedded?.author?.[0];
@@ -367,17 +362,25 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
 
   const detectedSubDesk = wp.acf?.sub_desk ? wp.acf.sub_desk.toUpperCase() : undefined;
 
-  // 4. Post Tags Extraction (deduplicated by WordPress tag ID)
+  // 4. Post Tags Extraction & Hero Designation Check
   const seenTagIds = new Set<number>();
   const tags: ArticleTag[] = [];
+  let hasHeroTag = false;
   for (const t of terms) {
-    if (t.taxonomy === "post_tag" && !seenTagIds.has(t.id)) {
-      seenTagIds.add(t.id);
-      tags.push({
-        id: t.id,
-        name: cleanHtml(t.name),
-        slug: t.slug,
-      });
+    if (t.taxonomy === "post_tag") {
+      const tagSlug = (t.slug || "").toLowerCase();
+      if (tagSlug === "hero" || tagSlug === "homepage-hero") {
+        hasHeroTag = true;
+        continue;
+      }
+      if (!seenTagIds.has(t.id)) {
+        seenTagIds.add(t.id);
+        tags.push({
+          id: t.id,
+          name: cleanHtml(t.name),
+          slug: t.slug,
+        });
+      }
     }
   }
 
@@ -396,7 +399,7 @@ export function mapWordPressPostToArticle(wp: WordPressPost): Article {
     updatedAt: wp.modified || wp.date,
     readTime: wp.acf?.read_time || calculateReadTime(cleanHtml(cleanBody)),
     views: 0,
-    isLead: Boolean(wp.acf?.is_lead),
+    isLead: Boolean(wp.acf?.is_lead || hasHeroTag),
     isExclusive: Boolean(wp.acf?.is_exclusive),
     imageUrl,
     imageCaption,
@@ -453,13 +456,7 @@ export async function fetchWordPressPostsWithMeta(options: {
 
   const total = Number(result.headers?.get("x-wp-total") || result.data.length) || 0;
   const totalPages = Number(result.headers?.get("x-wp-totalpages") || 1) || 1;
-  const mappedArticles = result.data.map(mapWordPressPostToArticle);
-  const articles = await attachMediaDescriptions(
-    result.data,
-    mappedArticles,
-    baseUrl,
-    options.revalidate === undefined ? 300 : options.revalidate
-  );
+  const articles = result.data.map(mapWordPressPostToArticle);
 
   return {
     articles,
@@ -469,77 +466,6 @@ export async function fetchWordPressPostsWithMeta(options: {
     resolvedUrl: result.url,
     prettyStatus: result.prettyStatus,
   };
-}
-
-/**
- * Fetches WordPress Media Library `description.rendered` values for featured_media IDs.
- * WordPress omits `description` from `_embedded["wp:featuredmedia"]` (embed context),
- * so querying `/wp/v2/media?include=...` (view context) retrieves the exact attribution text.
- */
-async function fetchWordPressMediaDescriptions(
-  mediaIds: number[],
-  baseUrl: string,
-  revalidate: number | false = 300
-): Promise<Map<number, string>> {
-  const uniqueIds = Array.from(
-    new Set(mediaIds.filter((id) => Number.isFinite(id) && id > 0))
-  );
-  const descriptions = new Map<number, string>();
-  if (uniqueIds.length === 0) return descriptions;
-
-  const result = await wpFetchJson<WordPressMediaItem[]>(
-    baseUrl,
-    "/wp/v2/media",
-    {
-      include: uniqueIds.join(","),
-      per_page: Math.min(100, uniqueIds.length),
-    },
-    { revalidate }
-  );
-
-  if (!result.ok || !Array.isArray(result.data)) {
-    return descriptions;
-  }
-
-  for (const media of result.data) {
-    const credit = extractMediaDescriptionText(media.description?.rendered);
-    if (credit) {
-      descriptions.set(media.id, credit);
-    }
-  }
-
-  return descriptions;
-}
-
-/**
- * Attaches Media Library `description.rendered` credits onto mapped WordPress articles.
- */
-async function attachMediaDescriptions(
-  posts: WordPressPost[],
-  articles: Article[],
-  baseUrl: string,
-  revalidate: number | false = 300
-): Promise<Article[]> {
-  const missingMediaIds: number[] = [];
-  for (let i = 0; i < posts.length; i++) {
-    const mediaId = posts[i].featured_media;
-    if (!articles[i].imageCredit && mediaId > 0) {
-      missingMediaIds.push(mediaId);
-    }
-  }
-  if (missingMediaIds.length === 0) return articles;
-
-  const descriptions = await fetchWordPressMediaDescriptions(
-    missingMediaIds,
-    baseUrl,
-    revalidate
-  );
-
-  return articles.map((article, i) => {
-    if (article.imageCredit) return article;
-    const credit = descriptions.get(posts[i].featured_media);
-    return credit ? { ...article, imageCredit: credit } : article;
-  });
 }
 
 /**
@@ -578,13 +504,7 @@ export async function fetchWordPressPostBySlug(
     return null;
   }
 
-  const mapped = mapWordPressPostToArticle(result.data[0]);
-  const [article] = await attachMediaDescriptions(
-    [result.data[0]],
-    [mapped],
-    baseUrl
-  );
-  return article;
+  return mapWordPressPostToArticle(result.data[0]);
 }
 
 /**

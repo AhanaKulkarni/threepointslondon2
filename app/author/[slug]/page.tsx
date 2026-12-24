@@ -6,6 +6,7 @@ import { getSiteData } from "@/lib/store";
 import { Author } from "@/lib/types";
 import { getHybridArticles } from "@/lib/wordpress";
 import AdSlot from "@/components/AdSlot";
+import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
 interface AuthorPageProps {
   params: Promise<{ slug: string }>;
@@ -250,7 +251,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
           {featuredArticle && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center p-4 bg-surface/50 border border-hairline rounded-xs group">
               <Link
-                href={`/article/${featuredArticle.slug}`}
+                href={getArticleUrl(featuredArticle)}
                 className="md:col-span-6 aspect-[16/10] w-full rounded-xs overflow-hidden relative bg-slate-100 block cursor-pointer"
                 title={featuredArticle.title}
               >
@@ -274,7 +275,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                   </div>
                 </div>
                 <Link
-                  href={`/article/${featuredArticle.slug}`}
+                  href={getArticleUrl(featuredArticle)}
                   className="font-display font-black text-xl text-ink hover:text-indigo leading-tight block mb-2"
                 >
                   {featuredArticle.title}
@@ -283,7 +284,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                   {featuredArticle.excerpt}
                 </p>
                 <div className="text-[13.5px] text-muted font-medium">
-                  {author.name} · {featuredArticle.readTime || "6 min read"} · 2 hours ago
+                  {author.name} · {formatPublishedRelative(featuredArticle.publishedAt)}
                 </div>
               </div>
             </div>
@@ -298,7 +299,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
               return (
                 <div key={art.id} className="py-4 flex gap-4 items-center group">
                   <Link
-                    href={`/article/${art.slug}`}
+                    href={getArticleUrl(art)}
                     className="w-28 sm:w-36 aspect-[16/10] shrink-0 rounded-xs overflow-hidden block relative bg-slate-100"
                   >
                     <img
@@ -313,7 +314,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                       <span>{art.club.toUpperCase()} · {art.subDesk || art.desk.toUpperCase()}</span>
                     </div>
                     <Link
-                      href={`/article/${art.slug}`}
+                      href={getArticleUrl(art)}
                       className="font-headline font-bold text-sm sm:text-base text-ink hover:text-indigo leading-snug block mb-1"
                     >
                       {art.title}

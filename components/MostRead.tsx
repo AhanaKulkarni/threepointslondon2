@@ -5,7 +5,7 @@ import Link from "next/link";
 import EditorialGraphic from "@/components/EditorialGraphic";
 import ImageCreditBadge from "@/components/ImageCreditBadge";
 import { Article } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
 interface MostReadStory {
   id: string;
@@ -82,7 +82,7 @@ export default function MostRead({
         slug: a.slug,
         author: a.authorName,
         readTime: a.readTime,
-        publishedDate: formatDate(a.publishedAt),
+        publishedDate: formatPublishedRelative(a.publishedAt),
         imageUrl: a.imageUrl,
         imageCredit: a.imageCredit,
       }));
@@ -213,126 +213,104 @@ export default function MostRead({
          ======================================================== */}
       <div className="block md:hidden space-y-4">
         {currentStories.map((story) => (
-          <div
+          <Link
             key={`mobile-${story.id}`}
-            className="bg-white border border-hairline/80 rounded-xl p-4 shadow-[0_1px_4px_rgba(15,23,42,0.06)] group"
+            href={getArticleUrl(story)}
+            className="relative min-h-[250px] rounded-xl overflow-hidden border border-hairline/60 bg-slate-900 flex flex-col justify-end group cursor-pointer"
           >
-            {/* Picture-Led Mobile Image with Subtle Shadow and Red Rank Badge */}
-            <Link
-              href={`/article/${story.slug}`}
-              className="block relative aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/60 bg-slate-100 group/img cursor-pointer"
-              title={story.title}
-            >
-              {story.imageUrl ? (
-                <>
-                  <img
-                    src={story.imageUrl}
-                    alt={story.imageCredit || story.title}
-                    className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                  />
-                  <ImageCreditBadge credit={story.imageCredit} />
-                </>
-              ) : (
+            {story.imageUrl ? (
+              <>
+                <img
+                  src={story.imageUrl}
+                  alt={story.imageCredit || story.title}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                />
+                <ImageCreditBadge credit={story.imageCredit} position="top-right" />
+              </>
+            ) : (
+              <div className="absolute inset-0">
                 <EditorialGraphic type="contour" />
-              )}
-              {/* Refined Rank badge */}
-              <div className="absolute top-2.5 left-2.5 w-7 h-7 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs rounded-md shadow-xs z-10">
-                {story.rank}
               </div>
-            </Link>
+            )}
 
-            <div className="flex items-center gap-1.5 mb-1.5">
-              <span className={`w-3 h-[2px] ${getClubLineColor(story.club)}`}></span>
-              <span className="text-[10px] font-black uppercase tracking-wider text-muted">
-                {getClubLabel(story.club)} • {story.desk}
-              </span>
+            {/* Refined Rank badge */}
+            <div className="absolute top-2.5 left-2.5 w-7 h-7 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs rounded-md z-10">
+              {story.rank}
             </div>
 
-            <Link
-              href={`/article/${story.slug}`}
-              className="font-headline font-bold text-base text-ink group-hover:text-indigo transition-colors leading-snug block mb-2"
-            >
-              {story.title}
-            </Link>
+            <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
 
-            {/* Clickable Date/Timestamp with 20% increased Author & Read Time */}
-            <div className="text-[13.5px] text-muted font-medium pt-2 border-t border-hairline/60 flex items-center justify-between">
-              <span>{story.author}</span>
-              <Link
-                href={`/article/${story.slug}`}
-                className="hover:text-indigo font-semibold underline underline-offset-2 transition-colors cursor-pointer"
-                title="View story published date and details"
-              >
-                {story.publishedDate || "Yesterday"} · {story.readTime}
-              </Link>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* ========================================================
-          DESKTOP VIEW: Enlarged 2x2 Cards with Consistent Rounded Corners
-         ======================================================== */}
-      <div className="hidden md:grid md:grid-cols-2 gap-5 lg:gap-6">
-        {currentStories.map((story) => (
-          <div
-            key={`desktop-${story.id}`}
-            className="bg-white border border-hairline rounded-xl p-4 sm:p-5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] hover:shadow-[0_2px_8px_rgba(15,23,42,0.08)] hover:border-gray-300 transition-all group flex flex-col justify-between"
-          >
-            <div>
-              {/* Picture-led Photo with Subtle Shadow and Red rank square badge */}
-              <Link
-                href={`/article/${story.slug}`}
-                className="block relative aspect-[16/10] w-full rounded-lg overflow-hidden mb-3.5 shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/60 bg-slate-100 group/img cursor-pointer"
-                title={story.title}
-              >
-                {story.imageUrl ? (
-                  <>
-                    <img
-                      src={story.imageUrl}
-                      alt={story.imageCredit || story.title}
-                      className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                    />
-                    <ImageCreditBadge credit={story.imageCredit} />
-                  </>
-                ) : (
-                  <EditorialGraphic type="contour" />
-                )}
-                {/* Red rank square badge */}
-                <div className="absolute top-2.5 left-2.5 w-7 h-7 sm:w-8 sm:h-8 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs sm:text-sm rounded-md shadow-xs z-10">
-                  {story.rank}
-                </div>
-              </Link>
-
-              {/* Eyebrow with colored rule */}
-              <div className="flex items-center gap-2 mb-2">
-                <span className={`w-3.5 h-[2px] ${getClubLineColor(story.club)}`}></span>
-                <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-muted">
+            <div className="relative z-10 p-4 flex flex-col justify-end pointer-events-none">
+              <div className="flex items-center gap-1.5 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                <span className={`w-3 h-[2px] ${getClubLineColor(story.club)}`}></span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-white">
                   {getClubLabel(story.club)} • {story.desk}
                 </span>
               </div>
 
-              {/* Title: enlarged for superior readability */}
-              <Link
-                href={`/article/${story.slug}`}
-                className="font-headline font-bold text-base sm:text-lg lg:text-[18px] xl:text-[19px] text-ink group-hover:text-indigo transition-colors leading-snug block mb-2"
-              >
+              <h3 className="font-display font-black text-base text-white group-hover:text-gray-100 transition-colors leading-snug mb-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
                 {story.title}
-              </Link>
+              </h3>
+
+              <div className="text-[12px] text-gray-200 font-medium pt-2 border-t border-white/25 flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                <span>{story.author}</span>
+                <span className="underline underline-offset-2">{story.publishedDate}</span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* ========================================================
+          DESKTOP VIEW: Hero-style Full-Bleed 2x2 Editorial Cards
+         ======================================================== */}
+      <div className="hidden md:grid md:grid-cols-2 gap-5 lg:gap-6">
+        {currentStories.map((story) => (
+          <Link
+            key={`desktop-${story.id}`}
+            href={getArticleUrl(story)}
+            className="relative min-h-[280px] lg:min-h-[320px] rounded-xl overflow-hidden border border-hairline/60 bg-slate-900 flex flex-col justify-end group cursor-pointer"
+          >
+            {story.imageUrl ? (
+              <>
+                <img
+                  src={story.imageUrl}
+                  alt={story.imageCredit || story.title}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                />
+                <ImageCreditBadge credit={story.imageCredit} position="top-right" />
+              </>
+            ) : (
+              <div className="absolute inset-0">
+                <EditorialGraphic type="contour" />
+              </div>
+            )}
+
+            {/* Red rank square badge */}
+            <div className="absolute top-3 left-3 w-7 h-7 sm:w-8 sm:h-8 bg-[#CE3426] text-white flex items-center justify-center font-display font-black text-xs sm:text-sm rounded-md z-10">
+              {story.rank}
             </div>
 
-            {/* Clickable Date and Author Byline with 20% increased Author & Read Time */}
-            <div className="text-[14.5px] text-muted font-medium pt-3 border-t border-hairline/60 flex items-center justify-between mt-2">
-              <span>{story.author}</span>
-              <Link
-                href={`/article/${story.slug}`}
-                className="hover:text-indigo font-semibold underline underline-offset-2 transition-colors cursor-pointer"
-                title="View story published date and details"
-              >
-                {story.publishedDate || "Yesterday"} · {story.readTime}
-              </Link>
+            <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
+
+            <div className="relative z-10 p-5 flex flex-col justify-end pointer-events-none">
+              <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                <span className={`w-3.5 h-[2px] ${getClubLineColor(story.club)}`}></span>
+                <span className="text-[11px] sm:text-[12px] font-black uppercase tracking-wider text-white">
+                  {getClubLabel(story.club)} • {story.desk}
+                </span>
+              </div>
+
+              <h3 className="font-display font-black text-lg lg:text-xl text-white group-hover:text-gray-100 transition-colors leading-snug mb-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
+                {story.title}
+              </h3>
+
+              <div className="text-[12.5px] text-gray-200 font-medium pt-2.5 border-t border-white/25 flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                <span>{story.author}</span>
+                <span className="underline underline-offset-2">{story.publishedDate}</span>
+              </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

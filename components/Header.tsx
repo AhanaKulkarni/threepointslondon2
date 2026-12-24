@@ -108,9 +108,9 @@ export default function Header() {
         </div>
       </div>
 
-      {/* 2. Desktop Masthead (4 distinct elements with mathematically equal spacing: Logo, Nav, Tagline, Socials) */}
+      {/* 2. Desktop Masthead (4 distinct elements with equal spacing, aligned with page content left edge) */}
       <div className="hidden xl:flex w-full items-center min-h-[58px] border-b border-hairline/60 bg-white">
-        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-5 xl:px-6 2xl:px-8 py-2.5 flex items-center justify-between gap-3 xl:gap-4">
+        <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-2.5 flex items-center justify-between gap-3 xl:gap-4">
           
           {/* 1. Main Brand Logo */}
           <div className="flex items-center shrink-0">

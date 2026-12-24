@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
 
     if (slug) {
       revalidatePath(`/article/${slug}`);
+      revalidatePath(`/${club}`, "layout");
     }
 
     return NextResponse.json({

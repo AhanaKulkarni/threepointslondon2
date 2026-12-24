@@ -11,7 +11,7 @@ import { getSiteData } from "@/lib/store";
 import { getHybridArticles } from "@/lib/wordpress";
 import { getEditorialPlacementAsync } from "@/lib/engagement";
 import { resolveHomepageContent } from "@/lib/homepage";
-import { formatDate } from "@/lib/utils";
+import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: {
@@ -27,12 +27,17 @@ export default async function HomePage() {
     getHybridArticles(),
     getEditorialPlacementAsync(),
   ]);
-  const { hero: heroLead, newsroom, desks } = resolveHomepageContent(
+  const { hero: heroLead, desks } = resolveHomepageContent(
     allArticles,
     editorial
   );
 
-  const heroHref = heroLead ? `/article/${heroLead.slug}` : "/article/the-press-is-working-the-rest-defence-is-not";
+  // Exclude Hero article (by id and slug) from all other homepage sections
+  const nonHeroArticles = allArticles.filter(
+    (a) => !heroLead || (a.id !== heroLead.id && a.slug !== heroLead.slug)
+  );
+
+  const heroHref = heroLead ? getArticleUrl(heroLead) : "/arsenal/features/the-press-is-working-the-rest-defence-is-not";
   const heroTitle = heroLead ? heroLead.title : "The press is working. The rest-defence is not.";
   const heroExcerpt = heroLead
     ? heroLead.excerpt
@@ -46,14 +51,14 @@ export default async function HomePage() {
       : heroLead?.club === "tottenham"
         ? "bg-[#24376B]"
         : "bg-[#E8192C]";
-  const heroByline = heroLead ? `${heroLead.authorName} · ${heroLead.readTime}` : "Vyam Lahoti · 6 min read";
-  const heroDateLabel = heroLead ? formatDate(heroLead.publishedAt) : "2 hours ago";
+  const heroByline = heroLead ? heroLead.authorName : "Vyam Lahoti";
+  const heroDateLabel = heroLead ? formatPublishedRelative(heroLead.publishedAt) : "Published 2 hours ago";
   const heroIsExclusive = heroLead ? heroLead.isExclusive : false;
 
   // Dynamic secondary hero stories (newest published stories excluding heroLead)
   const heroSecondary = [
-    ...allArticles.filter((a) => a.id.startsWith("wp-") && a.slug !== heroLead?.slug),
-    ...allArticles.filter((a) => !a.id.startsWith("wp-") && a.slug !== heroLead?.slug),
+    ...nonHeroArticles.filter((a) => a.id.startsWith("wp-")),
+    ...nonHeroArticles.filter((a) => !a.id.startsWith("wp-")),
   ].slice(0, 3);
   const desktopHeroRight = heroSecondary.slice(0, 2);
 
@@ -68,8 +73,7 @@ export default async function HomePage() {
         <div className="col-span-7 h-full flex flex-col min-h-0">
           <Link
             href={heroHref}
-            title={heroTitle}
-            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-white/10 flex flex-col justify-end bg-slate-900 block cursor-pointer"
+            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group border border-hairline/60 flex flex-col justify-end bg-slate-900 block cursor-pointer"
           >
             {/* Action Image Background */}
             <img
@@ -116,9 +120,9 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {/* Right: 2 Stacked Priority Pieces (5 cols) - Dynamic latest secondary stories */}
-        <div className="col-span-5 h-full flex flex-col justify-between gap-5 xl:gap-6 min-h-0">
-          {desktopHeroRight.map((item, idx) => {
+        {/* Right: 2 Stacked Priority Pieces (5 cols) - Hero-style full-bleed overlay cards */}
+        <div className="col-span-5 h-full flex flex-col justify-between gap-4 xl:gap-5 min-h-0">
+          {desktopHeroRight.map((item) => {
             const barColor =
               item.club === "chelsea"
                 ? "bg-[#1C6BB0]"
@@ -126,51 +130,49 @@ export default async function HomePage() {
                   ? "bg-[#24376B]"
                   : "bg-[#E8192C]";
             return (
-              <div
+              <Link
                 key={item.id || item.slug}
-                className={`group flex-1 flex flex-col justify-between min-h-0 ${
-                  idx > 0 ? "pt-4 border-t border-hairline" : ""
-                }`}
+                href={getArticleUrl(item)}
+                className="flex-1 min-h-0 relative rounded-xl overflow-hidden group border border-hairline/60 flex flex-col justify-end bg-slate-900 cursor-pointer"
               >
-                <Link
-                  href={`/article/${item.slug}`}
-                  className="block w-full flex-1 min-h-[135px] xl:min-h-[160px] rounded-xl overflow-hidden mb-2 relative bg-slate-100 group/img shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/80 cursor-pointer"
-                  title={item.title}
-                >
-                  {item.imageUrl ? (
-                    <>
-                      <img
-                        src={item.imageUrl}
-                        alt={item.imageCredit || item.title}
-                        className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
-                      />
-                      <ImageCreditBadge credit={item.imageCredit} />
-                    </>
-                  ) : (
+                {item.imageUrl ? (
+                  <>
+                    <img
+                      src={item.imageUrl}
+                      alt={item.imageCredit || item.title}
+                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                    />
+                    <ImageCreditBadge credit={item.imageCredit} position="top-right" />
+                  </>
+                ) : (
+                  <div className="absolute inset-0">
                     <EditorialGraphic type="contour" />
-                  )}
-                </Link>
-                <div className="shrink-0">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className={`w-2.5 h-[2px] ${barColor}`}></span>
-                    <span className="text-[14px] font-black uppercase tracking-wider text-muted">
+                  </div>
+                )}
+
+                <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
+
+                <div className="relative z-10 p-4 xl:p-5 flex flex-col justify-end pointer-events-none">
+                  <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                    <span className={`w-3 h-[2px] ${barColor}`}></span>
+                    <span className="text-[12px] font-black uppercase tracking-wider text-white">
                       {item.club.toUpperCase()} • {(item.subDesk || item.desk).toUpperCase()}
                     </span>
                   </div>
-                  <Link
-                    href={`/article/${item.slug}`}
-                    className="font-headline font-bold text-base sm:text-lg lg:text-[18px] text-ink group-hover:text-indigo transition-colors leading-snug block line-clamp-2 mb-1"
-                  >
+                  <h3 className="font-display font-black text-base lg:text-lg xl:text-[20px] text-white leading-snug mb-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 group-hover:text-gray-100 transition-colors">
                     {item.title}
-                  </Link>
-                  <div className="text-[13.5px] text-muted font-medium">
-                    {item.authorName} ·{" "}
-                    <Link href={`/article/${item.slug}`} className="hover:text-indigo underline cursor-pointer">
-                      {formatDate(item.publishedAt)}
-                    </Link>
+                  </h3>
+                  {item.excerpt && (
+                    <p className="font-body text-xs text-gray-200 leading-snug mb-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] line-clamp-1">
+                      {item.excerpt}
+                    </p>
+                  )}
+                  <div className="pt-2 border-t border-white/25 text-[12.5px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                    <span>{item.authorName}</span>
+                    <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -181,8 +183,7 @@ export default async function HomePage() {
         {/* Mobile Lead Card with Direct Photo Link, Text ON Image, and Dropshadow */}
         <Link
           href={heroHref}
-          title={heroTitle}
-          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden shadow-[0_1px_4px_rgba(15,23,42,0.06)] p-5 sm:p-6 flex flex-col justify-end text-white group border border-white/10 bg-slate-900 block cursor-pointer"
+          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden p-5 sm:p-6 flex flex-col justify-end text-white group border border-hairline/60 bg-slate-900 block cursor-pointer"
         >
           <img
             src={heroImage}
@@ -221,8 +222,8 @@ export default async function HomePage() {
           </div>
         </Link>
 
-        {/* 3 Secondary Stacked Stories (Dynamic latest stories) */}
-        <div className="divide-y divide-hairline">
+        {/* 3 Secondary Stacked Stories (Hero-style full-bleed overlay cards) */}
+        <div className="space-y-4">
           {heroSecondary.map((item) => {
             const barColor =
               item.club === "chelsea"
@@ -231,43 +232,49 @@ export default async function HomePage() {
                   ? "bg-[#24376B]"
                   : "bg-[#E8192C]";
             return (
-              <div key={item.id || item.slug} className="py-3.5 flex items-center justify-between gap-3 group">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 mb-1">
+              <Link
+                key={item.id || item.slug}
+                href={getArticleUrl(item)}
+                className="relative min-h-[240px] sm:min-h-[270px] rounded-2xl overflow-hidden p-4 sm:p-5 flex flex-col justify-end text-white group border border-hairline/60 bg-slate-900 block cursor-pointer"
+              >
+                {item.imageUrl ? (
+                  <>
+                    <img
+                      src={item.imageUrl}
+                      alt={item.imageCredit || item.title}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <ImageCreditBadge credit={item.imageCredit} position="top-right" />
+                  </>
+                ) : (
+                  <div className="absolute inset-0">
+                    <EditorialGraphic type="contour" />
+                  </div>
+                )}
+
+                <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
+
+                <div className="relative z-10 space-y-1.5 pointer-events-none">
+                  <div className="flex items-center gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
                     <span className={`w-2.5 h-[2px] ${barColor}`}></span>
-                    <span className="text-[14px] font-black uppercase tracking-wider text-muted">
+                    <span className="text-[12px] font-black uppercase tracking-wider text-white">
                       {item.club.toUpperCase()} · {(item.subDesk || item.desk).toUpperCase()}
                     </span>
                   </div>
-                  <Link
-                    href={`/article/${item.slug}`}
-                    className="font-headline font-bold text-sm text-ink leading-snug block mb-1 group-hover:text-indigo transition-colors"
-                  >
+                  <h3 className="font-display font-black text-lg sm:text-xl text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
                     {item.title}
-                  </Link>
-                  <div className="text-[12px] text-muted font-medium">
-                    {item.authorName} · {formatDate(item.publishedAt)}
+                  </h3>
+                  {item.excerpt && (
+                    <p className="font-body text-xs text-gray-200 leading-snug drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] line-clamp-2">
+                      {item.excerpt}
+                    </p>
+                  )}
+                  <div className="pt-2 border-t border-white/25 text-[12px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                    <span>{item.authorName}</span>
+                    <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
                   </div>
                 </div>
-                <Link
-                  href={`/article/${item.slug}`}
-                  className="w-32 sm:w-36 md:w-40 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/80 bg-slate-100 group-hover:scale-105 transition-transform"
-                  title={item.title}
-                >
-                  {item.imageUrl ? (
-                    <>
-                      <img
-                        src={item.imageUrl}
-                        alt={item.imageCredit || item.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <ImageCreditBadge credit={item.imageCredit} />
-                    </>
-                  ) : (
-                    <EditorialGraphic type="contour" />
-                  )}
-                </Link>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -292,87 +299,12 @@ export default async function HomePage() {
       </div>
 
       {/* ========================================================
-          2B. LATEST FROM THE NEWSROOM (Dynamic WP + Curated Fill)
-         ======================================================== */}
-      {newsroom.length > 0 && (
-        <section className="w-full">
-          <div className="flex items-center gap-4 mb-5">
-            <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
-              LATEST FROM THE NEWSROOM
-            </h2>
-            <div className="h-[1px] bg-hairline flex-1"></div>
-          </div>
-
-          <div
-            className={`grid grid-cols-1 gap-4 lg:gap-8 items-stretch ${
-              newsroom.length === 1
-                ? "md:grid-cols-1"
-                : newsroom.length === 2
-                  ? "md:grid-cols-2"
-                  : "md:grid-cols-2 lg:grid-cols-3"
-            }`}
-          >
-            {newsroom.map((article) => {
-              const dashColor =
-                article.club === "arsenal"
-                  ? "bg-[#E8192C]"
-                  : article.club === "chelsea"
-                    ? "bg-[#1C6BB0]"
-                    : "bg-[#24376B]";
-              return (
-                <Link
-                  key={article.id}
-                  href={`/article/${article.slug}`}
-                  className="group bg-white border border-hairline rounded-xl overflow-hidden flex flex-col h-full hover:border-navy shadow-[0_1px_4px_rgba(15,23,42,0.06)] transition-colors"
-                >
-                  {article.imageUrl && (
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-surface shrink-0 relative">
-                      <img
-                        src={article.imageUrl}
-                        alt={article.imageCredit || article.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                      />
-                      <ImageCreditBadge credit={article.imageCredit} />
-                    </div>
-                  )}
-                  <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between space-y-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-muted">
-                        <span className={`inline-block w-3 h-[2px] ${dashColor}`} />
-                        <span>{article.club}</span>
-                        <span>·</span>
-                        <span>{article.subDesk || article.desk}</span>
-                      </div>
-                      <h3 className="font-headline font-bold text-base sm:text-lg text-ink group-hover:text-indigo leading-snug line-clamp-2">
-                        {article.title}
-                      </h3>
-                      {article.excerpt && (
-                        <p className="font-body text-xs sm:text-sm text-muted line-clamp-2 leading-relaxed">
-                          {article.excerpt}
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-[12px] text-muted font-medium pt-2.5 border-t border-hairline flex items-center justify-between">
-                      <span>{article.authorName}</span>
-                      <span>
-                        {formatDate(article.publishedAt)} · {article.readTime}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* ========================================================
           3. THE THREE DESKS (Desktop & Mobile - Images 1 & 5)
          ======================================================== */}
       {/* DESKTOP: 3 Columns Grid */}
       <section className="hidden md:block w-full">
         <div className="flex items-center gap-4 mb-6">
-          <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
+          <h2 className="font-display font-black text-xl sm:text-2xl lg:text-[26px] uppercase tracking-wider text-navy shrink-0">
             THE THREE DESKS
           </h2>
           <div className="h-[1px] bg-hairline flex-1"></div>
@@ -409,32 +341,44 @@ export default async function HomePage() {
                   {lead && (
                     <div className="mb-4">
                       <Link
-                        href={`/article/${lead.slug}`}
-                        className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative shadow-[0_1px_4px_rgba(15,23,42,0.06)] border border-hairline/80 group/img bg-slate-100"
-                        title={lead.title}
+                        href={getArticleUrl(lead)}
+                        className="relative min-h-[260px] lg:min-h-[280px] xl:min-h-[300px] w-full rounded-xl overflow-hidden border border-hairline/60 flex flex-col justify-end bg-slate-900 group/img cursor-pointer"
                       >
-                        {lead.imageUrl && (
+                        {lead.imageUrl ? (
                           <>
                             <img
                               src={lead.imageUrl}
                               alt={lead.imageCredit || lead.title}
-                              className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                              className="absolute inset-0 w-full h-full object-cover object-center group-hover/img:scale-105 transition-transform duration-500 ease-out"
                             />
-                            <ImageCreditBadge credit={lead.imageCredit} />
+                            <ImageCreditBadge credit={lead.imageCredit} position="top-right" />
                           </>
+                        ) : (
+                          <div className="absolute inset-0">
+                            <EditorialGraphic type="contour" />
+                          </div>
                         )}
-                      </Link>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className={`w-3 h-[2.5px] ${cfg.bg} shrink-0`}></span>
-                        <span className="text-[15px] font-black uppercase text-navy tracking-wider leading-none">
-                          {(lead.subDesk || lead.desk).toUpperCase()}
-                        </span>
-                      </div>
-                      <Link
-                        href={`/article/${lead.slug}`}
-                        className="font-headline font-bold text-base sm:text-lg xl:text-xl text-ink group-hover:text-indigo transition-colors leading-snug block"
-                      >
-                        {lead.title}
+                        <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
+                        <div className="relative z-10 p-4 flex flex-col justify-end pointer-events-none">
+                          <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                            <span className={`w-3 h-[2.5px] ${cfg.bg} shrink-0`}></span>
+                            <span className="text-[12px] font-black uppercase text-white tracking-wider leading-none">
+                              {(lead.subDesk || lead.desk).toUpperCase()}
+                            </span>
+                          </div>
+                          <h4 className="font-display font-black text-base sm:text-lg xl:text-xl text-white group-hover/img:text-gray-100 transition-colors leading-snug line-clamp-2 mb-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                            {lead.title}
+                          </h4>
+                          {lead.excerpt && (
+                            <p className="font-body text-xs text-gray-200 line-clamp-2 leading-snug mb-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                              {lead.excerpt}
+                            </p>
+                          )}
+                          <div className="pt-2 border-t border-white/25 text-[12px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                            <span>{lead.authorName}</span>
+                            <span className="underline underline-offset-2">{formatPublishedRelative(lead.publishedAt)}</span>
+                          </div>
+                        </div>
                       </Link>
                     </div>
                   )}
@@ -443,7 +387,7 @@ export default async function HomePage() {
                     {deskData.secondary.map((article, idx) => (
                       <Link
                         key={article.id}
-                        href={`/article/${article.slug}`}
+                        href={getArticleUrl(article)}
                         className={`block font-headline font-semibold text-xs sm:text-sm text-ink hover:text-indigo transition-colors leading-snug ${
                           idx > 0 ? "pt-3 border-t border-hairline/60" : ""
                         }`}
@@ -462,7 +406,7 @@ export default async function HomePage() {
       {/* MOBILE: THE THREE DESKS */}
       <section className="block md:hidden space-y-6">
         <div className="flex items-center gap-4 mb-4">
-          <h2 className="font-display font-black text-[15px] uppercase tracking-wider text-navy shrink-0">
+          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-wider text-navy shrink-0">
             THE THREE DESKS
           </h2>
           <div className="h-[1px] bg-hairline flex-1"></div>
@@ -504,13 +448,13 @@ export default async function HomePage() {
                       {(article.subDesk || article.desk).toUpperCase()}
                     </div>
                     <Link
-                      href={`/article/${article.slug}`}
+                      href={getArticleUrl(article)}
                       className="font-headline font-bold text-sm text-ink hover:text-indigo leading-snug block mb-0.5"
                     >
                       {article.title}
                     </Link>
                     <div className="text-[12px] text-muted font-medium">
-                      {article.authorName} · {formatDate(article.publishedAt)}
+                      {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                     </div>
                   </div>
                 ))}
@@ -526,7 +470,7 @@ export default async function HomePage() {
       <NumbersBand stats={siteData.dataStats} />
 
       {/* ========================================================
-          5. MOST READ SECTION
+          5. MOST READ SECTION (Allowed to include Hero if qualified by views)
          ======================================================== */}
       <section className="w-full">
         <MostRead initialArticles={allArticles} />

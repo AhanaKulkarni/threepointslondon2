@@ -4,7 +4,7 @@ import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { Search as SearchIcon, ArrowRight } from "lucide-react";
 import { Article } from "@/lib/types";
-import { getClubTextClass } from "@/lib/utils";
+import { getArticleUrl, getClubTextClass } from "@/lib/utils";
 
 interface SearchClientProps {
   articles: Article[];
@@ -111,7 +111,7 @@ export default function SearchClient({
               <span className="text-muted">•</span>
               <span className="text-muted">{item.subDesk || item.desk}</span>
             </div>
-            <Link href={`/article/${item.slug}`}>
+            <Link href={getArticleUrl(item)}>
               <h3 className="font-headline font-bold text-base sm:text-lg text-navy group-hover:text-indigo transition-colors mb-1.5 leading-snug">
                 {item.title}
               </h3>
@@ -120,7 +120,7 @@ export default function SearchClient({
               {item.excerpt}
             </p>
             <Link
-              href={`/article/${item.slug}`}
+              href={getArticleUrl(item)}
               className="text-xs font-bold text-indigo group-hover:text-ember inline-flex items-center gap-1 transition-colors"
             >
               <span>Read Article</span>

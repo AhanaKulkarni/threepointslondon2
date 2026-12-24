@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Article } from "@/lib/types";
 import { TrendingUp, BarChart3, Clock, ArrowRight } from "lucide-react";
+import { getArticleUrl } from "@/lib/utils";
 
 interface FeatureStory {
   id: string;
@@ -163,14 +164,13 @@ export default function FeaturesSection({ wpFeatures = [] }: { wpFeatures?: Arti
         {filteredFeatures.map((item) => (
           <article
             key={item.id}
-            className="flex flex-col justify-between bg-white border border-hairline rounded-xl overflow-hidden shadow-lg drop-shadow-md hover:shadow-xl transition-all group"
+            className="flex flex-col justify-between bg-white border border-hairline rounded-xl overflow-hidden hover:border-navy/40 transition-colors group"
           >
             <div>
               {/* Clickable Feature Artwork */}
               <Link
-                href={`/article/${item.slug}`}
-                className="block aspect-[16/9] w-full overflow-hidden bg-slate-100 relative group/img cursor-pointer shadow-md drop-shadow-xs border-b border-hairline/60"
-                title={item.title}
+                href={getArticleUrl({ club: item.club, desk: "features", slug: item.slug })}
+                className="block aspect-[16/9] w-full overflow-hidden bg-slate-100 relative group/img cursor-pointer border-b border-hairline/60"
               >
                 <img
                   src={item.imageUrl}
@@ -193,7 +193,7 @@ export default function FeaturesSection({ wpFeatures = [] }: { wpFeatures?: Arti
                 </div>
 
                 <Link
-                  href={`/article/${item.slug}`}
+                  href={getArticleUrl({ club: item.club, desk: "features", slug: item.slug })}
                   className="font-headline font-bold text-base sm:text-lg text-ink group-hover:text-indigo transition-colors leading-snug block"
                 >
                   {item.title}
@@ -223,13 +223,10 @@ export default function FeaturesSection({ wpFeatures = [] }: { wpFeatures?: Arti
             {/* Footer Metadata & CTA */}
             <div className="px-5 pb-5 pt-3 border-t border-hairline flex items-center justify-between text-[11px] text-muted font-medium">
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3 h-3 text-gray-400" />
-                <span>{item.readTime}</span>
-                <span>·</span>
                 <span>{item.author}</span>
               </div>
               <Link
-                href={`/article/${item.slug}`}
+                href={getArticleUrl({ club: item.club, desk: "features", slug: item.slug })}
                 className="font-bold text-navy hover:text-indigo inline-flex items-center gap-1 group/btn"
               >
                 <span>Read Feature</span>

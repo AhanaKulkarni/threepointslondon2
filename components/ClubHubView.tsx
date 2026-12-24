@@ -7,6 +7,7 @@ import { Article, ClubStandings } from "@/lib/types";
 import AdSlot from "@/components/AdSlot";
 import EditorialGraphic from "@/components/EditorialGraphic";
 import ImageCreditBadge from "@/components/ImageCreditBadge";
+import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
 interface ClubHubViewProps {
   club: "arsenal" | "chelsea" | "tottenham";
@@ -170,7 +171,7 @@ export default function ClubHubView({
               {latestFourArticles.map((item, idx) => (
                 <Link
                   key={item.id || item.slug}
-                  href={`/article/${item.slug}`}
+                  href={getArticleUrl(item)}
                   className="flex items-start gap-2.5 group"
                 >
                   <span className="font-display font-black text-sm text-gray-400 group-hover:text-white shrink-0 w-4">
@@ -243,8 +244,8 @@ export default function ClubHubView({
               {leadArticle && (
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                   <Link
-                    href={`/article/${leadArticle.slug}`}
-                    className="md:col-span-6 aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 group shadow-md"
+                    href={getArticleUrl(leadArticle)}
+                    className="md:col-span-6 aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 group"
                   >
                     {leadArticle.imageUrl ? (
                       <>
@@ -271,7 +272,7 @@ export default function ClubHubView({
                       </span>
                     </div>
                     <Link
-                      href={`/article/${leadArticle.slug}`}
+                      href={getArticleUrl(leadArticle)}
                       className="font-display font-black text-xl sm:text-2xl text-ink hover:text-indigo transition-colors leading-tight block mb-2"
                     >
                       {leadArticle.title}
@@ -280,7 +281,7 @@ export default function ClubHubView({
                       {leadArticle.excerpt}
                     </p>
                     <div className="text-[13.5px] text-muted font-medium">
-                      {leadArticle.authorName} · {leadArticle.readTime} · 2 hours ago
+                      {leadArticle.authorName} · {formatPublishedRelative(leadArticle.publishedAt)}
                     </div>
                   </div>
                 </div>
@@ -292,8 +293,8 @@ export default function ClubHubView({
                   {secondaryArticles.map((article, idx) => (
                     <div key={article.id || article.slug} className="group">
                       <Link
-                        href={`/article/${article.slug}`}
-                        className="aspect-[16/10] w-full rounded-xl overflow-hidden mb-2.5 block relative bg-slate-100 shadow-md group-hover:shadow-lg transition-all"
+                        href={getArticleUrl(article)}
+                        className="aspect-[16/10] w-full rounded-xl overflow-hidden mb-2.5 block relative bg-slate-100 border border-hairline/60 transition-colors"
                       >
                         {article.imageUrl ? (
                           <>
@@ -319,7 +320,7 @@ export default function ClubHubView({
                         </span>
                       </div>
                       <Link
-                        href={`/article/${article.slug}`}
+                        href={getArticleUrl(article)}
                         className="font-headline font-bold text-xs sm:text-[13px] text-ink hover:text-indigo leading-snug block mb-1.5"
                       >
                         {article.title}
@@ -354,8 +355,8 @@ export default function ClubHubView({
                       className="flex gap-4 items-center pt-2 first:pt-0 group"
                     >
                       <Link
-                        href={`/article/${article.slug}`}
-                        className="w-48 sm:w-56 md:w-64 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 shadow-md group-hover:shadow-lg transition-all"
+                        href={getArticleUrl(article)}
+                        className="w-48 sm:w-56 md:w-64 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 transition-colors"
                       >
                         {article.imageUrl ? (
                           <>
@@ -382,7 +383,7 @@ export default function ClubHubView({
                           </span>
                         </div>
                         <Link
-                          href={`/article/${article.slug}`}
+                          href={getArticleUrl(article)}
                           className="font-headline font-bold text-sm sm:text-base text-ink hover:text-indigo leading-snug block mb-1"
                         >
                           {article.title}
@@ -391,7 +392,7 @@ export default function ClubHubView({
                           {article.excerpt}
                         </p>
                         <div className="text-[12px] text-muted">
-                          {article.authorName} · {article.readTime} · Yesterday
+                          {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                         </div>
                       </div>
                     </div>
@@ -411,8 +412,8 @@ export default function ClubHubView({
                       className="flex gap-4 sm:gap-5 items-center pt-4 border-t border-hairline/60 group"
                     >
                       <Link
-                        href={`/article/${article.slug}`}
-                        className="w-44 sm:w-52 md:w-60 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 shadow-md group-hover:shadow-lg transition-all"
+                        href={getArticleUrl(article)}
+                        className="w-44 sm:w-52 md:w-60 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 transition-colors"
                       >
                         {article.imageUrl ? (
                           <>
@@ -439,7 +440,7 @@ export default function ClubHubView({
                           </span>
                         </div>
                         <Link
-                          href={`/article/${article.slug}`}
+                          href={getArticleUrl(article)}
                           className="font-headline font-bold text-sm sm:text-base lg:text-lg text-ink hover:text-indigo leading-snug block mb-1"
                         >
                           {article.title}
@@ -448,7 +449,7 @@ export default function ClubHubView({
                           {article.excerpt}
                         </p>
                         <div className="text-[12px] text-muted font-medium">
-                          {article.authorName} · {article.readTime} · 2 days ago
+                          {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                         </div>
                       </div>
                     </div>

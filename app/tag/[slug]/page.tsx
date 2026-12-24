@@ -8,7 +8,7 @@ import {
   mergeArticleTags,
 } from "@/lib/wordpress";
 import { Article } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, getArticleUrl } from "@/lib/utils";
 import { ArrowLeft, Tag } from "lucide-react";
 
 interface TagPageProps {
@@ -158,7 +158,7 @@ export default async function TagPage({ params }: TagPageProps) {
           {articles.map((article) => (
             <Link
               key={article.id}
-              href={`/article/${article.slug}`}
+              href={getArticleUrl(article)}
               className="group bg-white border border-hairline rounded-xs overflow-hidden flex flex-col hover:border-navy transition-colors"
             >
               {article.imageUrl && (

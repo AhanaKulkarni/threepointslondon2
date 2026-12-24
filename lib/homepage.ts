@@ -56,12 +56,15 @@ export function resolveHomepageContent(
     if (newsroom.length === 3) break;
   }
 
-  // 3. THE THREE DESKS (Dynamic lead + 3 secondary articles per club, no duplicates within club)
+  // 3. THE THREE DESKS (Dynamic lead + 3 secondary articles per club, excluding Hero article)
+  const isHeroArticle = (a: Article) =>
+    Boolean(hero && (a.id === hero.id || a.slug === hero.slug));
+
   const resolveClubDesk = (
     club: "arsenal" | "chelsea" | "tottenham"
   ): ClubDeskSelection => {
     const clubArticles = sortNewestFirst(
-      allArticles.filter((a) => a.club === club)
+      allArticles.filter((a) => a.club === club && !isHeroArticle(a))
     );
     const clubWp = clubArticles.filter((a) => a.id.startsWith("wp-"));
     const overrideSlug = editorial.clubLeads?.[club];

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import VayamGreeting from "@/components/VayamGreeting";
 import { Article, SponsorSlot, TickerItem, Club, Desk } from "@/lib/types";
+import { getArticleUrl } from "@/lib/utils";
 import {
   FileText,
   Radio,
@@ -119,55 +120,53 @@ export default function AdminPage() {
     }
   };
 
+  const [adminEmail, setAdminEmail] = useState("vayam@tpl.com");
+  const [signedInAs, setSignedInAs] = useState<string | null>(null);
+  const [oauthConfigured, setOauthConfigured] = useState(true);
+
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const auth = localStorage.getItem("tpl_admin_auth");
-      if (auth === "true") {
-        setIsAuthenticated(true);
-        fetchData();
-      } else {
-        setLoading(false);
-      }
-      setCheckingAuth(false);
-    }
+    let active = true;
+    fetch("/api/admin/auth", { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        if (data.adminEmail) setAdminEmail(data.adminEmail);
+        if (typeof data.oauthConfigured === "boolean") setOauthConfigured(data.oauthConfigured);
+        if (data.signedInAs) setSignedInAs(data.signedInAs);
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+          fetchData();
+        } else {
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      })
+      .finally(() => {
+        if (active) setCheckingAuth(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoggingIn(true);
-    setLoginError(null);
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: loginUsername.trim(),
-          password: loginPassword.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        localStorage.setItem("tpl_admin_auth", "true");
-        localStorage.setItem("tpl_admin_token", data.token);
-        setIsAuthenticated(true);
-        fetchData();
-      } else {
-        setLoginError(data.message || "Invalid username or password. Please try again.");
-      }
-    } catch (err) {
-      setLoginError("Network connection error. Please verify server status.");
-    } finally {
-      setLoggingIn(false);
+  const handleGoogleAdminLogin = () => {
+    if (!oauthConfigured) {
+      setLoginError("Google OAuth is not configured yet (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).");
+      return;
     }
+    window.location.href = "/api/auth/google?redirectTo=/admin";
   };
 
-  const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("tpl_admin_auth");
-      localStorage.removeItem("tpl_admin_token");
-      setIsAuthenticated(false);
-      setLoginPassword("");
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // ignore
     }
+    setIsAuthenticated(false);
+    setSignedInAs(null);
   };
 
   const notify = (msg: string) => {
@@ -404,8 +403,8 @@ export default function AdminPage() {
             </p>
           </div>
 
-          {/* Login Form */}
-          <form onSubmit={handleLogin} className="p-6 sm:p-8 space-y-5">
+          {/* Google Admin Auth Gate */}
+          <div className="p-6 sm:p-8 space-y-5">
             {loginError && (
               <div className="p-3 bg-red-50 border border-red-200 rounded text-xs text-[#E8192C] font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -413,66 +412,35 @@ export default function AdminPage() {
               </div>
             )}
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                Username
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={loginUsername}
-                  onChange={(e) => setLoginUsername(e.target.value)}
-                  placeholder="threepointslondon"
-                  required
-                  autoFocus
-                  className="w-full bg-surface border border-hairline rounded px-3 py-2.5 text-sm text-ink font-semibold focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="vayam@2002"
-                  required
-                  className="w-full bg-surface border border-hairline rounded px-3 py-2.5 text-sm text-ink font-semibold focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy pr-10"
-                />
+            {signedInAs && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900 font-medium space-y-2">
+                <p>
+                  Signed in as <strong>{signedInAs}</strong>, which does not have administrator access.
+                  Only <strong>{adminEmail}</strong> can access this dashboard.
+                </p>
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy cursor-pointer"
-                  tabIndex={-1}
+                  onClick={handleLogout}
+                  className="text-xs font-bold underline text-navy cursor-pointer"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  Sign out and switch Google account
                 </button>
               </div>
-              <p className="text-[11px] text-gray-500 mt-1 font-mono">
-                Admin: <span className="font-bold text-navy">threepointslondon</span> · Pass: <span className="font-bold text-navy">vayam@2002</span>
-              </p>
+            )}
+
+            <div className="text-xs text-muted leading-relaxed">
+              Administrator analytics, view metrics, and editorial placement controls are restricted to{" "}
+              <strong className="text-navy">{adminEmail}</strong> via Google Authentication.
             </div>
 
             <button
-              type="submit"
+              type="button"
+              onClick={handleGoogleAdminLogin}
               disabled={loggingIn}
-              className="w-full bg-navy hover:bg-indigo text-white font-display font-extrabold text-sm uppercase tracking-wider py-3 rounded transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full bg-navy hover:bg-indigo text-white font-display font-extrabold text-sm uppercase tracking-wider py-3 rounded transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
-              {loggingIn ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Verifying Credentials...</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-4 h-4 text-ember" />
-                  <span>Authenticate & Enter Portal</span>
-                </>
-              )}
+              <Lock className="w-4 h-4 text-ember" />
+              <span>Sign in with Google ({adminEmail})</span>
             </button>
 
             <div className="pt-3 border-t border-hairline text-center">
@@ -483,7 +451,7 @@ export default function AdminPage() {
                 ← Return to Public Website
               </Link>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     );
@@ -992,7 +960,7 @@ export default function AdminPage() {
 
                   <div className="flex items-center gap-2 text-xs font-bold">
                     <Link
-                      href={`/article/${art.slug}`}
+                      href={getArticleUrl(art)}
                       target="_blank"
                       className="p-1.5 text-muted hover:text-navy border border-hairline rounded"
                       title="View on site"

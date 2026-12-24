@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Eye, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 
 interface ArticleEngagementProps {
   slug: string;
@@ -64,14 +64,6 @@ export default function ArticleEngagement({
 
   return (
     <div className="flex items-center gap-2">
-      <span
-        className="px-2.5 py-1.5 border border-hairline rounded bg-surface/60 text-muted flex items-center gap-1.5 text-[11px] font-semibold"
-        title="Tracked article reads"
-      >
-        <Eye className="w-3.5 h-3.5" />
-        <span>{views.toLocaleString()}</span>
-      </span>
-
       <button
         type="button"
         onClick={handleToggleLike}

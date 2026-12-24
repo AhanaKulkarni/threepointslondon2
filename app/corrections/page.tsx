@@ -30,7 +30,7 @@ export default function CorrectionsPage() {
             <span>6 October 2026</span>
           </div>
           <Link
-            href="/article/the-press-is-working-the-rest-defence-is-not"
+            href="/arsenal/features/the-press-is-working-the-rest-defence-is-not"
             className="font-headline font-bold text-base text-navy hover:text-indigo block mb-2"
           >
             The press is working. The rest-defence is not.
