@@ -79,17 +79,17 @@ export function formatPublishedRelative(dateString: string): string {
     if (Number.isNaN(date.getTime())) return dateString;
     const diffSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
 
-    if (diffSeconds < 60) return "Published Just now";
+    if (diffSeconds < 60) return "Just now";
     const diffMinutes = Math.floor(diffSeconds / 60);
     if (diffMinutes < 60) {
-      return `Published ${diffMinutes} ${diffMinutes === 1 ? "min" : "mins"} ago`;
+      return `${diffMinutes} ${diffMinutes === 1 ? "min" : "mins"} ago`;
     }
     const diffHours = Math.floor(diffMinutes / 60);
     if (diffHours < 24) {
-      return `Published ${diffHours} ${diffHours === 1 ? "hour" : "hours"} ago`;
+      return `${diffHours} ${diffHours === 1 ? "hour" : "hours"} ago`;
     }
     const diffDays = Math.floor(diffHours / 24);
-    return `Published ${diffDays} ${diffDays === 1 ? "day" : "days"} ago`;
+    return `${diffDays} ${diffDays === 1 ? "day" : "days"} ago`;
   } catch {
     return dateString;
   }

@@ -199,10 +199,6 @@ export default function FeaturesSection({ wpFeatures = [] }: { wpFeatures?: Arti
                   {item.title}
                 </Link>
 
-                <p className="font-body text-xs text-gray-600 leading-relaxed line-clamp-3">
-                  {item.excerpt}
-                </p>
-
                 {/* Tactical Metric Badge */}
                 {item.statNumber && (
                   <div className="bg-surface border border-hairline p-3 rounded-md flex items-center justify-between gap-2 mt-4">

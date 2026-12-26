@@ -14,17 +14,14 @@ export default function VisionPage() {
     <div className="w-full max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-12 space-y-10">
       {/* Header */}
       <div className="max-w-4xl pb-6 border-b border-hairline">
-        <h1 className="font-display font-black text-3xl sm:text-5xl text-navy uppercase leading-tight mb-3">
+        <h1 className="font-display font-black text-3xl sm:text-5xl text-navy uppercase leading-tight">
           Founder’s Vision
         </h1>
-        <p className="font-headline font-semibold text-base sm:text-lg text-muted">
-          By Vayam Lahoti · Founder &amp; Editor-in-Chief
-        </p>
       </div>
 
-      {/* Main Manifesto (+ space prepared for founder photograph & biography once supplied) */}
-      <div className="max-w-3xl space-y-6 font-body text-base text-[#222] leading-relaxed">
-        <p className="text-lg font-semibold text-navy leading-normal">
+      {/* Main Manifesto */}
+      <div className="max-w-3xl space-y-6 font-body text-[18px] text-[#222] leading-relaxed">
+        <p className="text-[20px] font-semibold text-navy leading-normal">
           Three Points London was conceived around a simple observation: modern football media is broken by aggregated gossip, social-media baiting and partisan sensationalism.
         </p>
 
@@ -64,14 +61,14 @@ export default function VisionPage() {
         <div className="pt-8 border-t border-hairline flex flex-wrap items-center gap-4">
           <Link
             href="/about"
-            className="px-5 py-2.5 bg-navy text-white text-xs font-bold rounded-xs hover:bg-navy/90 transition-colors inline-flex items-center gap-1.5"
+            className="px-5 py-2.5 bg-navy text-white text-[14px] font-bold rounded-xs hover:bg-navy/90 transition-colors inline-flex items-center gap-1.5"
           >
-            <span>Read Who We Are</span>
+            <span>Who We Are</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             href="/editorial-standards"
-            className="text-xs font-bold text-indigo hover:text-ember transition-colors inline-flex items-center gap-1"
+            className="text-[14px] font-bold text-indigo hover:text-ember transition-colors inline-flex items-center gap-1"
           >
             <span>Read Editorial Standards</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -7,7 +7,6 @@ import ArticleEngagement from "@/components/ArticleEngagement";
 import ArticleShareSave from "@/components/ArticleShareSave";
 import ArticleLoginPrompt from "@/components/ArticleLoginPrompt";
 import ArticleComments from "@/components/ArticleComments";
-import ImageCreditBadge from "@/components/ImageCreditBadge";
 import AdSlot from "@/components/AdSlot";
 import { Article, Author } from "@/lib/types";
 import {
@@ -129,7 +128,7 @@ export default async function ArticleDetailView({ article }: { article: Article 
   const canonicalUrl = `https://www.threepointslondon.com${getArticleUrl(article)}`;
   const publishedUkLabel = formatUkDateTime(article.publishedAt);
   const updatedLabel = formatRelativeUpdate(article.updatedAt, article.publishedAt);
-  const renderedBody = stripDuplicateExcerptFromBody(article.body, article.excerpt);
+  const renderedBody = article.body;
   const isHtmlBody = /<\/?[a-z][\s\S]*>/i.test(renderedBody);
 
   return (
@@ -206,10 +205,6 @@ export default async function ArticleDetailView({ article }: { article: Article 
             {article.title}
           </h1>
 
-          <p className="font-body text-lg sm:text-[20px] text-[#2c3442] leading-[1.6] mb-6 font-normal">
-            {article.excerpt}
-          </p>
-
           {/* Byline Strip */}
           <div className="flex flex-wrap items-center justify-between py-4 border-y border-hairline my-6 gap-4 text-xs">
             <div className="flex items-center gap-3">
@@ -243,7 +238,7 @@ export default async function ArticleDetailView({ article }: { article: Article 
                     className="hover:text-indigo underline cursor-pointer"
                     title="Browse club archive"
                   >
-                    Published {publishedUkLabel}
+                    {publishedUkLabel}
                   </Link>
                   {updatedLabel && (
                     <>
@@ -267,24 +262,19 @@ export default async function ArticleDetailView({ article }: { article: Article 
             </div>
           </div>
 
-          {/* Lead Image */}
+          {/* Lead Image (IMAGO credit badge restricted strictly to primary homepage Hero) */}
           {article.imageUrl && (
             <figure className="mb-8">
-              <img
-                src={article.imageUrl}
-                alt={article.imageCredit || article.title}
-                className="w-full h-auto max-h-[520px] object-cover rounded-2xl"
-              />
-              {(article.imageCaption || article.imageCredit) && (
-                <figcaption className="text-xs text-muted mt-2.5 leading-relaxed space-y-1">
-                  {article.imageCaption && (
-                    <span className="block italic">{article.imageCaption}</span>
-                  )}
-                  {article.imageCredit && (
-                    <span className="block font-semibold text-navy/80 not-italic">
-                      Credit: {article.imageCredit}
-                    </span>
-                  )}
+              <div className="relative rounded-2xl overflow-hidden">
+                <img
+                  src={article.imageUrl}
+                  alt={article.title}
+                  className="w-full h-auto max-h-[520px] object-cover"
+                />
+              </div>
+              {article.imageCaption && (
+                <figcaption className="text-xs text-muted mt-2.5 leading-relaxed">
+                  <span className="block italic">{article.imageCaption}</span>
                 </figcaption>
               )}
             </figure>
@@ -501,14 +491,11 @@ export default async function ArticleDetailView({ article }: { article: Article 
                           className="block aspect-[16/10] w-full rounded-lg overflow-hidden mb-3 relative bg-slate-100 cursor-pointer"
                         >
                           {item.imageUrl ? (
-                            <>
-                              <img
-                                src={item.imageUrl}
-                                alt={item.imageCredit || item.title}
-                                className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
-                              />
-                              <ImageCreditBadge credit={item.imageCredit} />
-                            </>
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                            />
                           ) : (
                             <div className="w-full h-full bg-slate-800 flex items-center justify-center text-white text-xs font-bold">
                               {clubDisplay}

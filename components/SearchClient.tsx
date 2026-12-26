@@ -112,13 +112,10 @@ export default function SearchClient({
               <span className="text-muted">{item.subDesk || item.desk}</span>
             </div>
             <Link href={getArticleUrl(item)}>
-              <h3 className="font-headline font-bold text-base sm:text-lg text-navy group-hover:text-indigo transition-colors mb-1.5 leading-snug">
+              <h3 className="font-headline font-bold text-base sm:text-lg text-navy group-hover:text-indigo transition-colors mb-2 leading-snug">
                 {item.title}
               </h3>
             </Link>
-            <p className="text-xs sm:text-sm text-[#555] leading-relaxed font-body mb-2 line-clamp-2">
-              {item.excerpt}
-            </p>
             <Link
               href={getArticleUrl(item)}
               className="text-xs font-bold text-indigo group-hover:text-ember inline-flex items-center gap-1 transition-colors"

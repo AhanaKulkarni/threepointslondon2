@@ -8,6 +8,9 @@ export interface ClubDeskSelection {
 
 export interface HomepageSelection {
   hero: Article;
+  heroSecondary: Article[];
+  heroExcludedIds: string[];
+  heroExcludedSlugs: string[];
   newsroom: Article[];
   desks: {
     arsenal: ClubDeskSelection;
@@ -31,7 +34,8 @@ function sortNewestFirst(articles: Article[]): Article[] {
 
 export function resolveHomepageContent(
   allArticles: Article[],
-  editorial: EditorialPlacementConfig
+  editorial: EditorialPlacementConfig,
+  heroSecondarySlugs?: [string | null, string | null]
 ): HomepageSelection {
   // 1. Hero Selection (Explicit Override -> WP isLead -> Newest WP -> Curated Default)
   const heroOverride = editorial.heroSlug
@@ -43,6 +47,33 @@ export function resolveHomepageContent(
     allArticles.find((a) => a.slug === DEFAULT_HERO_SLUG) || allArticles[0];
 
   const hero = heroOverride || wpLead || wpNewest[0] || defaultHero;
+
+  // 1B. Supporting 2 Hero stories (total 3 exclusive Hero stories)
+  const heroSecondaryPool = [...wpNewest, ...sortNewestFirst(allArticles.filter((a) => !a.id.startsWith("wp-")))];
+  const heroSecondary: Article[] = [];
+  const heroExcludedIds = new Set<string>(hero?.id ? [hero.id] : []);
+  const heroExcludedSlugs = new Set<string>(hero?.slug ? [hero.slug] : []);
+
+  // Honour explicit supporting Hero slot overrides from the Visual Editorial CMS first
+  if (Array.isArray(heroSecondarySlugs)) {
+    for (const overrideSlug of heroSecondarySlugs) {
+      if (!overrideSlug) continue;
+      const found = allArticles.find((a) => a.slug === overrideSlug);
+      if (!found || heroExcludedIds.has(found.id) || heroExcludedSlugs.has(found.slug)) continue;
+      heroSecondary.push(found);
+      heroExcludedIds.add(found.id);
+      heroExcludedSlugs.add(found.slug);
+      if (heroSecondary.length === 2) break;
+    }
+  }
+
+  for (const item of heroSecondaryPool) {
+    if (heroSecondary.length === 2) break;
+    if (heroExcludedIds.has(item.id) || heroExcludedSlugs.has(item.slug)) continue;
+    heroSecondary.push(item);
+    heroExcludedIds.add(item.id);
+    heroExcludedSlugs.add(item.slug);
+  }
 
   // 2. LATEST FROM THE NEWSROOM (3 latest articles across all three desks, no duplicates)
   const curatedNewest = sortNewestFirst(allArticles.filter((a) => !a.id.startsWith("wp-")));
@@ -56,9 +87,9 @@ export function resolveHomepageContent(
     if (newsroom.length === 3) break;
   }
 
-  // 3. THE THREE DESKS (Dynamic lead + 3 secondary articles per club, excluding Hero article)
+  // 3. THE THREE DESKS (Dynamic lead + 3 secondary articles per club, excluding ALL 3 Hero stories)
   const isHeroArticle = (a: Article) =>
-    Boolean(hero && (a.id === hero.id || a.slug === hero.slug));
+    heroExcludedIds.has(a.id) || heroExcludedSlugs.has(a.slug);
 
   const resolveClubDesk = (
     club: "arsenal" | "chelsea" | "tottenham"
@@ -85,6 +116,9 @@ export function resolveHomepageContent(
 
   return {
     hero,
+    heroSecondary,
+    heroExcludedIds: Array.from(heroExcludedIds),
+    heroExcludedSlugs: Array.from(heroExcludedSlugs),
     newsroom,
     desks: {
       arsenal: resolveClubDesk("arsenal"),

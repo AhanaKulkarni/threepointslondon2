@@ -24,7 +24,7 @@ interface SessionResponse {
 export default function ArticleLoginPrompt({
   variant = "editorial",
   heading = "Join the Three Points London discussion",
-  description = "Sign in with Google to comment on this piece and join club discussions across Arsenal, Chelsea and Tottenham.",
+  description = "For Arsenal, Chelsea and Tottenham.",
 }: ArticleLoginPromptProps) {
   const pathname = usePathname() || "/";
   const [session, setSession] = useState<SessionResponse | null>(null);
@@ -93,13 +93,20 @@ export default function ArticleLoginPrompt({
             <p className="text-xs text-ember font-medium pt-1">{oauthMessage}</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          className="shrink-0 inline-flex items-center justify-center gap-2 bg-navy hover:bg-indigo text-white font-display font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
-        >
-          <span>Sign in with Google</span>
-        </button>
+        <div className="shrink-0 flex flex-col items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            className="inline-flex items-center justify-center gap-2 bg-navy hover:bg-indigo text-white font-display font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+          >
+            <span>SIGN IN WITH GOOGLE</span>
+          </button>
+          <img
+            src="/logo.png"
+            alt="Three Points London"
+            className="h-4 sm:h-4.5 w-auto object-contain mx-auto"
+          />
+        </div>
       </div>
     </aside>
   );

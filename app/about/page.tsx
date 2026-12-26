@@ -20,8 +20,8 @@ export default function AboutPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-3xl space-y-6 font-body text-base text-[#222] leading-relaxed">
-        <p className="text-lg font-semibold text-navy leading-normal">
+      <div className="max-w-3xl space-y-6 font-body text-[18px] text-[#222] leading-relaxed">
+        <p className="text-[20px] font-semibold text-navy leading-normal">
           Three Points London is an independent football media brand built around a single commitment: every story we publish earns its place through sourcing, not speed.
         </p>
 
@@ -49,14 +49,14 @@ export default function AboutPage() {
         <div className="pt-8 border-t border-hairline flex flex-wrap items-center gap-4">
           <Link
             href="/about/vision"
-            className="px-5 py-2.5 bg-navy text-white text-xs font-bold rounded-xs hover:bg-navy/90 transition-colors inline-flex items-center gap-1.5"
+            className="px-5 py-2.5 bg-navy text-white text-[14px] font-bold rounded-xs hover:bg-navy/90 transition-colors inline-flex items-center gap-1.5"
           >
             <span>Read Founder’s Vision</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             href="/editorial-standards"
-            className="text-xs font-bold text-indigo hover:text-ember transition-colors inline-flex items-center gap-1"
+            className="text-[14px] font-bold text-indigo hover:text-ember transition-colors inline-flex items-center gap-1"
           >
             <span>Read Editorial Standards</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Article, ClubStandings } from "@/lib/types";
 import AdSlot from "@/components/AdSlot";
 import EditorialGraphic from "@/components/EditorialGraphic";
-import ImageCreditBadge from "@/components/ImageCreditBadge";
 import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
 interface ClubHubViewProps {
@@ -106,29 +105,46 @@ export default function ClubHubView({
           activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)
         }`;
 
+  const vignetteStyle: React.CSSProperties =
+    club === "arsenal"
+      ? {
+          backgroundImage:
+            "radial-gradient(ellipse 95% 110% at 50% 0%, rgba(239, 1, 7, 0.24) 0%, rgba(239, 1, 7, 0.09) 52%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(239, 1, 7, 0.07) 0%, rgba(255, 255, 255, 0.96) 90%, #ffffff 100%)",
+        }
+      : club === "chelsea"
+        ? {
+            backgroundImage:
+              "radial-gradient(ellipse 95% 110% at 50% 0%, rgba(3, 70, 148, 0.26) 0%, rgba(3, 70, 148, 0.1) 52%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(3, 70, 148, 0.08) 0%, rgba(255, 255, 255, 0.96) 90%, #ffffff 100%)",
+          }
+        : {
+            backgroundImage:
+              "radial-gradient(ellipse 95% 110% at 50% 0%, rgba(19, 34, 87, 0.26) 0%, rgba(19, 34, 87, 0.1) 52%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, rgba(19, 34, 87, 0.08) 0%, rgba(255, 255, 255, 0.96) 90%, #ffffff 100%)",
+          };
+
   return (
     <div className="w-full">
       {/* ========================================================
-          1. TOP BLUE STRIP (#1D2B45):
-             Club Title, Switcher, Centered Live Rankings & Scoreline,
-             Recent Results & Upcoming Fixtures, and Desk Filter Tabs
+          1. TOP CLUB-COLOURED VIGNETTE SECTION
          ======================================================== */}
-      <div className="bg-[#1D2B45] text-white pt-6 sm:pt-8 pb-0 px-4 sm:px-6 md:px-8 lg:px-10 border-b border-[#2B3C5C]">
+      <div
+        style={vignetteStyle}
+        className="text-navy pt-6 sm:pt-8 pb-0 px-4 sm:px-6 md:px-8 lg:px-10 border-b border-hairline"
+      >
         <div className="w-full max-w-[1720px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pb-6">
           {/* LEFT: Desk Title & Club Switcher (4 cols) */}
           <div className="lg:col-span-4 space-y-3 flex flex-col justify-center">
             {/* Club Switcher Navigation Pills */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 font-bold">
-              <span className="text-[11px] uppercase tracking-wider text-gray-400 font-mono">
+              <span className="text-[11px] uppercase tracking-wider text-navy/70 font-mono">
                 DESK:
               </span>
               <Link
                 href="/arsenal"
                 className={`shrink-0 px-3 sm:px-3.5 py-1 rounded-md transition-colors text-[13px] sm:text-sm font-black uppercase tracking-wider ${
                   club === "arsenal"
-                    ? "bg-[#E8192C] text-white shadow-xs"
-                    : "bg-[#142036] text-gray-300 hover:text-white border border-[#273859]"
+                    ? "bg-[#EF0107] text-white"
+                    : "bg-white/90 text-navy hover:bg-white border border-hairline"
                 }`}
               >
                 Arsenal
@@ -137,8 +153,8 @@ export default function ClubHubView({
                 href="/chelsea"
                 className={`shrink-0 px-3 sm:px-3.5 py-1 rounded-md transition-colors text-[13px] sm:text-sm font-black uppercase tracking-wider ${
                   club === "chelsea"
-                    ? "bg-[#1C6BB0] text-white shadow-xs"
-                    : "bg-[#142036] text-gray-300 hover:text-white border border-[#273859]"
+                    ? "bg-[#034694] text-white"
+                    : "bg-white/90 text-navy hover:bg-white border border-hairline"
                 }`}
               >
                 Chelsea
@@ -147,8 +163,8 @@ export default function ClubHubView({
                 href="/tottenham"
                 className={`shrink-0 px-3 sm:px-3.5 py-1 rounded-md transition-colors text-[13px] sm:text-sm font-black uppercase tracking-wider ${
                   club === "tottenham"
-                    ? "bg-[#24376B] text-white border border-[#3B82F6] shadow-xs"
-                    : "bg-[#142036] text-gray-300 hover:text-white border border-[#273859]"
+                    ? "bg-[#132257] text-white"
+                    : "bg-white/90 text-navy hover:bg-white border border-hairline"
                 }`}
               >
                 Tottenham
@@ -156,14 +172,14 @@ export default function ClubHubView({
             </div>
 
             <div>
-              <h1 className="font-display font-bold text-2xl sm:text-[26px] text-white tracking-tight">
-                The <span className="font-black text-white">{clubNameCapitalized}</span> Desk
+              <h1 className="font-display font-bold text-2xl sm:text-[28px] text-navy tracking-tight">
+                The <span className="font-black text-navy">{clubNameCapitalized}</span> Desk
               </h1>
             </div>
           </div>
 
           {/* RIGHT: Four Most Recent Stories (8 cols) */}
-          <div className="lg:col-span-8 bg-[#142036]/80 border border-[#273859] rounded-xl p-4 flex flex-col justify-center">
+          <div className="lg:col-span-8 bg-[#142036]/95 border border-[#273859] rounded-xl p-4 flex flex-col justify-center">
             <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-gray-300 mb-2.5">
               LATEST {clubNameCapitalized.toUpperCase()}
             </div>
@@ -192,7 +208,7 @@ export default function ClubHubView({
         </div>
 
         {/* Bottom Tab Bar inside the Dark Banner */}
-        <div className="flex flex-wrap items-center justify-between border-t border-[#2B3C5C] pt-3 pb-3 gap-3">
+        <div className="flex flex-wrap items-center justify-between border-t border-hairline/70 pt-3 pb-3 gap-3">
           <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap scrollbar-none text-sm sm:text-[15px] font-semibold">
             {[
               { key: "all", label: "All" },
@@ -206,8 +222,8 @@ export default function ClubHubView({
                 onClick={() => handleTabClick(tab.key)}
                 className={`px-3.5 py-1 rounded-full text-sm sm:text-[15px] transition-colors cursor-pointer ${
                   activeFilter === tab.key
-                    ? "bg-white text-navy font-bold shadow-xs"
-                    : "text-gray-300 hover:text-white"
+                    ? "bg-navy text-white font-bold"
+                    : "text-navy/75 hover:text-navy hover:bg-white/60"
                 }`}
               >
                 {tab.label}
@@ -248,14 +264,11 @@ export default function ClubHubView({
                     className="md:col-span-6 aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 group"
                   >
                     {leadArticle.imageUrl ? (
-                      <>
-                        <img
-                          src={leadArticle.imageUrl}
-                          alt={leadArticle.imageCredit || leadArticle.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        <ImageCreditBadge credit={leadArticle.imageCredit} />
-                      </>
+                      <img
+                        src={leadArticle.imageUrl}
+                        alt={leadArticle.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     ) : (
                       <EditorialGraphic type="contour" label="1600 × 900" />
                     )}
@@ -273,13 +286,10 @@ export default function ClubHubView({
                     </div>
                     <Link
                       href={getArticleUrl(leadArticle)}
-                      className="font-display font-black text-xl sm:text-2xl text-ink hover:text-indigo transition-colors leading-tight block mb-2"
+                      className="font-display font-black text-xl sm:text-2xl text-ink hover:text-indigo transition-colors leading-tight block mb-3"
                     >
                       {leadArticle.title}
                     </Link>
-                    <p className="font-body text-xs sm:text-sm text-[#444] leading-relaxed mb-4 line-clamp-3">
-                      {leadArticle.excerpt}
-                    </p>
                     <div className="text-[13.5px] text-muted font-medium">
                       {leadArticle.authorName} · {formatPublishedRelative(leadArticle.publishedAt)}
                     </div>
@@ -297,14 +307,11 @@ export default function ClubHubView({
                         className="aspect-[16/10] w-full rounded-xl overflow-hidden mb-2.5 block relative bg-slate-100 border border-hairline/60 transition-colors"
                       >
                         {article.imageUrl ? (
-                          <>
-                            <img
-                              src={article.imageUrl}
-                              alt={article.imageCredit || article.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
-                            <ImageCreditBadge credit={article.imageCredit} />
-                          </>
+                          <img
+                            src={article.imageUrl}
+                            alt={article.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          />
                         ) : (
                           <EditorialGraphic type={idx === 2 ? "pitch" : "contour"} />
                         )}
@@ -359,14 +366,11 @@ export default function ClubHubView({
                         className="w-48 sm:w-56 md:w-64 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 transition-colors"
                       >
                         {article.imageUrl ? (
-                          <>
-                            <img
-                              src={article.imageUrl}
-                              alt={article.imageCredit || article.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
-                            <ImageCreditBadge credit={article.imageCredit} />
-                          </>
+                          <img
+                            src={article.imageUrl}
+                            alt={article.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          />
                         ) : (
                           <EditorialGraphic type="contour" />
                         )}
@@ -384,13 +388,10 @@ export default function ClubHubView({
                         </div>
                         <Link
                           href={getArticleUrl(article)}
-                          className="font-headline font-bold text-sm sm:text-base text-ink hover:text-indigo leading-snug block mb-1"
+                          className="font-headline font-bold text-sm sm:text-base text-ink hover:text-indigo leading-snug block mb-1.5"
                         >
                           {article.title}
                         </Link>
-                        <p className="text-xs text-muted font-normal line-clamp-1 mb-1">
-                          {article.excerpt}
-                        </p>
                         <div className="text-[12px] text-muted">
                           {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                         </div>
@@ -416,14 +417,11 @@ export default function ClubHubView({
                         className="w-44 sm:w-52 md:w-60 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 transition-colors"
                       >
                         {article.imageUrl ? (
-                          <>
-                            <img
-                              src={article.imageUrl}
-                              alt={article.imageCredit || article.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
-                            <ImageCreditBadge credit={article.imageCredit} />
-                          </>
+                          <img
+                            src={article.imageUrl}
+                            alt={article.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          />
                         ) : (
                           <EditorialGraphic type="contour" />
                         )}
@@ -441,13 +439,10 @@ export default function ClubHubView({
                         </div>
                         <Link
                           href={getArticleUrl(article)}
-                          className="font-headline font-bold text-sm sm:text-base lg:text-lg text-ink hover:text-indigo leading-snug block mb-1"
+                          className="font-headline font-bold text-sm sm:text-base lg:text-lg text-ink hover:text-indigo leading-snug block mb-1.5"
                         >
                           {article.title}
                         </Link>
-                        <p className="text-xs text-muted font-normal line-clamp-2 mb-1.5">
-                          {article.excerpt}
-                        </p>
                         <div className="text-[12px] text-muted font-medium">
                           {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                         </div>

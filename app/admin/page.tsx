@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import VayamGreeting from "@/components/VayamGreeting";
+import VisualEditorialCms from "@/components/admin/VisualEditorialCms";
 import { Article, SponsorSlot, TickerItem, Club, Desk } from "@/lib/types";
 import { getArticleUrl } from "@/lib/utils";
 import {
@@ -30,8 +31,8 @@ import {
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<
-    "overview" | "articles" | "wordpress" | "auto-ingest" | "sponsors" | "ticker" | "data"
-  >("overview");
+    "visual-cms" | "overview" | "articles" | "wordpress" | "auto-ingest" | "sponsors" | "ticker" | "data"
+  >("visual-cms");
 
   // State
   const [articles, setArticles] = useState<Article[]>([]);
@@ -120,7 +121,7 @@ export default function AdminPage() {
     }
   };
 
-  const [adminEmail, setAdminEmail] = useState("vayam@tpl.com");
+  const [adminEmail, setAdminEmail] = useState("vayam@threepointslondon.com");
   const [signedInAs, setSignedInAs] = useState<string | null>(null);
   const [oauthConfigured, setOauthConfigured] = useState(true);
 
@@ -153,7 +154,7 @@ export default function AdminPage() {
 
   const handleGoogleAdminLogin = () => {
     if (!oauthConfigured) {
-      setLoginError("Google OAuth is not configured yet (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).");
+      setLoginError("Supabase Google Auth is not configured yet (missing NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).");
       return;
     }
     window.location.href = "/api/auth/google?redirectTo=/admin";
@@ -473,6 +474,16 @@ export default function AdminPage() {
       {/* Admin Tabs Bar (Mobile friendly horizontal scroll) */}
       <div className="flex overflow-x-auto whitespace-nowrap scrollbar-none items-center gap-2 border-b border-hairline my-6 pb-3 text-xs font-extrabold uppercase tracking-wider">
         <button
+          onClick={() => setActiveTab("visual-cms")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors cursor-pointer ${
+            activeTab === "visual-cms" ? "bg-[#E8192C] text-white" : "bg-surface hover:bg-gray-200 text-ink"
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          Visual Layout CMS
+        </button>
+
+        <button
           onClick={() => setActiveTab("overview")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors ${
             activeTab === "overview" ? "bg-navy text-white" : "bg-surface hover:bg-gray-200 text-ink"
@@ -552,6 +563,11 @@ export default function AdminPage() {
           <ExternalLink className="w-3 h-3 text-muted" />
         </Link>
       </div>
+
+      {/* TAB 0: VISUAL DRAG-AND-DROP EDITORIAL CMS */}
+      {activeTab === "visual-cms" && (
+        <VisualEditorialCms articles={articles} onNotify={notify} />
+      )}
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === "overview" && (

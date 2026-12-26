@@ -169,22 +169,29 @@ export default function ArticleComments({ slug }: { slug: string }) {
           </div>
         </form>
       ) : (
-        <div className="p-4 sm:p-5 bg-surface border border-hairline rounded-lg flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-muted">
-            Sign in with Google to comment or reply. Reading is always free.
+        <div className="p-4 sm:p-5 bg-surface border border-hairline rounded-lg flex flex-wrap items-center justify-between gap-4">
+          <p className="text-xs sm:text-sm text-muted font-medium">
+            For Arsenal, Chelsea and Tottenham.
           </p>
-          {oauthConfigured ? (
-            <a
-              href={`/api/auth/google?redirectTo=${encodeURIComponent(`${pathname}#article-comments`)}`}
-              className="bg-navy hover:bg-indigo text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors"
-            >
-              Sign in with Google
-            </a>
-          ) : (
-            <span className="text-xs font-semibold text-muted">
-              Google Sign-In awaiting OAuth configuration
-            </span>
-          )}
+          <div className="flex flex-col items-center gap-2">
+            {oauthConfigured ? (
+              <a
+                href={`/api/auth/google?redirectTo=${encodeURIComponent(`${pathname}#article-comments`)}`}
+                className="bg-navy hover:bg-indigo text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-lg transition-colors"
+              >
+                SIGN IN WITH GOOGLE
+              </a>
+            ) : (
+              <span className="text-xs font-semibold text-muted">
+                Google Sign-In awaiting OAuth configuration
+              </span>
+            )}
+            <img
+              src="/logo.png"
+              alt="Three Points London"
+              className="h-4 w-auto object-contain mx-auto"
+            />
+          </div>
         </div>
       )}
 

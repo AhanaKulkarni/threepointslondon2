@@ -276,13 +276,10 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                 </div>
                 <Link
                   href={getArticleUrl(featuredArticle)}
-                  className="font-display font-black text-xl text-ink hover:text-indigo leading-tight block mb-2"
+                  className="font-display font-black text-xl text-ink hover:text-indigo leading-tight block mb-3"
                 >
                   {featuredArticle.title}
                 </Link>
-                <p className="font-body text-xs text-[#555] leading-relaxed mb-3 line-clamp-2">
-                  {featuredArticle.excerpt}
-                </p>
                 <div className="text-[13.5px] text-muted font-medium">
                   {author.name} · {formatPublishedRelative(featuredArticle.publishedAt)}
                 </div>
@@ -319,9 +316,6 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
                     >
                       {art.title}
                     </Link>
-                    <p className="text-xs text-muted font-normal line-clamp-1 mb-1">
-                      {art.excerpt}
-                    </p>
                     <div className="text-[12px] text-muted">
                       {author.name} · {art.readTime || "8 min read"}
                     </div>

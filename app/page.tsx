@@ -10,6 +10,7 @@ import ImageCreditBadge from "@/components/ImageCreditBadge";
 import { getSiteData } from "@/lib/store";
 import { getHybridArticles } from "@/lib/wordpress";
 import { getEditorialPlacementAsync } from "@/lib/engagement";
+import { getPublishedEditorialLayout } from "@/lib/editorial-layout";
 import { resolveHomepageContent } from "@/lib/homepage";
 import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
@@ -23,26 +24,50 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   const siteData = getSiteData();
-  const [allArticles, editorial] = await Promise.all([
+  const [allArticles, legacyEditorial, cmsLayout] = await Promise.all([
     getHybridArticles(),
     getEditorialPlacementAsync(),
+    getPublishedEditorialLayout(),
   ]);
-  const { hero: heroLead, desks } = resolveHomepageContent(
-    allArticles,
-    editorial
-  );
+  const editorial = {
+    heroSlug: cmsLayout.heroSlug ?? legacyEditorial.heroSlug,
+    clubLeads: {
+      arsenal: cmsLayout.clubLeads.arsenal ?? legacyEditorial.clubLeads.arsenal,
+      chelsea: cmsLayout.clubLeads.chelsea ?? legacyEditorial.clubLeads.chelsea,
+      tottenham: cmsLayout.clubLeads.tottenham ?? legacyEditorial.clubLeads.tottenham,
+    },
+    updatedAt: legacyEditorial.updatedAt,
+  };
+  const {
+    hero: heroLead,
+    heroSecondary,
+    heroExcludedIds,
+    heroExcludedSlugs,
+    desks,
+  } = resolveHomepageContent(allArticles, editorial, cmsLayout.heroSecondarySlugs);
 
-  // Exclude Hero article (by id and slug) from all other homepage sections
+  const CLUB_DESK_MAP = {
+    arsenal: { key: "arsenal", label: "ARSENAL", allLabel: "All Arsenal", border: "border-b-[#E8192C]", bg: "bg-[#E8192C]", hover: "hover:text-[#E8192C]" },
+    chelsea: { key: "chelsea", label: "CHELSEA", allLabel: "All Chelsea", border: "border-b-[#1C6BB0]", bg: "bg-[#1C6BB0]", hover: "hover:text-[#1C6BB0]" },
+    tottenham: { key: "tottenham", label: "TOTTENHAM", allLabel: "All Tottenham", border: "border-b-[#24376B]", bg: "bg-[#24376B]", hover: "hover:text-[#24376B]" },
+  } as const;
+  const orderedClubConfigs = cmsLayout.clubOrder.map((club) => CLUB_DESK_MAP[club]);
+
+  const heroIdSet = new Set(heroExcludedIds);
+  const heroSlugSet = new Set(heroExcludedSlugs);
+  // Exclude ALL 3 Hero stories (by canonical ID and slug) from every other homepage section
   const nonHeroArticles = allArticles.filter(
-    (a) => !heroLead || (a.id !== heroLead.id && a.slug !== heroLead.slug)
+    (a) => !heroIdSet.has(a.id) && !heroSlugSet.has(a.slug)
   );
 
   const heroHref = heroLead ? getArticleUrl(heroLead) : "/arsenal/features/the-press-is-working-the-rest-defence-is-not";
   const heroTitle = heroLead ? heroLead.title : "The press is working. The rest-defence is not.";
-  const heroExcerpt = heroLead
-    ? heroLead.excerpt
-    : "Eleven games into the title defence, one phase of play accounts for almost all of Arsenal's rise in expected goals against — and it is not the one everyone is arguing about.";
-  const heroImage = heroLead?.imageUrl || "/articles/the-press-is-working.jpg";
+  const heroImage =
+    cmsLayout.mediaOverrides.hero?.url ||
+    heroLead?.imageUrl ||
+    "/articles/the-press-is-working.jpg";
+  const heroCredit =
+    cmsLayout.mediaOverrides.hero?.credit || heroLead?.imageCredit;
   const heroClub = heroLead ? heroLead.club.toUpperCase() : "ARSENAL";
   const heroDesk = heroLead ? (heroLead.subDesk || heroLead.desk).toUpperCase() : "TACTICS";
   const heroAccent =
@@ -52,14 +77,8 @@ export default async function HomePage() {
         ? "bg-[#24376B]"
         : "bg-[#E8192C]";
   const heroByline = heroLead ? heroLead.authorName : "Vyam Lahoti";
-  const heroDateLabel = heroLead ? formatPublishedRelative(heroLead.publishedAt) : "Published 2 hours ago";
+  const heroDateLabel = heroLead ? formatPublishedRelative(heroLead.publishedAt) : "2 hours ago";
   const heroIsExclusive = heroLead ? heroLead.isExclusive : false;
-
-  // Dynamic secondary hero stories (newest published stories excluding heroLead)
-  const heroSecondary = [
-    ...nonHeroArticles.filter((a) => a.id.startsWith("wp-")),
-    ...nonHeroArticles.filter((a) => !a.id.startsWith("wp-")),
-  ].slice(0, 3);
   const desktopHeroRight = heroSecondary.slice(0, 2);
 
   return (
@@ -73,7 +92,7 @@ export default async function HomePage() {
         <div className="col-span-7 h-full flex flex-col min-h-0">
           <Link
             href={heroHref}
-            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group border border-hairline/60 flex flex-col justify-end bg-slate-900 block cursor-pointer"
+            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group border border-[#0e1626]/20 shadow-[0_14px_38px_-10px_rgba(14,22,38,0.48),0_0_0_1px_rgba(14,22,38,0.08)] flex flex-col justify-end bg-slate-900 block cursor-pointer"
           >
             {/* Action Image Background */}
             <img
@@ -81,7 +100,7 @@ export default async function HomePage() {
               alt={heroTitle}
               className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
-            <ImageCreditBadge credit={heroLead?.imageCredit} />
+            <ImageCreditBadge credit={heroCredit} position="top-right" />
 
             {/* Deep Dark Bottom Gradient Scrim for Readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 pointer-events-none" />
@@ -103,13 +122,9 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-[30px] xl:text-[36px] text-white leading-tight mb-2 drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-100 transition-colors">
+              <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-[30px] xl:text-[36px] text-white leading-tight mb-3 drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-100 transition-colors">
                 {heroTitle}
               </h2>
-
-              <p className="font-body text-xs sm:text-sm lg:text-[15px] text-gray-200 leading-snug mb-3 max-w-2xl font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] line-clamp-2">
-                {heroExcerpt}
-              </p>
 
               {/* Below Line with Dropshadow and Byline (Scaled +20%) */}
               <div className="pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] text-[14px] text-gray-200 font-medium flex items-center justify-between">
@@ -133,17 +148,14 @@ export default async function HomePage() {
               <Link
                 key={item.id || item.slug}
                 href={getArticleUrl(item)}
-                className="flex-1 min-h-0 relative rounded-xl overflow-hidden group border border-hairline/60 flex flex-col justify-end bg-slate-900 cursor-pointer"
+                className="flex-1 min-h-0 relative rounded-xl overflow-hidden group border border-[#0e1626]/15 shadow-[0_10px_28px_-10px_rgba(14,22,38,0.38),0_0_0_1px_rgba(14,22,38,0.06)] flex flex-col justify-end bg-slate-900 cursor-pointer"
               >
                 {item.imageUrl ? (
-                  <>
-                    <img
-                      src={item.imageUrl}
-                      alt={item.imageCredit || item.title}
-                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
-                    />
-                    <ImageCreditBadge credit={item.imageCredit} position="top-right" />
-                  </>
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                  />
                 ) : (
                   <div className="absolute inset-0">
                     <EditorialGraphic type="contour" />
@@ -159,14 +171,9 @@ export default async function HomePage() {
                       {item.club.toUpperCase()} • {(item.subDesk || item.desk).toUpperCase()}
                     </span>
                   </div>
-                  <h3 className="font-display font-black text-base lg:text-lg xl:text-[20px] text-white leading-snug mb-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 group-hover:text-gray-100 transition-colors">
+                  <h3 className="font-display font-black text-base lg:text-lg xl:text-[20px] text-white leading-snug mb-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 group-hover:text-gray-100 transition-colors">
                     {item.title}
                   </h3>
-                  {item.excerpt && (
-                    <p className="font-body text-xs text-gray-200 leading-snug mb-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] line-clamp-1">
-                      {item.excerpt}
-                    </p>
-                  )}
                   <div className="pt-2 border-t border-white/25 text-[12.5px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
                     <span>{item.authorName}</span>
                     <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
@@ -183,14 +190,14 @@ export default async function HomePage() {
         {/* Mobile Lead Card with Direct Photo Link, Text ON Image, and Dropshadow */}
         <Link
           href={heroHref}
-          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden p-5 sm:p-6 flex flex-col justify-end text-white group border border-hairline/60 bg-slate-900 block cursor-pointer"
+          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden p-5 sm:p-6 flex flex-col justify-end text-white group border border-[#0e1626]/20 shadow-[0_12px_32px_-10px_rgba(14,22,38,0.45),0_0_0_1px_rgba(14,22,38,0.08)] bg-slate-900 block cursor-pointer"
         >
           <img
             src={heroImage}
             alt={heroTitle}
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <ImageCreditBadge credit={heroLead?.imageCredit} />
+          <ImageCreditBadge credit={heroCredit} position="top-right" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/20 pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626] via-[#0e1626]/85 to-transparent pointer-events-none" />
 
@@ -207,13 +214,9 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <h2 className="font-display font-black text-xl sm:text-2xl text-white leading-tight drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-200 transition-colors">
+            <h2 className="font-display font-black text-xl sm:text-2xl text-white leading-tight drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-200 transition-colors pb-1">
               {heroTitle}
             </h2>
-
-            <p className="font-body text-xs sm:text-sm text-gray-200 leading-relaxed font-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] line-clamp-2">
-              {heroExcerpt}
-            </p>
 
             <div className="text-[13.5px] text-gray-200 font-medium pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] flex items-center justify-between">
               <span className="drop-shadow-md">{heroByline}</span>
@@ -235,17 +238,14 @@ export default async function HomePage() {
               <Link
                 key={item.id || item.slug}
                 href={getArticleUrl(item)}
-                className="relative min-h-[240px] sm:min-h-[270px] rounded-2xl overflow-hidden p-4 sm:p-5 flex flex-col justify-end text-white group border border-hairline/60 bg-slate-900 block cursor-pointer"
+                className="relative min-h-[240px] sm:min-h-[270px] rounded-2xl overflow-hidden p-4 sm:p-5 flex flex-col justify-end text-white group border border-[#0e1626]/15 shadow-[0_10px_26px_-10px_rgba(14,22,38,0.36),0_0_0_1px_rgba(14,22,38,0.06)] bg-slate-900 block cursor-pointer"
               >
                 {item.imageUrl ? (
-                  <>
-                    <img
-                      src={item.imageUrl}
-                      alt={item.imageCredit || item.title}
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                    <ImageCreditBadge credit={item.imageCredit} position="top-right" />
-                  </>
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                 ) : (
                   <div className="absolute inset-0">
                     <EditorialGraphic type="contour" />
@@ -261,14 +261,9 @@ export default async function HomePage() {
                       {item.club.toUpperCase()} · {(item.subDesk || item.desk).toUpperCase()}
                     </span>
                   </div>
-                  <h3 className="font-display font-black text-lg sm:text-xl text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
+                  <h3 className="font-display font-black text-lg sm:text-xl text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 pb-1">
                     {item.title}
                   </h3>
-                  {item.excerpt && (
-                    <p className="font-body text-xs text-gray-200 leading-snug drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] line-clamp-2">
-                      {item.excerpt}
-                    </p>
-                  )}
                   <div className="pt-2 border-t border-white/25 text-[12px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
                     <span>{item.authorName}</span>
                     <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
@@ -305,19 +300,13 @@ export default async function HomePage() {
       <section className="hidden md:block w-full">
         <div className="flex items-center gap-4 mb-6">
           <h2 className="font-display font-black text-xl sm:text-2xl lg:text-[26px] uppercase tracking-wider text-navy shrink-0">
-            THE THREE DESKS
+            {cmsLayout.copy.threeDesksTitle}
           </h2>
           <div className="h-[1px] bg-hairline flex-1"></div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-8">
-          {(
-            [
-              { key: "arsenal", label: "ARSENAL", allLabel: "All Arsenal", border: "border-b-[#E8192C]", bg: "bg-[#E8192C]", hover: "hover:text-[#E8192C]" },
-              { key: "chelsea", label: "CHELSEA", allLabel: "All Chelsea", border: "border-b-[#1C6BB0]", bg: "bg-[#1C6BB0]", hover: "hover:text-[#1C6BB0]" },
-              { key: "tottenham", label: "TOTTENHAM", allLabel: "All Tottenham", border: "border-b-[#24376B]", bg: "bg-[#24376B]", hover: "hover:text-[#24376B]" },
-            ] as const
-          ).map((cfg) => {
+          {orderedClubConfigs.map((cfg) => {
             const deskData = desks[cfg.key];
             const lead = deskData.lead;
             return (
@@ -342,44 +331,33 @@ export default async function HomePage() {
                     <div className="mb-4">
                       <Link
                         href={getArticleUrl(lead)}
-                        className="relative min-h-[260px] lg:min-h-[280px] xl:min-h-[300px] w-full rounded-xl overflow-hidden border border-hairline/60 flex flex-col justify-end bg-slate-900 group/img cursor-pointer"
+                        className="block aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 relative border border-hairline/60 group/img bg-slate-100 cursor-pointer"
                       >
                         {lead.imageUrl ? (
-                          <>
-                            <img
-                              src={lead.imageUrl}
-                              alt={lead.imageCredit || lead.title}
-                              className="absolute inset-0 w-full h-full object-cover object-center group-hover/img:scale-105 transition-transform duration-500 ease-out"
-                            />
-                            <ImageCreditBadge credit={lead.imageCredit} position="top-right" />
-                          </>
+                          <img
+                            src={lead.imageUrl}
+                            alt={lead.title}
+                            className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
+                          />
                         ) : (
-                          <div className="absolute inset-0">
-                            <EditorialGraphic type="contour" />
-                          </div>
+                          <EditorialGraphic type="contour" />
                         )}
-                        <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
-                        <div className="relative z-10 p-4 flex flex-col justify-end pointer-events-none">
-                          <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-                            <span className={`w-3 h-[2.5px] ${cfg.bg} shrink-0`}></span>
-                            <span className="text-[12px] font-black uppercase text-white tracking-wider leading-none">
-                              {(lead.subDesk || lead.desk).toUpperCase()}
-                            </span>
-                          </div>
-                          <h4 className="font-display font-black text-base sm:text-lg xl:text-xl text-white group-hover/img:text-gray-100 transition-colors leading-snug line-clamp-2 mb-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                            {lead.title}
-                          </h4>
-                          {lead.excerpt && (
-                            <p className="font-body text-xs text-gray-200 line-clamp-2 leading-snug mb-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-                              {lead.excerpt}
-                            </p>
-                          )}
-                          <div className="pt-2 border-t border-white/25 text-[12px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                            <span>{lead.authorName}</span>
-                            <span className="underline underline-offset-2">{formatPublishedRelative(lead.publishedAt)}</span>
-                          </div>
-                        </div>
                       </Link>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className={`w-3 h-[2.5px] ${cfg.bg} shrink-0`}></span>
+                        <span className="text-[14px] font-black uppercase text-navy tracking-wider leading-none">
+                          {(lead.subDesk || lead.desk).toUpperCase()}
+                        </span>
+                      </div>
+                      <Link
+                        href={getArticleUrl(lead)}
+                        className="font-headline font-bold text-base sm:text-lg xl:text-xl text-ink group-hover:text-indigo transition-colors leading-snug block mb-1.5"
+                      >
+                        {lead.title}
+                      </Link>
+                      <div className="text-[12.5px] text-muted font-medium">
+                        {lead.authorName} · {formatPublishedRelative(lead.publishedAt)}
+                      </div>
                     </div>
                   )}
 
@@ -467,21 +445,27 @@ export default async function HomePage() {
       {/* ========================================================
           4. THE NUMBERS BEHIND THE FOOTBALL (Image 2)
          ======================================================== */}
-      <NumbersBand stats={siteData.dataStats} />
+      {cmsLayout.sectionVisibility.numbers && (
+        <NumbersBand stats={siteData.dataStats} />
+      )}
 
       {/* ========================================================
-          5. MOST READ SECTION (Allowed to include Hero if qualified by views)
+          5. MOST READ SECTION (Strictly excludes all 3 Hero stories)
          ======================================================== */}
-      <section className="w-full">
-        <MostRead initialArticles={allArticles} />
-      </section>
+      {cmsLayout.sectionVisibility.mostRead && (
+        <section className="w-full">
+          <MostRead initialArticles={nonHeroArticles} />
+        </section>
+      )}
 
       {/* ========================================================
           7. COMMUNITY SECTION
          ======================================================== */}
-      <section className="w-full">
-        <CommunityTeaser />
-      </section>
+      {cmsLayout.sectionVisibility.community && (
+        <section className="w-full">
+          <CommunityTeaser />
+        </section>
+      )}
     </div>
   );
 }

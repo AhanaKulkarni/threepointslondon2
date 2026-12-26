@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/lib/auth";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST() {
-  const res = NextResponse.json({ success: true });
-  res.cookies.delete(SESSION_COOKIE_NAME);
-  return res;
+  const supabase = await createServerSupabaseClient();
+  if (supabase) {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignore sign-out error
+    }
+  }
+  return NextResponse.json({ success: true });
 }

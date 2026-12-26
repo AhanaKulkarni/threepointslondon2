@@ -39,13 +39,13 @@ export default function TeamPage() {
                 Founder & Editor-in-Chief
               </span>
             </div>
-            <p className="text-xs font-semibold text-muted">
-              Desk Lead: Arsenal Tactics, Recruitment Models & Financial Governance
+            <p className="text-[14px] font-semibold text-muted">
+              Desk Lead: Arsenal Tactics, Recruitment Models &amp; Financial Governance
             </p>
-            <p className="font-body text-sm text-[#444] leading-relaxed">
+            <p className="font-body text-[16px] text-[#444] leading-relaxed">
               Founder and Editor of Three Points London. Journalism graduate of the University of Sheffield (BA Journalism Studies), previously editorial lead at a Premier League club brand with an audience of over 2.5 million readers. Writes extensively on tactical structures, data modeling, recruitment strategy, and regulatory economics. Former semi-professional footballer.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-bold">
+            <div className="pt-2 flex flex-wrap items-center gap-4 text-[14px] font-bold">
               <Link
                 href="/author/vayam-lahoti"
                 className="text-indigo hover:text-ember transition-colors inline-flex items-center gap-1"
@@ -73,30 +73,30 @@ export default function TeamPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white border-t-4 border-t-[#E8192C] border border-hairline p-5 rounded-xs shadow-xs space-y-2">
             <h3 className="font-headline font-bold text-base text-navy">Arsenal Desk</h3>
-            <p className="text-xs text-muted leading-relaxed font-body">
+            <p className="text-[14px] text-muted leading-relaxed font-body">
               London Colney reporting, Colney-to-Emirates academy pipelines, data scouting, and Mikel Arteta's tactical phase transitions.
             </p>
-            <Link href="/arsenal" className="text-xs font-bold text-[#E8192C] hover:underline block pt-2">
+            <Link href="/arsenal" className="text-[14px] font-bold text-[#E8192C] hover:underline block pt-2">
               Explore Arsenal Desk →
             </Link>
           </div>
 
           <div className="bg-white border-t-4 border-t-[#1C6BB0] border border-hairline p-5 rounded-xs shadow-xs space-y-2">
             <h3 className="font-headline font-bold text-base text-navy">Chelsea Desk</h3>
-            <p className="text-xs text-muted leading-relaxed font-body">
+            <p className="text-[14px] text-muted leading-relaxed font-body">
               Cobham academy tracking, amortization accounting, multi-club network logistics, and Xabi Alonso's possession architecture.
             </p>
-            <Link href="/chelsea" className="text-xs font-bold text-[#1C6BB0] hover:underline block pt-2">
+            <Link href="/chelsea" className="text-[14px] font-bold text-[#1C6BB0] hover:underline block pt-2">
               Explore Chelsea Desk →
             </Link>
           </div>
 
           <div className="bg-white border-t-4 border-t-[#24376B] border border-hairline p-5 rounded-xs shadow-xs space-y-2">
             <h3 className="font-headline font-bold text-base text-navy">Tottenham Desk</h3>
-            <p className="text-xs text-muted leading-relaxed font-body">
+            <p className="text-[14px] text-muted leading-relaxed font-body">
               Hotspur Way intelligence, recruitment analytics, Roberto De Zerbi's build-up mechanics, and Tottenham stadium financial metrics.
             </p>
-            <Link href="/tottenham" className="text-xs font-bold text-[#24376B] hover:underline block pt-2">
+            <Link href="/tottenham" className="text-[14px] font-bold text-[#24376B] hover:underline block pt-2">
               Explore Tottenham Desk →
             </Link>
           </div>
