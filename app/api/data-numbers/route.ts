@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser, isAdminUser } from "@/lib/auth";
 import { getSiteData, updateDataStat, updateClubStandings } from "@/lib/store";
 
 export async function GET() {
@@ -11,6 +12,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const { type, club, updates } = body;

@@ -127,6 +127,16 @@ export default function AdminPage() {
 
   useEffect(() => {
     let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const authErr = params.get("authError");
+    const authErrDesc = params.get("authErrorDescription");
+    if (authErr) {
+      setLoginError(
+        authErrDesc
+          ? `Google sign-in failed (${authErr}): ${authErrDesc}`
+          : `Google sign-in failed (${authErr}). Please try again.`
+      );
+    }
     fetch("/api/admin/auth", { credentials: "include" })
       .then((r) => r.json())
       .then((data) => {

@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser, isAdminUser } from "@/lib/auth";
 import { updateArticle, deleteArticle } from "@/lib/store";
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const { id } = await params;
     const updates = await req.json();
@@ -24,6 +29,10 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const { id } = await params;
     const deleted = deleteArticle(id);

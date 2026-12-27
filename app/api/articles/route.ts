@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser, isAdminUser } from "@/lib/auth";
 import { addArticle } from "@/lib/store";
 import { getHybridArticles } from "@/lib/wordpress";
 
@@ -12,6 +13,10 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     if (!body.title || !body.body || !body.club) {

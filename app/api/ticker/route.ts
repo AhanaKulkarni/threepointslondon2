@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser, isAdminUser } from "@/lib/auth";
 import { getSiteData, updateTickerItems } from "@/lib/store";
 import { TickerItem } from "@/lib/types";
 
@@ -8,6 +9,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await getSessionUser();
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     if (!Array.isArray(body.ticker)) {
