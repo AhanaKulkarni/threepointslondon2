@@ -164,3 +164,42 @@ img, video, canvas, svg {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ========================================================
+   HOMEPAGE HERO OUTER DARK-NAVY ATMOSPHERIC VIGNETTE
+   Scoped strictly to the homepage Hero wrappers.
+   Creates a soft dark-blue ambient vignette OUTSIDE the
+   image boundaries without darkening the photograph itself.
+   ======================================================== */
+.tpl-hero-vignette {
+  position: relative;
+  isolation: isolate;
+}
+
+.tpl-hero-vignette::before {
+  content: "";
+  position: absolute;
+  inset: -6px -8px -10px -8px;
+  border-radius: 18px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(29, 43, 69, 0.24) 42%,
+    rgba(29, 43, 69, 0.14) 68%,
+    rgba(29, 43, 69, 0) 100%
+  );
+  filter: blur(14px);
+}
+
+.tpl-hero-vignette-sm::before {
+  inset: -5px -6px -8px -6px;
+  border-radius: 16px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(29, 43, 69, 0.20) 40%,
+    rgba(29, 43, 69, 0.11) 66%,
+    rgba(29, 43, 69, 0) 100%
+  );
+  filter: blur(12px);
+}

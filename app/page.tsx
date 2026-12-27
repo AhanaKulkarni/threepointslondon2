@@ -89,12 +89,12 @@ export default async function HomePage() {
       {/* DESKTOP HERO (Full Page Viewport Hero - fills the screen width and height perfectly) */}
       <section className="hidden lg:grid grid-cols-12 gap-6 xl:gap-8 items-stretch lg:h-[calc(100vh-135px)] lg:min-h-[560px] lg:max-h-[760px]">
         {/* Left: Lead Feature Card (7 cols) - Full height majestic magazine cover */}
-        <div className="col-span-7 h-full flex flex-col min-h-0">
+        <div className="col-span-7 h-full flex flex-col min-h-0 tpl-hero-vignette">
           <Link
             href={heroHref}
-            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group border border-[#0e1626]/20 shadow-[0_14px_38px_-10px_rgba(14,22,38,0.48),0_0_0_1px_rgba(14,22,38,0.08)] flex flex-col justify-end bg-slate-900 block cursor-pointer"
+            className="w-full h-full flex-1 relative rounded-xl overflow-hidden group border border-[#0e1626]/15 flex flex-col justify-end bg-slate-900 block cursor-pointer"
           >
-            {/* Action Image Background */}
+            {/* Action Image Background — kept naturally bright and un-tinted */}
             <img
               src={heroImage}
               alt={heroTitle}
@@ -102,40 +102,45 @@ export default async function HomePage() {
             />
             <ImageCreditBadge credit={heroCredit} position="top-right" />
 
-            {/* Deep Dark Bottom Gradient Scrim for Readability */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 pointer-events-none" />
-            <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626] via-[#0e1626]/85 to-transparent pointer-events-none" />
+            {/* Localized bottom scrim ONLY behind headline/meta text */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[40%] max-h-[260px] pointer-events-none"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(14, 22, 38, 0.88) 0%, rgba(14, 22, 38, 0.48) 52%, rgba(14, 22, 38, 0) 100%)",
+              }}
+            />
 
             {/* Text ON the Image with Dropshadow Widget Styling */}
             <div className="relative z-10 p-5 sm:p-6 lg:p-7 xl:p-8 flex flex-col justify-end pointer-events-none">
-              <div className="flex items-center gap-2.5 mb-2.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+              <div className="flex items-center gap-2.5 mb-2.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                 {heroIsExclusive && (
-                  <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-1 rounded-md tracking-wider shadow-sm">
+                  <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-1 rounded-md tracking-wider">
                     EXCLUSIVE
                   </span>
                 )}
                 <div className="flex items-center gap-2 text-[14px] font-extrabold uppercase tracking-wider text-white">
-                  <span className={`w-3.5 h-[2.5px] ${heroAccent} shadow-sm`}></span>
+                  <span className={`w-3.5 h-[2.5px] ${heroAccent}`}></span>
                   <span className="text-white font-black">{heroClub}</span>
-                  <span className="text-gray-300">•</span>
-                  <span className="text-gray-200">{heroDesk}</span>
+                  <span className="text-gray-200">•</span>
+                  <span className="text-gray-100">{heroDesk}</span>
                 </div>
               </div>
 
-              <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-[30px] xl:text-[36px] text-white leading-tight mb-3 drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-100 transition-colors">
+              <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-[30px] xl:text-[36px] text-white leading-tight mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] group-hover:text-gray-100 transition-colors">
                 {heroTitle}
               </h2>
 
               {/* Below Line with Dropshadow and Byline (Scaled +20%) */}
-              <div className="pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] text-[14px] text-gray-200 font-medium flex items-center justify-between">
-                <span className="drop-shadow-md">{heroByline}</span>
-                <span className="text-gray-200 drop-shadow-md underline underline-offset-2">{heroDateLabel}</span>
+              <div className="pt-2.5 border-t border-white/25 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] text-[14px] text-gray-100 font-medium flex items-center justify-between">
+                <span>{heroByline}</span>
+                <span className="text-gray-100 underline underline-offset-2">{heroDateLabel}</span>
               </div>
             </div>
           </Link>
         </div>
 
-        {/* Right: 2 Stacked Priority Pieces (5 cols) - Hero-style full-bleed overlay cards */}
+        {/* Right: 2 Stacked Priority Pieces (5 cols) - Restrained Hero cards */}
         <div className="col-span-5 h-full flex flex-col justify-between gap-4 xl:gap-5 min-h-0">
           {desktopHeroRight.map((item) => {
             const barColor =
@@ -145,41 +150,52 @@ export default async function HomePage() {
                   ? "bg-[#24376B]"
                   : "bg-[#E8192C]";
             return (
-              <Link
+              <div
                 key={item.id || item.slug}
-                href={getArticleUrl(item)}
-                className="flex-1 min-h-0 relative rounded-xl overflow-hidden group border border-[#0e1626]/15 shadow-[0_10px_28px_-10px_rgba(14,22,38,0.38),0_0_0_1px_rgba(14,22,38,0.06)] flex flex-col justify-end bg-slate-900 cursor-pointer"
+                className="flex-1 min-h-0 flex flex-col tpl-hero-vignette tpl-hero-vignette-sm"
               >
-                {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                <Link
+                  href={getArticleUrl(item)}
+                  className="flex-1 min-h-0 relative rounded-xl overflow-hidden group border border-[#0e1626]/12 flex flex-col justify-end bg-slate-900 cursor-pointer"
+                >
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                    />
+                  ) : (
+                    <div className="absolute inset-0">
+                      <EditorialGraphic type="contour" />
+                    </div>
+                  )}
+
+                  {/* Localized bottom scrim ONLY behind text */}
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-[50%] pointer-events-none"
+                    style={{
+                      background:
+                        "linear-gradient(to top, rgba(14, 22, 38, 0.86) 0%, rgba(14, 22, 38, 0.44) 50%, rgba(14, 22, 38, 0) 100%)",
+                    }}
                   />
-                ) : (
-                  <div className="absolute inset-0">
-                    <EditorialGraphic type="contour" />
-                  </div>
-                )}
 
-                <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
-
-                <div className="relative z-10 p-4 xl:p-5 flex flex-col justify-end pointer-events-none">
-                  <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-                    <span className={`w-3 h-[2px] ${barColor}`}></span>
-                    <span className="text-[12px] font-black uppercase tracking-wider text-white">
-                      {item.club.toUpperCase()} • {(item.subDesk || item.desk).toUpperCase()}
-                    </span>
+                  <div className="relative z-10 p-4 xl:p-5 flex flex-col justify-end pointer-events-none">
+                    <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                      <span className={`w-3 h-[2px] ${barColor}`}></span>
+                      <span className="text-[12px] font-black uppercase tracking-wider text-white">
+                        {item.club.toUpperCase()} • {(item.subDesk || item.desk).toUpperCase()}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-black text-base lg:text-lg xl:text-[20px] text-white leading-snug mb-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] line-clamp-2 group-hover:text-gray-100 transition-colors">
+                      {item.title}
+                    </h3>
+                    <div className="pt-2 border-t border-white/25 text-[12.5px] text-gray-100 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
+                      <span>{item.authorName}</span>
+                      <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
+                    </div>
                   </div>
-                  <h3 className="font-display font-black text-base lg:text-lg xl:text-[20px] text-white leading-snug mb-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 group-hover:text-gray-100 transition-colors">
-                    {item.title}
-                  </h3>
-                  <div className="pt-2 border-t border-white/25 text-[12.5px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                    <span>{item.authorName}</span>
-                    <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
-                  </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </div>
@@ -187,45 +203,53 @@ export default async function HomePage() {
 
       {/* MOBILE HERO (Strictly matching Image 5) */}
       <section className="block lg:hidden space-y-4">
-        {/* Mobile Lead Card with Direct Photo Link, Text ON Image, and Dropshadow */}
-        <Link
-          href={heroHref}
-          className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden p-5 sm:p-6 flex flex-col justify-end text-white group border border-[#0e1626]/20 shadow-[0_12px_32px_-10px_rgba(14,22,38,0.45),0_0_0_1px_rgba(14,22,38,0.08)] bg-slate-900 block cursor-pointer"
-        >
-          <img
-            src={heroImage}
-            alt={heroTitle}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <ImageCreditBadge credit={heroCredit} position="top-right" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/20 pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626] via-[#0e1626]/85 to-transparent pointer-events-none" />
+        {/* Mobile Lead Card with Direct Photo Link, naturally bright image & outer navy vignette */}
+        <div className="tpl-hero-vignette">
+          <Link
+            href={heroHref}
+            className="relative min-h-[380px] sm:min-h-[440px] rounded-2xl overflow-hidden p-5 sm:p-6 flex flex-col justify-end text-white group border border-[#0e1626]/15 bg-slate-900 block cursor-pointer"
+          >
+            <img
+              src={heroImage}
+              alt={heroTitle}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <ImageCreditBadge credit={heroCredit} position="top-right" />
+            {/* Localized bottom scrim ONLY behind text */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[48%] pointer-events-none"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(14, 22, 38, 0.88) 0%, rgba(14, 22, 38, 0.48) 52%, rgba(14, 22, 38, 0) 100%)",
+              }}
+            />
 
-          <div className="relative z-10 space-y-2 pointer-events-none">
-            <div className="flex items-center gap-2.5 mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-              {heroIsExclusive && (
-                <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-wider shadow-sm">
-                  EXCLUSIVE
-                </span>
-              )}
-              <div className="flex items-center gap-2 text-[14px] font-black uppercase tracking-wider text-white">
-                <span className={`w-3 h-[2px] ${heroAccent}`}></span>
-                <span>{heroClub} · {heroLead ? heroDesk : "DATA"}</span>
+            <div className="relative z-10 space-y-2 pointer-events-none">
+              <div className="flex items-center gap-2.5 mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                {heroIsExclusive && (
+                  <span className="bg-[#CE3426] text-white text-[14px] font-black uppercase px-2.5 py-0.5 rounded-md tracking-wider">
+                    EXCLUSIVE
+                  </span>
+                )}
+                <div className="flex items-center gap-2 text-[14px] font-black uppercase tracking-wider text-white">
+                  <span className={`w-3 h-[2px] ${heroAccent}`}></span>
+                  <span>{heroClub} · {heroLead ? heroDesk : "DATA"}</span>
+                </div>
+              </div>
+
+              <h2 className="font-display font-black text-xl sm:text-2xl text-white leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] group-hover:text-gray-200 transition-colors pb-1">
+                {heroTitle}
+              </h2>
+
+              <div className="text-[13.5px] text-gray-100 font-medium pt-2.5 border-t border-white/25 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] flex items-center justify-between">
+                <span>{heroByline}</span>
+                <span className="text-gray-100 underline underline-offset-2">{heroDateLabel}</span>
               </div>
             </div>
+          </Link>
+        </div>
 
-            <h2 className="font-display font-black text-xl sm:text-2xl text-white leading-tight drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] group-hover:text-gray-200 transition-colors pb-1">
-              {heroTitle}
-            </h2>
-
-            <div className="text-[13.5px] text-gray-200 font-medium pt-2.5 border-t border-white/25 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] flex items-center justify-between">
-              <span className="drop-shadow-md">{heroByline}</span>
-              <span className="text-gray-200 drop-shadow-md underline underline-offset-2">{heroDateLabel}</span>
-            </div>
-          </div>
-        </Link>
-
-        {/* 3 Secondary Stacked Stories (Hero-style full-bleed overlay cards) */}
+        {/* Secondary Stacked Stories */}
         <div className="space-y-4">
           {heroSecondary.map((item) => {
             const barColor =
@@ -235,41 +259,52 @@ export default async function HomePage() {
                   ? "bg-[#24376B]"
                   : "bg-[#E8192C]";
             return (
-              <Link
+              <div
                 key={item.id || item.slug}
-                href={getArticleUrl(item)}
-                className="relative min-h-[240px] sm:min-h-[270px] rounded-2xl overflow-hidden p-4 sm:p-5 flex flex-col justify-end text-white group border border-[#0e1626]/15 shadow-[0_10px_26px_-10px_rgba(14,22,38,0.36),0_0_0_1px_rgba(14,22,38,0.06)] bg-slate-900 block cursor-pointer"
+                className="tpl-hero-vignette tpl-hero-vignette-sm"
               >
-                {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="absolute inset-0 w-full h-full object-cover"
+                <Link
+                  href={getArticleUrl(item)}
+                  className="relative min-h-[240px] sm:min-h-[270px] rounded-2xl overflow-hidden p-4 sm:p-5 flex flex-col justify-end text-white group border border-[#0e1626]/12 bg-slate-900 block cursor-pointer"
+                >
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0">
+                      <EditorialGraphic type="contour" />
+                    </div>
+                  )}
+
+                  {/* Localized bottom scrim ONLY behind text */}
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-[52%] pointer-events-none"
+                    style={{
+                      background:
+                        "linear-gradient(to top, rgba(14, 22, 38, 0.86) 0%, rgba(14, 22, 38, 0.44) 50%, rgba(14, 22, 38, 0) 100%)",
+                    }}
                   />
-                ) : (
-                  <div className="absolute inset-0">
-                    <EditorialGraphic type="contour" />
-                  </div>
-                )}
 
-                <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0e1626]/95 via-[#0e1626]/65 to-transparent pointer-events-none" />
-
-                <div className="relative z-10 space-y-1.5 pointer-events-none">
-                  <div className="flex items-center gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-                    <span className={`w-2.5 h-[2px] ${barColor}`}></span>
-                    <span className="text-[12px] font-black uppercase tracking-wider text-white">
-                      {item.club.toUpperCase()} · {(item.subDesk || item.desk).toUpperCase()}
-                    </span>
+                  <div className="relative z-10 space-y-1.5 pointer-events-none">
+                    <div className="flex items-center gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                      <span className={`w-2.5 h-[2px] ${barColor}`}></span>
+                      <span className="text-[12px] font-black uppercase tracking-wider text-white">
+                        {item.club.toUpperCase()} · {(item.subDesk || item.desk).toUpperCase()}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-black text-lg sm:text-xl text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] line-clamp-2 pb-1">
+                      {item.title}
+                    </h3>
+                    <div className="pt-2 border-t border-white/25 text-[12px] text-gray-100 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
+                      <span>{item.authorName}</span>
+                      <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
+                    </div>
                   </div>
-                  <h3 className="font-display font-black text-lg sm:text-xl text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 pb-1">
-                    {item.title}
-                  </h3>
-                  <div className="pt-2 border-t border-white/25 text-[12px] text-gray-200 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                    <span>{item.authorName}</span>
-                    <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
-                  </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </div>
