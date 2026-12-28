@@ -189,7 +189,10 @@ export default function ClubHubView({
               <h1 className="font-display font-bold text-2xl sm:text-[28px] text-navy tracking-tight">
                 The <span className="font-black text-navy">{clubNameCapitalized}</span> Desk
               </h1>
-              {standings && (standings.position || standings.points > 0) && (
+              {standings &&
+                ((typeof standings.played === "number" && standings.played > 0) ||
+                  standings.points > 0 ||
+                  (Boolean(standings.position) && standings.position !== "—" && standings.position !== "-")) && (
                 <div className="mt-2.5 inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-white/85 border border-hairline rounded-lg px-3 py-1.5 text-[11px] font-bold text-navy">
                   <span className="inline-flex items-center gap-1.5 uppercase tracking-wider">
                     <span

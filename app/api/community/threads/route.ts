@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser, isAdminUser } from "@/lib/auth";
 import {
   createCommunityThread,
+  getCommunityStorageMode,
   listCommunityThreads,
   removeCommunityContent,
   replyToCommunityThread,
@@ -25,7 +26,11 @@ export async function GET(req: NextRequest) {
       replies: (replies || []).map(({ authorEmail: _re, ...r }) => r),
     }));
 
-    return NextResponse.json({ success: true, threads: publicThreads });
+    return NextResponse.json({
+      success: true,
+      storageMode: getCommunityStorageMode(),
+      threads: publicThreads,
+    });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to load discussions";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
@@ -61,6 +66,7 @@ export async function POST(req: NextRequest) {
       const res = await replyToCommunityThread({
         threadId: body.threadId,
         text: body.text || "",
+        userId: user.id,
         authorEmail: user.email,
         authorName: user.name,
         authorPicture: user.picture,
@@ -82,6 +88,7 @@ export async function POST(req: NextRequest) {
       }
       const res = await toggleCommunityUpvote({
         threadId: body.threadId,
+        userId: user.id,
         userEmail: user.email,
       });
       if (!res) {
@@ -99,6 +106,7 @@ export async function POST(req: NextRequest) {
       desk: body.desk || "General",
       title: body.title || "",
       content: body.content || "",
+      userId: user.id,
       authorEmail: user.email,
       authorName: user.name,
       authorPicture: user.picture,

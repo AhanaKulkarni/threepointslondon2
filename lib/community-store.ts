@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isAdminEmail } from "@/lib/auth";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export interface ArticleComment {
   id: string;
@@ -138,7 +140,59 @@ export function checkSpamContent(text: string): string | null {
   return null;
 }
 
+export function getCommunityStorageMode(): "supabase" | "redis" | "local-fallback" {
+  if (createAdminSupabaseClient()) return "supabase";
+  if (getRedisConfig()) return "redis";
+  return "local-fallback";
+}
+
+function mapSupabaseComment(row: Record<string, unknown>): ArticleComment {
+  const email = String(row.author_email || "");
+  return {
+    id: String(row.id),
+    slug: String(row.article_slug || ""),
+    parentId: row.parent_id ? String(row.parent_id) : null,
+    authorName: String(row.author_name || "Reader"),
+    authorPicture: typeof row.author_avatar === "string" ? row.author_avatar : undefined,
+    authorEmail: email,
+    isAdmin: isAdminEmail(email),
+    body: String(row.body || ""),
+    createdAt: String(row.created_at || new Date().toISOString()),
+    status: row.status === "visible" ? "published" : "removed",
+  };
+}
+
+function mapSupabaseReply(row: Record<string, unknown>): CommunityReply {
+  const email = String(row.author_email || "");
+  return {
+    id: String(row.id),
+    authorName: String(row.author_name || "Member"),
+    authorPicture: typeof row.author_avatar === "string" ? row.author_avatar : undefined,
+    authorEmail: email,
+    isAdmin: isAdminEmail(email),
+    text: String(row.body || ""),
+    createdAt: String(row.created_at || new Date().toISOString()),
+    status: row.status === "visible" ? "published" : "removed",
+  };
+}
+
 export async function listArticleComments(slug: string): Promise<ArticleComment[]> {
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("article_comments")
+        .select("id, article_slug, parent_id, author_email, author_name, author_avatar, body, status, created_at")
+        .eq("article_slug", slug)
+        .eq("status", "visible")
+        .order("created_at", { ascending: true });
+      if (!error && Array.isArray(data)) {
+        return data.map((r) => mapSupabaseComment(r as Record<string, unknown>));
+      }
+    } catch {
+      // fallback below
+    }
+  }
   if (getRedisConfig()) {
     try {
       const raw = await redisCommand<string | null>("GET", `tpl:comments:${slug}`);
@@ -156,6 +210,7 @@ export async function listArticleComments(slug: string): Promise<ArticleComment[
 export async function addArticleComment(params: {
   slug: string;
   parentId?: string | null;
+  userId?: string | null;
   authorEmail: string;
   authorName: string;
   authorPicture?: string;
@@ -176,6 +231,32 @@ export async function addArticleComment(params: {
   const spam = checkSpamContent(cleanBody);
   if (spam) {
     return { error: spam, statusCode: 400 };
+  }
+
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("article_comments")
+        .insert({
+          article_slug: params.slug,
+          parent_id: params.parentId || null,
+          user_id: params.userId || null,
+          author_email: params.authorEmail,
+          author_name: params.authorName,
+          author_avatar: params.authorPicture || null,
+          body: cleanBody,
+          status: "visible",
+        })
+        .select("id, article_slug, parent_id, author_email, author_name, author_avatar, body, status, created_at")
+        .single();
+      if (!error && data) {
+        commentCooldown.set(key, now);
+        return { comment: mapSupabaseComment(data as Record<string, unknown>) };
+      }
+    } catch {
+      // fallback below
+    }
   }
 
   const comment: ArticleComment = {
@@ -212,6 +293,23 @@ export async function addArticleComment(params: {
 }
 
 export async function removeArticleComment(slug: string, commentId: string): Promise<boolean> {
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("article_comments")
+        .update({ status: "deleted", updated_at: new Date().toISOString() })
+        .eq("id", commentId)
+        .eq("article_slug", slug)
+        .select("id");
+      if (!error) {
+        return Array.isArray(data) && data.length > 0;
+      }
+    } catch {
+      // fallback below
+    }
+  }
+
   if (getRedisConfig()) {
     try {
       const raw = await redisCommand<string | null>("GET", `tpl:comments:${slug}`);
@@ -248,6 +346,80 @@ export async function removeArticleComment(slug: string, commentId: string): Pro
 }
 
 export async function listCommunityThreads(): Promise<CommunityThread[]> {
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      const { data: threadRows, error: threadError } = await supabase
+        .from("community_threads")
+        .select("id, club, title, body, author_email, author_name, author_avatar, upvotes, status, created_at")
+        .eq("status", "visible")
+        .order("is_pinned", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (!threadError && Array.isArray(threadRows)) {
+        const threadIds = threadRows.map((t) => String(t.id));
+        const repliesByThread = new Map<string, CommunityReply[]>();
+        const upvotesByThread = new Map<string, string[]>();
+
+        if (threadIds.length > 0) {
+          const [{ data: replyRows }, { data: upvoteRows }] = await Promise.all([
+            supabase
+              .from("community_replies")
+              .select("id, thread_id, author_email, author_name, author_avatar, body, status, created_at")
+              .in("thread_id", threadIds)
+              .eq("status", "visible")
+              .order("created_at", { ascending: true }),
+            supabase
+              .from("community_upvotes")
+              .select("thread_id, user_id")
+              .in("thread_id", threadIds),
+          ]);
+
+          for (const r of replyRows || []) {
+            const key = String(r.thread_id);
+            const list = repliesByThread.get(key) || [];
+            list.push(mapSupabaseReply(r as Record<string, unknown>));
+            repliesByThread.set(key, list);
+          }
+
+          for (const u of upvoteRows || []) {
+            const key = String(u.thread_id);
+            const list = upvotesByThread.get(key) || [];
+            list.push(String(u.user_id));
+            upvotesByThread.set(key, list);
+          }
+        }
+
+        return threadRows.map((row) => {
+          const id = String(row.id);
+          const email = String(row.author_email || "");
+          const clubRaw = String(row.club || "all");
+          const club = (["arsenal", "chelsea", "tottenham", "all"].includes(clubRaw)
+            ? clubRaw
+            : "all") as CommunityThread["club"];
+          return {
+            id,
+            club,
+            desk: "General",
+            title: String(row.title || ""),
+            content: String(row.body || ""),
+            authorName: String(row.author_name || "Member"),
+            authorPicture: typeof row.author_avatar === "string" ? row.author_avatar : undefined,
+            authorEmail: email,
+            isAdmin: isAdminEmail(email),
+            upvotes: typeof row.upvotes === "number" ? row.upvotes : 0,
+            upvotedBy: upvotesByThread.get(id) || [],
+            replies: repliesByThread.get(id) || [],
+            createdAt: String(row.created_at || new Date().toISOString()),
+            status: "published" as const,
+          };
+        });
+      }
+    } catch {
+      // fallback below
+    }
+  }
+
   if (getRedisConfig()) {
     try {
       const raw = await redisCommand<string | null>("GET", "tpl:community:threads");
@@ -293,6 +465,7 @@ export async function createCommunityThread(params: {
   desk: string;
   title: string;
   content: string;
+  userId?: string | null;
   authorEmail: string;
   authorName: string;
   authorPicture?: string;
@@ -311,6 +484,56 @@ export async function createCommunityThread(params: {
   }
   const spam = checkSpamContent(`${cleanTitle} ${cleanContent}`);
   if (spam) return { error: spam, statusCode: 400 };
+
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("community_threads")
+        .insert({
+          club: params.club,
+          title: cleanTitle,
+          body: cleanContent || cleanTitle,
+          user_id: params.userId || null,
+          author_email: params.authorEmail,
+          author_name: params.authorName,
+          author_avatar: params.authorPicture || null,
+          upvotes: 1,
+          status: "visible",
+        })
+        .select("id, club, title, body, author_email, author_name, author_avatar, upvotes, status, created_at")
+        .single();
+
+      if (!error && data) {
+        if (params.userId) {
+          await supabase
+            .from("community_upvotes")
+            .upsert({ thread_id: data.id, user_id: params.userId }, { onConflict: "thread_id,user_id" });
+        }
+        threadCooldown.set(params.authorEmail, now);
+        return {
+          thread: {
+            id: String(data.id),
+            club: params.club,
+            desk: sanitizeUserText(params.desk || "General", 40) || "General",
+            title: String(data.title),
+            content: String(data.body),
+            authorName: String(data.author_name),
+            authorPicture: typeof data.author_avatar === "string" ? data.author_avatar : undefined,
+            authorEmail: String(data.author_email),
+            isAdmin: params.isAdmin,
+            upvotes: typeof data.upvotes === "number" ? data.upvotes : 1,
+            upvotedBy: params.userId ? [params.userId] : [],
+            replies: [],
+            createdAt: String(data.created_at),
+            status: "published",
+          },
+        };
+      }
+    } catch {
+      // fallback below
+    }
+  }
 
   const thread: CommunityThread = {
     id: `thr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -338,6 +561,7 @@ export async function createCommunityThread(params: {
 export async function replyToCommunityThread(params: {
   threadId: string;
   text: string;
+  userId?: string | null;
   authorEmail: string;
   authorName: string;
   authorPicture?: string;
@@ -349,6 +573,30 @@ export async function replyToCommunityThread(params: {
   }
   const spam = checkSpamContent(cleanText);
   if (spam) return { error: spam, statusCode: 400 };
+
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("community_replies")
+        .insert({
+          thread_id: params.threadId,
+          user_id: params.userId || null,
+          author_email: params.authorEmail,
+          author_name: params.authorName,
+          author_avatar: params.authorPicture || null,
+          body: cleanText,
+          status: "visible",
+        })
+        .select("id, author_email, author_name, author_avatar, body, status, created_at")
+        .single();
+      if (!error && data) {
+        return { reply: mapSupabaseReply(data as Record<string, unknown>) };
+      }
+    } catch {
+      // fallback below
+    }
+  }
 
   const threads = await listCommunityThreads();
   const target = threads.find((t) => t.id === params.threadId);
@@ -374,8 +622,51 @@ export async function replyToCommunityThread(params: {
 
 export async function toggleCommunityUpvote(params: {
   threadId: string;
+  userId?: string | null;
   userEmail: string;
 }): Promise<{ upvotes: number; upvoted: boolean } | null> {
+  const supabase = createAdminSupabaseClient();
+  if (supabase && params.userId) {
+    try {
+      const { data: existing } = await supabase
+        .from("community_upvotes")
+        .select("thread_id")
+        .eq("thread_id", params.threadId)
+        .eq("user_id", params.userId)
+        .maybeSingle();
+
+      let upvoted = false;
+      if (existing) {
+        await supabase
+          .from("community_upvotes")
+          .delete()
+          .eq("thread_id", params.threadId)
+          .eq("user_id", params.userId);
+        upvoted = false;
+      } else {
+        await supabase
+          .from("community_upvotes")
+          .insert({ thread_id: params.threadId, user_id: params.userId });
+        upvoted = true;
+      }
+
+      const { count } = await supabase
+        .from("community_upvotes")
+        .select("*", { count: "exact", head: true })
+        .eq("thread_id", params.threadId);
+
+      const upvotes = typeof count === "number" ? count : 0;
+      await supabase
+        .from("community_threads")
+        .update({ upvotes, updated_at: new Date().toISOString() })
+        .eq("id", params.threadId);
+
+      return { upvotes, upvoted };
+    } catch {
+      // fallback below
+    }
+  }
+
   const threads = await listCommunityThreads();
   let result: { upvotes: number; upvoted: boolean } | null = null;
   const next = threads.map((t) => {
@@ -403,6 +694,30 @@ export async function removeCommunityContent(params: {
   threadId: string;
   replyId?: string | null;
 }): Promise<boolean> {
+  const supabase = createAdminSupabaseClient();
+  if (supabase) {
+    try {
+      if (!params.replyId) {
+        const { data, error } = await supabase
+          .from("community_threads")
+          .update({ status: "deleted", updated_at: new Date().toISOString() })
+          .eq("id", params.threadId)
+          .select("id");
+        if (!error) return Array.isArray(data) && data.length > 0;
+      } else {
+        const { data, error } = await supabase
+          .from("community_replies")
+          .update({ status: "deleted" })
+          .eq("id", params.replyId)
+          .eq("thread_id", params.threadId)
+          .select("id");
+        if (!error) return Array.isArray(data) && data.length > 0;
+      }
+    } catch {
+      // fallback below
+    }
+  }
+
   const threads = await listCommunityThreads();
   let found = false;
   const next = threads.map((t) => {

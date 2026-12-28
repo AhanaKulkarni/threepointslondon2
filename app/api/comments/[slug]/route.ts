@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser, isAdminUser } from "@/lib/auth";
 import {
   addArticleComment,
+  getCommunityStorageMode,
   listArticleComments,
   removeArticleComment,
 } from "@/lib/community-store";
@@ -14,7 +15,11 @@ export async function GET(
     const { slug } = await params;
     const comments = await listArticleComments(slug);
     const publicComments = comments.map(({ authorEmail: _email, ...rest }) => rest);
-    return NextResponse.json({ success: true, comments: publicComments });
+    return NextResponse.json({
+      success: true,
+      storageMode: getCommunityStorageMode(),
+      comments: publicComments,
+    });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to load comments";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
@@ -39,6 +44,7 @@ export async function POST(
     const result = await addArticleComment({
       slug,
       parentId: body.parentId || null,
+      userId: user.id,
       authorEmail: user.email,
       authorName: user.name,
       authorPicture: user.picture,
