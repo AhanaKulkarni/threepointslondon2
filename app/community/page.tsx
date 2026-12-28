@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   MessageSquare,
@@ -815,13 +816,13 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={handleGoogleCommunityLogin}
-                className="w-full bg-[#1D2B45] hover:bg-indigo text-white font-display font-extrabold text-xs uppercase tracking-wider py-3 rounded transition-colors cursor-pointer"
-              >
-                Sign in with Google
-              </button>
+              <div className="flex justify-center">
+                <GoogleSignInButton
+                  onClick={handleGoogleCommunityLogin}
+                  className="w-full"
+                  ariaLabel="Sign in with Google to join Community"
+                />
+              </div>
             </div>
           </div>
         </div>

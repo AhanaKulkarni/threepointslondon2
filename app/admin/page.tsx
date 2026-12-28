@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import VayamGreeting from "@/components/VayamGreeting";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import VisualEditorialCms from "@/components/admin/VisualEditorialCms";
 import { Article, SponsorSlot, TickerItem, Club, Desk } from "@/lib/types";
 import { getArticleUrl } from "@/lib/utils";
@@ -444,15 +445,14 @@ export default function AdminPage() {
               <strong className="text-navy">{adminEmail}</strong> via Google Authentication.
             </div>
 
-            <button
-              type="button"
-              onClick={handleGoogleAdminLogin}
-              disabled={loggingIn}
-              className="w-full bg-navy hover:bg-indigo text-white font-display font-extrabold text-sm uppercase tracking-wider py-3 rounded transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-            >
-              <Lock className="w-4 h-4 text-ember" />
-              <span>Sign in with Google ({adminEmail})</span>
-            </button>
+            <div className="flex justify-center">
+              <GoogleSignInButton
+                onClick={handleGoogleAdminLogin}
+                disabled={loggingIn}
+                className="w-full"
+                ariaLabel={`Sign in with Google (${adminEmail})`}
+              />
+            </div>
 
             <div className="pt-3 border-t border-hairline text-center">
               <Link

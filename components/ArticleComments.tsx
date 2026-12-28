@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MessageSquare, Reply, Send, Trash2 } from "lucide-react";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { formatPublishedRelative } from "@/lib/utils";
 
 interface PublicComment {
@@ -139,9 +140,23 @@ export default function ArticleComments({ slug }: { slug: string }) {
         )}
       </div>
 
-      {/* Composer or Google Sign-In CTA */}
+      {/* Composer or Official Google Sign-In CTA */}
       {user ? (
         <form onSubmit={(e) => handleSubmit(e, null)} className="space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            {user.picture ? (
+              <img
+                src={user.picture}
+                alt={user.name}
+                className="w-7 h-7 rounded-full object-cover border border-hairline"
+              />
+            ) : (
+              <span className="w-7 h-7 rounded-full bg-navy text-white text-[10px] font-black flex items-center justify-center">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <span className="text-xs font-semibold text-navy">{user.name}</span>
+          </div>
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}
@@ -170,28 +185,24 @@ export default function ArticleComments({ slug }: { slug: string }) {
         </form>
       ) : (
         <div className="p-4 sm:p-5 bg-surface border border-hairline rounded-lg flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xs sm:text-sm text-muted font-medium">
-            For Arsenal, Chelsea and Tottenham.
-          </p>
-          <div className="flex flex-col items-center gap-2">
-            {oauthConfigured ? (
-              <a
-                href={`/api/auth/google?redirectTo=${encodeURIComponent(`${pathname}#article-comments`)}`}
-                className="bg-navy hover:bg-indigo text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-lg transition-colors"
-              >
-                SIGN IN WITH GOOGLE
-              </a>
-            ) : (
-              <span className="text-xs font-semibold text-muted">
-                Google Sign-In awaiting OAuth configuration
-              </span>
-            )}
-            <img
-              src="/logo.png"
-              alt="Three Points London"
-              className="h-4 w-auto object-contain mx-auto"
-            />
+          <div className="space-y-0.5">
+            <p className="text-xs sm:text-sm font-bold text-navy">
+              Sign in to comment
+            </p>
+            <p className="text-xs text-muted">
+              Reading is always free. Sign in with Google to join the discussion.
+            </p>
           </div>
+          {oauthConfigured ? (
+            <GoogleSignInButton
+              redirectTo={`${pathname}#article-comments`}
+              ariaLabel="Sign in with Google to comment"
+            />
+          ) : (
+            <span className="text-xs font-semibold text-muted">
+              Google Sign-In is temporarily unavailable.
+            </span>
+          )}
         </div>
       )}
 
