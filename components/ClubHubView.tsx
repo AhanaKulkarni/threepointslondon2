@@ -105,6 +105,20 @@ export default function ClubHubView({
           activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)
         }`;
 
+  const clubAccentHex =
+    club === "arsenal"
+      ? "#EF0107"
+      : club === "chelsea"
+        ? "#034694"
+        : "#132257";
+
+  const activeTabClass =
+    club === "arsenal"
+      ? "bg-[#EF0107] text-white font-bold"
+      : club === "chelsea"
+        ? "bg-[#034694] text-white font-bold"
+        : "bg-[#132257] text-white font-bold";
+
   const vignetteStyle: React.CSSProperties =
     club === "arsenal"
       ? {
@@ -222,7 +236,7 @@ export default function ClubHubView({
                 onClick={() => handleTabClick(tab.key)}
                 className={`px-3.5 py-1 rounded-full text-sm sm:text-[15px] transition-colors cursor-pointer ${
                   activeFilter === tab.key
-                    ? "bg-navy text-white font-bold"
+                    ? activeTabClass
                     : "text-navy/75 hover:text-navy hover:bg-white/60"
                 }`}
               >
@@ -350,6 +364,10 @@ export default function ClubHubView({
               {moreArticles.length > 0 && (
                 <div className="space-y-6 pt-2">
                   <div className="flex items-center gap-4">
+                    <span
+                      className="w-3.5 h-[3px] shrink-0"
+                      style={{ backgroundColor: clubAccentHex }}
+                    />
                     <h3 className="font-display font-black text-base sm:text-lg lg:text-xl uppercase tracking-wider text-navy shrink-0">
                       {moreHeading.toUpperCase()}
                     </h3>
@@ -452,7 +470,7 @@ export default function ClubHubView({
 
                   {/* Load More Button */}
                   <div className="pt-6 text-center">
-                    <button className="px-6 py-2 bg-white border border-hairline text-ink text-xs font-bold rounded-md hover:bg-surface transition-colors shadow-2xs cursor-pointer">
+                    <button className="px-6 py-2 bg-white border border-hairline text-ink text-xs font-bold rounded-md hover:bg-surface transition-colors cursor-pointer">
                       Load more {clubNameCapitalized}
                     </button>
                   </div>

@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const metadata = {
   title: "Founder's Vision | Three Points London",
   description:
-    "The founding manifesto and editorial philosophy behind Three Points London, by Founder & Editor-in-Chief Vayam Lahoti.",
+    "The founding manifesto and editorial philosophy behind Three Points London.",
   alternates: { canonical: "/about/vision" },
 };
 

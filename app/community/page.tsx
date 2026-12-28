@@ -456,7 +456,7 @@ export function CommunityContent({ initialClub }: { initialClub?: string }) {
 
   const handleGoogleCommunityLogin = () => {
     if (!oauthConfigured) {
-      setCommunityError("Google OAuth is awaiting configuration (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).");
+      setCommunityError("Google sign-in via Supabase Auth is temporarily unavailable. Please try again shortly.");
       return;
     }
     window.location.href = `/api/auth/google?redirectTo=${encodeURIComponent(

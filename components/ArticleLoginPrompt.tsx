@@ -23,8 +23,8 @@ interface SessionResponse {
 
 export default function ArticleLoginPrompt({
   variant = "editorial",
-  heading = "Join the Three Points London discussion",
-  description = "For Arsenal, Chelsea and Tottenham.",
+  heading = "Join the conversation — reading is always free",
+  description = "Sign in with Google only to comment and join Arsenal, Chelsea and Tottenham discussions. This is not a paywall — no payment or subscription required.",
 }: ArticleLoginPromptProps) {
   const pathname = usePathname() || "/";
   const [session, setSession] = useState<SessionResponse | null>(null);

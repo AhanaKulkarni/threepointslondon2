@@ -221,7 +221,6 @@ export default function Footer() {
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-gray-400">
           <div>
             <p>© 2026 Three Points London Ltd. Registered in England & Wales.</p>
-            <p className="text-gray-500 mt-0.5">Built in London. Written for everywhere.</p>
           </div>
 
           <div className="flex items-center gap-5 font-semibold">

@@ -103,16 +103,16 @@ export default function ContactPage() {
         </p>
       </div>
 
-      {/* 3 Channels — Clean Borderless Minimalist Typography (unnecessary boxes & borders removed) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 mb-14">
-        <div id="advertise" className="space-y-2">
+      {/* 3 Channels — Structured Contact Boxes */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-10">
+        <div id="advertise" className="bg-surface/70 border border-hairline rounded-xl p-5 sm:p-6 space-y-2.5 flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-[2px] bg-ember"></span>
             <span className="text-xs font-black uppercase tracking-wider text-navy">
               ADVERTISE & SPONSORSHIPS
             </span>
           </div>
-          <p className="text-xs text-[#555] leading-relaxed font-body">
+          <p className="text-xs text-[#555] leading-relaxed font-body flex-1">
             Direct £500 sponsored editorial placements, bespoke newsletter takeovers, and native partnerships targeted specifically to London football supporters.
           </p>
           <a
@@ -124,14 +124,14 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <div id="write" className="space-y-2">
+        <div id="write" className="bg-surface/70 border border-hairline rounded-xl p-5 sm:p-6 space-y-2.5 flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-[2px] bg-[#1C6BB0]"></span>
             <span className="text-xs font-black uppercase tracking-wider text-navy">
               WRITE FOR US / PITCH
             </span>
           </div>
-          <p className="text-xs text-[#555] leading-relaxed font-body">
+          <p className="text-xs text-[#555] leading-relaxed font-body flex-1">
             We commission tactical breakdowns, data analyses, and match reports across our three desks. Paid per piece, named byline, and edited rather than rewritten.
           </p>
           <a
@@ -143,14 +143,14 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <div id="feedback" className="space-y-2">
+        <div id="feedback" className="bg-surface/70 border border-hairline rounded-xl p-5 sm:p-6 space-y-2.5 flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-[2px] bg-[#24376B]"></span>
             <span className="text-xs font-black uppercase tracking-wider text-navy">
               CORRECTIONS & FEEDBACK
             </span>
           </div>
-          <p className="text-xs text-[#555] leading-relaxed font-body">
+          <p className="text-xs text-[#555] leading-relaxed font-body flex-1">
             Spotted a factual error, statistical discrepancy, or broken link? Our editorial standards team reviews corrections rapidly.
           </p>
           <a
@@ -163,8 +163,8 @@ export default function ContactPage() {
         </div>
       </div>
 
-      {/* Direct Dispatch Section — Clean, uncluttered layout without harsh outer boxes */}
-      <div className="pt-8 border-t border-hairline max-w-2xl">
+      {/* Contact Box — Direct Dispatch Form */}
+      <div className="bg-white border border-hairline rounded-xl p-6 sm:p-8 max-w-2xl">
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
             <Mail className="w-4 h-4 text-indigo" />

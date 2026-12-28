@@ -119,6 +119,13 @@ img, video, canvas, svg {
   animation-play-state: paused;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
 /* Editorial typography for long-form */
 .editorial-prose p {
   font-family: var(--font-newsreader), Georgia, serif;
