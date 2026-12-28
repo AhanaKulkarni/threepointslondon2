@@ -347,13 +347,13 @@ export default async function HomePage() {
             return (
               <div key={cfg.key} className="group flex flex-col justify-between">
                 <div>
-                  <div className={`flex items-center justify-between pb-1.5 mb-3 border-b-2 ${cfg.border}`}>
-                    <h3 className="font-display font-black text-sm sm:text-base uppercase tracking-wider text-navy">
+                  <div className={`flex items-center justify-between gap-2 pb-1.5 mb-3 border-b-2 ${cfg.border}`}>
+                    <h3 className="font-display font-black text-sm lg:text-base uppercase tracking-wider text-navy shrink-0">
                       {cfg.label}
                     </h3>
                     <Link
                       href={`/${cfg.key}`}
-                      className={`text-[17px] font-bold text-navy ${cfg.hover} transition-colors inline-flex items-center gap-1 group`}
+                      className={`text-sm lg:text-[17px] font-bold text-navy ${cfg.hover} transition-colors inline-flex items-center gap-1 group whitespace-nowrap shrink-0`}
                     >
                       <span>{cfg.allLabel}</span>{" "}
                       <span className="text-lg font-bold inline-block group-hover:translate-x-1.5 transition-transform">

@@ -33,9 +33,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.threepointslondon.com"),
-  title: "Three Points London | Independent coverage of Arsenal, Chelsea and Tottenham",
+  title:
+    "Three Points London | Independent Arsenal, Chelsea & Tottenham Coverage | News, Transfers, Matchday, Features and Community Discussions",
   description:
-    "Independent football journalism covering Arsenal, Chelsea, and Tottenham Hotspur. Data-led features, tactical analysis, academy reporting, and transfer investigations.",
+    "Your one-stop destination for all things Arsenal, Chelsea and Tottenham. The latest news, reliable transfer updates, matchdays and informed community discussions on London's Big Three.",
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -45,8 +46,10 @@ export const metadata: Metadata = {
     apple: "/icon.png",
   },
   openGraph: {
-    title: "Three Points London | Arsenal, Chelsea and Tottenham",
-    description: "One city. Three clubs. One newsroom that covers nothing else.",
+    title:
+      "Three Points London | Independent Arsenal, Chelsea & Tottenham Coverage | News, Transfers, Matchday, Features and Community Discussions",
+    description:
+      "Your one-stop destination for all things Arsenal, Chelsea and Tottenham. The latest news, reliable transfer updates, matchdays and informed community discussions on London's Big Three.",
     url: "https://www.threepointslondon.com",
     siteName: "Three Points London",
     locale: "en_GB",
@@ -56,6 +59,10 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@threepointsldn",
     creator: "@vayamlahoti",
+    title:
+      "Three Points London | Independent Arsenal, Chelsea & Tottenham Coverage | News, Transfers, Matchday, Features and Community Discussions",
+    description:
+      "Your one-stop destination for all things Arsenal, Chelsea and Tottenham. The latest news, reliable transfer updates, matchdays and informed community discussions on London's Big Three.",
   },
 };
 
