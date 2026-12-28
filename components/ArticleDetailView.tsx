@@ -8,7 +8,6 @@ import ArticleShareSave from "@/components/ArticleShareSave";
 import ArticleLoginPrompt from "@/components/ArticleLoginPrompt";
 import ArticleComments from "@/components/ArticleComments";
 import AdSlot from "@/components/AdSlot";
-import ImageCreditBadge from "@/components/ImageCreditBadge";
 import { Article, Author } from "@/lib/types";
 import {
   formatPublishedRelative,
@@ -263,7 +262,7 @@ export default async function ArticleDetailView({ article }: { article: Article 
             </div>
           </div>
 
-          {/* Lead Image with bottom-right IMAGO attribution */}
+          {/* Lead Image (IMAGO credit badge appears strictly on the main homepage Hero image only) */}
           {article.imageUrl && (
             <figure className="mb-8">
               <div className="relative rounded-2xl overflow-hidden">
@@ -272,7 +271,6 @@ export default async function ArticleDetailView({ article }: { article: Article 
                   alt={article.title}
                   className="w-full h-auto max-h-[520px] object-cover"
                 />
-                <ImageCreditBadge credit={article.imageCredit} position="bottom-right" />
               </div>
               {article.imageCaption && (
                 <figcaption className="text-xs text-muted mt-2.5 leading-relaxed">

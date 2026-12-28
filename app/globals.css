@@ -186,27 +186,47 @@ img, video, canvas, svg {
 .tpl-hero-vignette::before {
   content: "";
   position: absolute;
-  inset: -6px -8px -10px -8px;
-  border-radius: 18px;
+  inset: -8px -10px -14px -10px;
+  border-radius: 20px;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    rgba(29, 43, 69, 0.24) 42%,
-    rgba(29, 43, 69, 0.14) 68%,
-    rgba(29, 43, 69, 0) 100%
+    rgba(18, 30, 54, 0.34) 44%,
+    rgba(18, 30, 54, 0.18) 70%,
+    rgba(18, 30, 54, 0) 100%
+  );
+  filter: blur(18px);
+}
+
+.tpl-hero-vignette-sm::before {
+  inset: -6px -8px -10px -8px;
+  border-radius: 18px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 30, 54, 0.28) 42%,
+    rgba(18, 30, 54, 0.14) 68%,
+    rgba(18, 30, 54, 0) 100%
   );
   filter: blur(14px);
 }
 
-.tpl-hero-vignette-sm::before {
-  inset: -5px -6px -8px -6px;
-  border-radius: 16px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(29, 43, 69, 0.20) 40%,
-    rgba(29, 43, 69, 0.11) 66%,
-    rgba(29, 43, 69, 0) 100%
-  );
-  filter: blur(12px);
+/* Cinematic City Xtra-style edge & corner vignette inside Hero cards.
+   Leaves the central subject bright & naturally exposed while gently
+   framing outer edges and bottom corners in deep navy. */
+.tpl-hero-edge-vignette {
+  background:
+    radial-gradient(
+      ellipse 88% 82% at 50% 42%,
+      rgba(12, 21, 38, 0) 46%,
+      rgba(12, 21, 38, 0.28) 80%,
+      rgba(10, 18, 34, 0.62) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(10, 18, 34, 0.90) 0%,
+      rgba(12, 21, 38, 0.56) 24%,
+      rgba(12, 21, 38, 0.16) 44%,
+      rgba(12, 21, 38, 0) 62%
+    );
 }

@@ -189,6 +189,35 @@ export default function ClubHubView({
               <h1 className="font-display font-bold text-2xl sm:text-[28px] text-navy tracking-tight">
                 The <span className="font-black text-navy">{clubNameCapitalized}</span> Desk
               </h1>
+              {standings && (standings.position || standings.points > 0) && (
+                <div className="mt-2.5 inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-white/85 border border-hairline rounded-lg px-3 py-1.5 text-[11px] font-bold text-navy">
+                  <span className="inline-flex items-center gap-1.5 uppercase tracking-wider">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: clubAccentHex }}
+                    />
+                    {standings.position}
+                  </span>
+                  <span className="text-hairline">|</span>
+                  <span>{standings.points} PTS</span>
+                  {typeof standings.played === "number" && (
+                    <>
+                      <span className="text-hairline">|</span>
+                      <span className="text-muted font-semibold">
+                        P{standings.played} · W{standings.won ?? 0} · D{standings.drawn ?? 0} · L{standings.lost ?? 0}
+                      </span>
+                    </>
+                  )}
+                  {typeof standings.goalDifference === "number" && (
+                    <>
+                      <span className="text-hairline">|</span>
+                      <span className="text-muted font-semibold">
+                        GD {standings.goalDifference > 0 ? `+${standings.goalDifference}` : standings.goalDifference}
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -270,12 +299,12 @@ export default function ClubHubView({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Main 8-Column Area */}
             <div className="lg:col-span-12 space-y-8">
-              {/* Lead Story: Relevant Photography / Graphic + Typography */}
+              {/* Lead Story: Image First, Desk Label, Headline & Meta Underneath */}
               {leadArticle && (
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div className="group max-w-3xl">
                   <Link
                     href={getArticleUrl(leadArticle)}
-                    className="md:col-span-6 aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 group"
+                    className="aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 mb-3.5"
                   >
                     {leadArticle.imageUrl ? (
                       <img
@@ -287,26 +316,28 @@ export default function ClubHubView({
                       <EditorialGraphic type="contour" label="1600 × 900" />
                     )}
                   </Link>
-                  <div className="md:col-span-6">
-                    <div className="flex items-center gap-2 mb-2">
-                      {leadArticle.isExclusive && (
-                        <span className="bg-[#CE3426] text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider text-[8.5px]">
-                          EXCLUSIVE
-                        </span>
-                      )}
-                      <span className="text-[10px] font-black uppercase tracking-wider text-muted">
-                        {leadArticle.subDesk || leadArticle.desk?.toUpperCase()}
+                  <div className="flex items-center gap-2 mb-2">
+                    {leadArticle.isExclusive && (
+                      <span className="bg-[#CE3426] text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider">
+                        EXCLUSIVE
                       </span>
-                    </div>
-                    <Link
-                      href={getArticleUrl(leadArticle)}
-                      className="font-display font-black text-xl sm:text-2xl text-ink hover:text-indigo transition-colors leading-tight block mb-3"
-                    >
-                      {leadArticle.title}
-                    </Link>
-                    <div className="text-[13.5px] text-muted font-medium">
-                      {leadArticle.authorName} · {formatPublishedRelative(leadArticle.publishedAt)}
-                    </div>
+                    )}
+                    <span
+                      className="w-3 h-[2px] shrink-0"
+                      style={{ backgroundColor: clubAccentHex }}
+                    />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-muted">
+                      {leadArticle.subDesk || leadArticle.desk?.toUpperCase()}
+                    </span>
+                  </div>
+                  <Link
+                    href={getArticleUrl(leadArticle)}
+                    className="font-display font-black text-xl sm:text-2xl lg:text-[28px] text-ink hover:text-indigo transition-colors leading-tight block mb-2"
+                  >
+                    {leadArticle.title}
+                  </Link>
+                  <div className="text-[13.5px] text-muted font-medium">
+                    {leadArticle.authorName} · {formatPublishedRelative(leadArticle.publishedAt)}
                   </div>
                 </div>
               )}
@@ -347,7 +378,7 @@ export default function ClubHubView({
                         {article.title}
                       </Link>
                       <div className="text-[12px] text-muted">
-                        {article.authorName} · {idx + 4}h
+                        {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                       </div>
                     </div>
                   ))}
@@ -374,32 +405,36 @@ export default function ClubHubView({
                     <div className="h-[1px] bg-hairline flex-1 hidden sm:block"></div>
                   </div>
 
-                  {moreArticles.slice(0, 2).map((article) => (
-                    <div
-                      key={article.id || article.slug}
-                      className="flex gap-4 items-center pt-2 first:pt-0 group"
-                    >
-                      <Link
-                        href={getArticleUrl(article)}
-                        className="w-48 sm:w-56 md:w-64 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 transition-colors"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {moreArticles.slice(0, 2).map((article) => (
+                      <div
+                        key={article.id || article.slug}
+                        className="group"
                       >
-                        {article.imageUrl ? (
-                          <img
-                            src={article.imageUrl}
-                            alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                          />
-                        ) : (
-                          <EditorialGraphic type="contour" />
-                        )}
-                      </Link>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-1.5 mb-0.5">
+                        <Link
+                          href={getArticleUrl(article)}
+                          className="w-full aspect-[16/10] rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 mb-2.5 transition-colors"
+                        >
+                          {article.imageUrl ? (
+                            <img
+                              src={article.imageUrl}
+                              alt={article.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                            />
+                          ) : (
+                            <EditorialGraphic type="contour" />
+                          )}
+                        </Link>
+                        <div className="flex items-center gap-1.5 mb-1">
                           {article.isExclusive && (
                             <span className="bg-[#CE3426] text-white text-[8px] font-black uppercase px-1.5 py-0.2 rounded-sm">
                               EXCLUSIVE
                             </span>
                           )}
+                          <span
+                            className="w-2.5 h-[2px] shrink-0"
+                            style={{ backgroundColor: clubAccentHex }}
+                          />
                           <span className="text-[9px] font-black uppercase text-muted tracking-wider">
                             {article.subDesk || article.desk?.toUpperCase()}
                           </span>
@@ -414,8 +449,8 @@ export default function ClubHubView({
                           {article.authorName} · {formatPublishedRelative(article.publishedAt)}
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
 
                   {/* Mid-Feed Ad Unit 2 */}
                   <div className="pt-2 pb-2">
@@ -425,48 +460,54 @@ export default function ClubHubView({
                     />
                   </div>
 
-                  {moreArticles.slice(2).map((article) => (
-                    <div
-                      key={article.id || article.slug}
-                      className="flex gap-4 sm:gap-5 items-center pt-4 border-t border-hairline/60 group"
-                    >
-                      <Link
-                        href={getArticleUrl(article)}
-                        className="w-44 sm:w-52 md:w-60 aspect-[16/10] shrink-0 rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 transition-colors"
-                      >
-                        {article.imageUrl ? (
-                          <img
-                            src={article.imageUrl}
-                            alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                          />
-                        ) : (
-                          <EditorialGraphic type="contour" />
-                        )}
-                      </Link>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-1">
-                          {article.isExclusive && (
-                            <span className="bg-[#CE3426] text-white text-[8px] font-black uppercase px-1.5 py-0.2 rounded-sm">
-                              EXCLUSIVE
-                            </span>
-                          )}
-                          <span className="text-[9px] font-black uppercase text-muted tracking-wider">
-                            {article.subDesk || article.desk?.toUpperCase()}
-                          </span>
-                        </div>
-                        <Link
-                          href={getArticleUrl(article)}
-                          className="font-headline font-bold text-sm sm:text-base lg:text-lg text-ink hover:text-indigo leading-snug block mb-1.5"
+                  {moreArticles.slice(2).length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+                      {moreArticles.slice(2).map((article) => (
+                        <div
+                          key={article.id || article.slug}
+                          className="group"
                         >
-                          {article.title}
-                        </Link>
-                        <div className="text-[12px] text-muted font-medium">
-                          {article.authorName} · {formatPublishedRelative(article.publishedAt)}
+                          <Link
+                            href={getArticleUrl(article)}
+                            className="w-full aspect-[16/10] rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 mb-2.5 transition-colors"
+                          >
+                            {article.imageUrl ? (
+                              <img
+                                src={article.imageUrl}
+                                alt={article.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                              />
+                            ) : (
+                              <EditorialGraphic type="contour" />
+                            )}
+                          </Link>
+                          <div className="flex items-center gap-1.5 mb-1">
+                            {article.isExclusive && (
+                              <span className="bg-[#CE3426] text-white text-[8px] font-black uppercase px-1.5 py-0.2 rounded-sm">
+                                EXCLUSIVE
+                              </span>
+                            )}
+                            <span
+                              className="w-2.5 h-[2px] shrink-0"
+                              style={{ backgroundColor: clubAccentHex }}
+                            />
+                            <span className="text-[9px] font-black uppercase text-muted tracking-wider">
+                              {article.subDesk || article.desk?.toUpperCase()}
+                            </span>
+                          </div>
+                          <Link
+                            href={getArticleUrl(article)}
+                            className="font-headline font-bold text-sm sm:text-base text-ink hover:text-indigo leading-snug block mb-1.5"
+                          >
+                            {article.title}
+                          </Link>
+                          <div className="text-[12px] text-muted font-medium">
+                            {article.authorName} · {formatPublishedRelative(article.publishedAt)}
+                          </div>
                         </div>
-                      </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
 
                   {/* Load More Button */}
                   <div className="pt-6 text-center">

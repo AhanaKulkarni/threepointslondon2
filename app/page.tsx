@@ -102,14 +102,8 @@ export default async function HomePage() {
             />
             <ImageCreditBadge credit={heroCredit} position="top-right" />
 
-            {/* Localized bottom scrim ONLY behind headline/meta text */}
-            <div
-              className="absolute inset-x-0 bottom-0 h-[40%] max-h-[260px] pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(14, 22, 38, 0.88) 0%, rgba(14, 22, 38, 0.48) 52%, rgba(14, 22, 38, 0) 100%)",
-              }}
-            />
+            {/* Cinematic City Xtra-style edge & corner vignette (central subject stays bright) */}
+            <div className="absolute inset-0 tpl-hero-edge-vignette pointer-events-none" />
 
             {/* Text ON the Image with Dropshadow Widget Styling */}
             <div className="relative z-10 p-5 sm:p-6 lg:p-7 xl:p-8 flex flex-col justify-end pointer-events-none">
@@ -170,14 +164,8 @@ export default async function HomePage() {
                     </div>
                   )}
 
-                  {/* Localized bottom scrim ONLY behind text */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-[50%] pointer-events-none"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(14, 22, 38, 0.86) 0%, rgba(14, 22, 38, 0.44) 50%, rgba(14, 22, 38, 0) 100%)",
-                    }}
-                  />
+                  {/* Cinematic edge & corner vignette (central subject stays bright) */}
+                  <div className="absolute inset-0 tpl-hero-edge-vignette pointer-events-none" />
 
                   <div className="relative z-10 p-4 xl:p-5 flex flex-col justify-end pointer-events-none">
                     <div className="flex items-center gap-2 mb-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
@@ -215,14 +203,8 @@ export default async function HomePage() {
               className="absolute inset-0 w-full h-full object-cover"
             />
             <ImageCreditBadge credit={heroCredit} position="top-right" />
-            {/* Localized bottom scrim ONLY behind text */}
-            <div
-              className="absolute inset-x-0 bottom-0 h-[48%] pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(14, 22, 38, 0.88) 0%, rgba(14, 22, 38, 0.48) 52%, rgba(14, 22, 38, 0) 100%)",
-              }}
-            />
+            {/* Cinematic edge & corner vignette (central subject stays bright) */}
+            <div className="absolute inset-0 tpl-hero-edge-vignette pointer-events-none" />
 
             <div className="relative z-10 space-y-2 pointer-events-none">
               <div className="flex items-center gap-2.5 mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
@@ -279,14 +261,8 @@ export default async function HomePage() {
                     </div>
                   )}
 
-                  {/* Localized bottom scrim ONLY behind text */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-[52%] pointer-events-none"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(14, 22, 38, 0.86) 0%, rgba(14, 22, 38, 0.44) 50%, rgba(14, 22, 38, 0) 100%)",
-                    }}
-                  />
+                  {/* Cinematic edge & corner vignette (central subject stays bright) */}
+                  <div className="absolute inset-0 tpl-hero-edge-vignette pointer-events-none" />
 
                   <div className="relative z-10 space-y-1.5 pointer-events-none">
                     <div className="flex items-center gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">

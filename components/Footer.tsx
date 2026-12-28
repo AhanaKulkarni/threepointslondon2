@@ -220,7 +220,7 @@ export default function Footer() {
         {/* Bottom Metadata & Legal Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-gray-400">
           <div>
-            <p>© 2026 Three Points London Ltd. Registered in England & Wales.</p>
+            <p>© 2026 Three Points London. Three Points London Limited is registered in England and Wales.</p>
           </div>
 
           <div className="flex items-center gap-5 font-semibold">
