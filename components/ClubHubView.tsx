@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Article, ClubStandings } from "@/lib/types";
 import AdSlot from "@/components/AdSlot";
 import EditorialGraphic from "@/components/EditorialGraphic";
+import LiveMatchDesk from "@/components/LiveMatchDesk";
 import { formatPublishedRelative, getArticleUrl } from "@/lib/utils";
 
 interface ClubHubViewProps {
@@ -189,38 +190,6 @@ export default function ClubHubView({
               <h1 className="font-display font-bold text-2xl sm:text-[28px] text-navy tracking-tight">
                 The <span className="font-black text-navy">{clubNameCapitalized}</span> Desk
               </h1>
-              {standings &&
-                ((typeof standings.played === "number" && standings.played > 0) ||
-                  standings.points > 0 ||
-                  (Boolean(standings.position) && standings.position !== "—" && standings.position !== "-")) && (
-                <div className="mt-2.5 inline-flex flex-wrap items-center gap-x-3 gap-y-1 bg-white/85 border border-hairline rounded-lg px-3 py-1.5 text-[11px] font-bold text-navy">
-                  <span className="inline-flex items-center gap-1.5 uppercase tracking-wider">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: clubAccentHex }}
-                    />
-                    {standings.position}
-                  </span>
-                  <span className="text-hairline">|</span>
-                  <span>{standings.points} PTS</span>
-                  {typeof standings.played === "number" && (
-                    <>
-                      <span className="text-hairline">|</span>
-                      <span className="text-muted font-semibold">
-                        P{standings.played} · W{standings.won ?? 0} · D{standings.drawn ?? 0} · L{standings.lost ?? 0}
-                      </span>
-                    </>
-                  )}
-                  {typeof standings.goalDifference === "number" && (
-                    <>
-                      <span className="text-hairline">|</span>
-                      <span className="text-muted font-semibold">
-                        GD {standings.goalDifference > 0 ? `+${standings.goalDifference}` : standings.goalDifference}
-                      </span>
-                    </>
-                  )}
-                </div>
-              )}
             </div>
           </div>
 
@@ -284,6 +253,9 @@ export default function ClubHubView({
           2. MAIN CONTENT (Padding container)
          ======================================================== */}
       <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 md:px-8 lg:px-10 py-8 space-y-8">
+        {/* Live Club Rankings & Matchday Desk */}
+        <LiveMatchDesk club={club} standings={standings} />
+
         {displayedArticles.length === 0 ? (
           <div className="py-16 text-center text-muted font-body">
             <p className="text-sm">No articles found matching this filter.</p>
