@@ -5,6 +5,9 @@ import Link from "next/link";
 import VayamGreeting from "@/components/VayamGreeting";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import VisualEditorialCms from "@/components/admin/VisualEditorialCms";
+import TextAndLinksEditor from "@/components/admin/TextAndLinksEditor";
+import CommentsModerationPanel from "@/components/admin/CommentsModerationPanel";
+import UsersDirectoryPanel from "@/components/admin/UsersDirectoryPanel";
 import { Article, SponsorSlot, TickerItem, Club, Desk } from "@/lib/types";
 import { getArticleUrl } from "@/lib/utils";
 import {
@@ -28,11 +31,24 @@ import {
   LogOut,
   ShieldCheck,
   AlertCircle,
+  Users,
+  Type,
+  LayoutGrid,
 } from "lucide-react";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<
-    "visual-cms" | "overview" | "articles" | "wordpress" | "auto-ingest" | "sponsors" | "ticker" | "data"
+    | "visual-cms"
+    | "text-links"
+    | "comments"
+    | "users"
+    | "overview"
+    | "articles"
+    | "wordpress"
+    | "auto-ingest"
+    | "sponsors"
+    | "ticker"
+    | "data"
   >("visual-cms");
 
   // State
@@ -481,21 +497,94 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Admin Tabs Bar (Mobile friendly horizontal scroll) */}
-      <div className="flex overflow-x-auto whitespace-nowrap scrollbar-none items-center gap-2 border-b border-hairline my-6 pb-3 text-xs font-extrabold uppercase tracking-wider">
+      {/* TWO PRIMARY CONTROL ROOM MODES */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
         <button
+          type="button"
           onClick={() => setActiveTab("visual-cms")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors cursor-pointer ${
-            activeTab === "visual-cms" ? "bg-[#E8192C] text-white" : "bg-surface hover:bg-gray-200 text-ink"
+          className={`text-left p-5 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-4 ${
+            activeTab === "visual-cms"
+              ? "bg-navy border-navy text-white"
+              : "bg-white border-hairline text-navy hover:border-navy"
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          Visual Layout CMS
+          <div
+            className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
+              activeTab === "visual-cms" ? "bg-[#E8192C] text-white" : "bg-surface text-navy"
+            }`}
+          >
+            <LayoutGrid className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="font-display font-black text-base sm:text-lg uppercase tracking-wide">
+              Arrange Website
+            </div>
+            <p
+              className={`text-xs mt-0.5 leading-relaxed ${
+                activeTab === "visual-cms" ? "text-gray-200" : "text-muted"
+              }`}
+            >
+              Drag and drop articles, choose the main Hero &amp; supporting stories, reorder sections, and manage club placements.
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("text-links")}
+          className={`text-left p-5 rounded-xl border-2 transition-all cursor-pointer flex items-start gap-4 ${
+            activeTab === "text-links"
+              ? "bg-navy border-navy text-white"
+              : "bg-white border-hairline text-navy hover:border-navy"
+          }`}
+        >
+          <div
+            className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
+              activeTab === "text-links" ? "bg-indigo text-white" : "bg-surface text-navy"
+            }`}
+          >
+            <Type className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="font-display font-black text-base sm:text-lg uppercase tracking-wide">
+              Edit Text &amp; Links
+            </div>
+            <p
+              className={`text-xs mt-0.5 leading-relaxed ${
+                activeTab === "text-links" ? "text-gray-200" : "text-muted"
+              }`}
+            >
+              Update the Breaking News ticker, headlines, destination links, section headings, and visible website copy.
+            </p>
+          </div>
+        </button>
+      </div>
+
+      {/* Secondary Control Room Navigation */}
+      <div className="flex overflow-x-auto whitespace-nowrap scrollbar-none items-center gap-2 border-b border-hairline mb-6 pb-3 text-xs font-extrabold uppercase tracking-wider">
+        <button
+          onClick={() => setActiveTab("comments")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors cursor-pointer ${
+            activeTab === "comments" ? "bg-navy text-white" : "bg-surface hover:bg-gray-200 text-ink"
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          Comments &amp; Replies
+        </button>
+
+        <button
+          onClick={() => setActiveTab("users")}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors cursor-pointer ${
+            activeTab === "users" ? "bg-navy text-white" : "bg-surface hover:bg-gray-200 text-ink"
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          Users &amp; Sign-Ups
         </button>
 
         <button
           onClick={() => setActiveTab("overview")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xs transition-colors cursor-pointer ${
             activeTab === "overview" ? "bg-navy text-white" : "bg-surface hover:bg-gray-200 text-ink"
           }`}
         >
@@ -510,7 +599,7 @@ export default function AdminPage() {
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
-          Articles & Exclusives ({articles.length})
+          Article Library ({articles.length})
         </button>
 
         <button
@@ -574,10 +663,23 @@ export default function AdminPage() {
         </Link>
       </div>
 
-      {/* TAB 0: VISUAL DRAG-AND-DROP EDITORIAL CMS */}
+      {/* MODE 1: ARRANGE WEBSITE (Visual Drag-and-Drop Editorial CMS) */}
       {activeTab === "visual-cms" && (
         <VisualEditorialCms articles={articles} onNotify={notify} />
       )}
+
+      {/* MODE 2: EDIT TEXT & LINKS (Breaking News Ticker + Copy Editor) */}
+      {activeTab === "text-links" && (
+        <TextAndLinksEditor articles={articles} onNotify={notify} />
+      )}
+
+      {/* COMMENTS & REPLIES MODERATION WORKSPACE */}
+      {activeTab === "comments" && (
+        <CommentsModerationPanel onNotify={notify} />
+      )}
+
+      {/* USERS & SIGN-UPS DIRECTORY + CSV EXPORT */}
+      {activeTab === "users" && <UsersDirectoryPanel />}
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === "overview" && (

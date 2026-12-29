@@ -8,6 +8,7 @@ import {
   EditorialLayoutConfig,
   EditorialLayoutState,
   EditorialMediaOverride,
+  EditorialTickerItem,
 } from "@/lib/editorial-layout-types";
 
 export {
@@ -17,11 +18,41 @@ export {
   type EditorialLayoutConfig,
   type EditorialLayoutState,
   type EditorialMediaOverride,
+  type EditorialTickerItem,
 };
 
 const VALID_CLUBS: ClubKey[] = ["arsenal", "chelsea", "tottenham"];
 const LOCAL_LAYOUT_FILE = path.join(process.cwd(), "data", "editorial-layout.json");
 const TMP_LAYOUT_FILE = path.join("/tmp", "tpl-editorial-layout.json");
+
+function sanitizeTickerItems(raw: unknown): EditorialTickerItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: EditorialTickerItem[] = [];
+  for (const item of raw.slice(0, 20)) {
+    if (!item || typeof item !== "object") continue;
+    const obj = item as Partial<EditorialTickerItem>;
+    const text = typeof obj.text === "string" ? obj.text.trim().slice(0, 180) : "";
+    if (!text) continue;
+    const club: ClubKey = VALID_CLUBS.includes(obj.club as ClubKey)
+      ? (obj.club as ClubKey)
+      : "arsenal";
+    const rawLink = typeof obj.link === "string" ? obj.link.trim() : "";
+    const safeLink =
+      rawLink.startsWith("/") && !rawLink.startsWith("//")
+        ? rawLink
+        : rawLink.startsWith("https://")
+          ? rawLink
+          : `/${club}`;
+    out.push({
+      id: typeof obj.id === "string" && obj.id.trim() ? obj.id.trim() : `tk_${Date.now()}_${out.length}`,
+      text,
+      club,
+      link: safeLink,
+      active: obj.active !== false,
+    });
+  }
+  return out;
+}
 
 function normalizeLayout(raw: unknown): EditorialLayoutConfig {
   const input = (raw && typeof raw === "object" ? raw : {}) as Partial<EditorialLayoutConfig>;
@@ -54,6 +85,7 @@ function normalizeLayout(raw: unknown): EditorialLayoutConfig {
     },
     clubOrder: cleanOrder.slice(0, 3),
     sectionVisibility: {
+      ticker: input.sectionVisibility?.ticker ?? true,
       numbers: input.sectionVisibility?.numbers ?? true,
       mostRead: input.sectionVisibility?.mostRead ?? true,
       community: input.sectionVisibility?.community ?? true,
@@ -79,7 +111,12 @@ function normalizeLayout(raw: unknown): EditorialLayoutConfig {
         typeof input.copy?.aboutIntro === "string" && input.copy.aboutIntro.trim()
           ? input.copy.aboutIntro.trim()
           : DEFAULT_EDITORIAL_LAYOUT.copy.aboutIntro,
+      contactIntro:
+        typeof input.copy?.contactIntro === "string" && input.copy.contactIntro.trim()
+          ? input.copy.contactIntro.trim()
+          : DEFAULT_EDITORIAL_LAYOUT.copy.contactIntro,
     },
+    tickerItems: sanitizeTickerItems(input.tickerItems),
     mediaOverrides:
       input.mediaOverrides && typeof input.mediaOverrides === "object"
         ? sanitizeMediaOverrides(input.mediaOverrides)

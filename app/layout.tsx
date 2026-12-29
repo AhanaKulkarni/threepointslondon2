@@ -8,6 +8,7 @@ import StickyFloorAd from "@/components/StickyFloorAd";
 import ScrollAnimationProvider from "@/components/ScrollAnimationProvider";
 import PubstackSpaListener from "@/components/PubstackSpaListener";
 import { getSiteData } from "@/lib/store";
+import { getPublishedEditorialLayout } from "@/lib/editorial-layout";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -66,13 +67,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const data = getSiteData();
-  const ticker = data.ticker || [];
+  const publishedLayout = await getPublishedEditorialLayout();
+  const showTicker = publishedLayout.sectionVisibility.ticker !== false;
+  const customTicker = publishedLayout.tickerItems || [];
+  const ticker =
+    customTicker.length > 0
+      ? customTicker.map((item) => ({
+          ...item,
+          timestamp: "LIVE",
+        }))
+      : data.ticker || [];
 
   return (
     <html lang="en" className={`${archivo.variable} ${newsreader.variable} overflow-x-hidden`}>
@@ -119,7 +129,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-white text-ink antialiased selection:bg-navy selection:text-white w-full max-w-full overflow-x-hidden">
         <PubstackSpaListener />
         <ScrollAnimationProvider>
-          <NewsTicker items={ticker} />
+          {showTicker && <NewsTicker items={ticker} />}
           <Header />
           <main className="flex-1 w-full max-w-full">{children}</main>
           <Footer />

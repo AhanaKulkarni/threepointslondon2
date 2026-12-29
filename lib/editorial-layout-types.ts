@@ -1,11 +1,20 @@
 export type ClubKey = "arsenal" | "chelsea" | "tottenham";
 
+export interface EditorialTickerItem {
+  id: string;
+  text: string;
+  club: ClubKey;
+  link: string;
+  active: boolean;
+}
+
 export interface EditorialCopyConfig {
   threeDesksTitle: string;
   mostReadTitle: string;
   communityTitle: string;
   communitySubtitle: string;
   aboutIntro: string;
+  contactIntro: string;
 }
 
 export interface EditorialMediaOverride {
@@ -21,11 +30,13 @@ export interface EditorialLayoutConfig {
   clubLeads: Record<ClubKey, string | null>;
   clubOrder: ClubKey[];
   sectionVisibility: {
+    ticker?: boolean;
     numbers: boolean;
     mostRead: boolean;
     community: boolean;
   };
   copy: EditorialCopyConfig;
+  tickerItems?: EditorialTickerItem[];
   mediaOverrides: Record<string, EditorialMediaOverride>;
 }
 
@@ -49,6 +60,7 @@ export const DEFAULT_EDITORIAL_LAYOUT: EditorialLayoutConfig = {
   },
   clubOrder: ["arsenal", "chelsea", "tottenham"],
   sectionVisibility: {
+    ticker: true,
     numbers: true,
     mostRead: true,
     community: true,
@@ -61,6 +73,9 @@ export const DEFAULT_EDITORIAL_LAYOUT: EditorialLayoutConfig = {
       "Supporter debates across Arsenal, Chelsea and Tottenham.",
     aboutIntro:
       "Independent football journalism built around sourcing, not speed.",
+    contactIntro:
+      "Tell us what you have in mind and our founder Vayam Lahoti will come back to you. All fields are required.",
   },
+  tickerItems: [],
   mediaOverrides: {},
 };
