@@ -217,19 +217,43 @@ img, video, canvas, svg {
 .tpl-hero-edge-vignette {
   z-index: 2;
   background:
+    /* 1. Strong lower-left & lower-right corner shading */
     radial-gradient(
-      ellipse 84% 78% at 50% 40%,
-      rgba(12, 21, 38, 0) 44%,
-      rgba(12, 21, 38, 0.34) 76%,
-      rgba(9, 17, 33, 0.72) 100%
+      ellipse 70% 60% at 0% 100%,
+      rgba(3, 7, 16, 0.72) 0%,
+      rgba(3, 7, 16, 0) 70%
     ),
+    radial-gradient(
+      ellipse 70% 60% at 100% 100%,
+      rgba(3, 7, 16, 0.68) 0%,
+      rgba(3, 7, 16, 0) 70%
+    ),
+    /* 2. Clearly visible outer edge & top-corner radial vignette (center bright) */
+    radial-gradient(
+      ellipse 74% 68% at 50% 36%,
+      rgba(0, 0, 0, 0) 32%,
+      rgba(6, 12, 24, 0.36) 66%,
+      rgba(4, 9, 18, 0.84) 100%
+    ),
+    /* 3. Smooth, strong bottom readability gradient behind headline/byline */
     linear-gradient(
       to top,
-      rgba(9, 17, 33, 0.92) 0%,
-      rgba(12, 21, 38, 0.62) 26%,
-      rgba(12, 21, 38, 0.20) 46%,
-      rgba(12, 21, 38, 0) 64%
+      rgba(4, 8, 16, 0.96) 0%,
+      rgba(5, 10, 20, 0.74) 22%,
+      rgba(6, 12, 24, 0.30) 44%,
+      rgba(6, 12, 24, 0) 68%
     );
+}
+
+/* Soft edge-only radial vignette for club lead image frames (headlines sit below image) */
+.tpl-card-edge-vignette {
+  z-index: 2;
+  background: radial-gradient(
+    ellipse 78% 74% at 50% 42%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(6, 12, 24, 0.28) 76%,
+    rgba(4, 9, 18, 0.62) 100%
+  );
 }
 
 /* ========================================================

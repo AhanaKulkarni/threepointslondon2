@@ -264,20 +264,25 @@ export default function ClubHubView({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
                   {heroPair.map((article) => (
                     <article key={article.id || article.slug} className="group flex flex-col w-full min-w-0">
-                      <Link
-                        href={getArticleUrl(article)}
-                        className="aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-100 border border-hairline/60 mb-3.5"
-                      >
-                        {article.imageUrl ? (
-                          <img
-                            src={article.imageUrl}
-                            alt={article.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <EditorialGraphic type="contour" label="1600 × 900" />
-                        )}
-                      </Link>
+                      <div className="tpl-hero-vignette tpl-hero-vignette-sm mb-3.5">
+                        <Link
+                          href={getArticleUrl(article)}
+                          className="aspect-[16/10] w-full rounded-xl overflow-hidden block relative bg-slate-900 border border-[#0e1626]/15"
+                        >
+                          {article.imageUrl ? (
+                            <>
+                              <img
+                                src={article.imageUrl}
+                                alt={article.title}
+                                className="w-full h-full object-cover relative z-0 group-hover:scale-105 transition-transform duration-300"
+                              />
+                              <div className="absolute inset-0 tpl-card-edge-vignette pointer-events-none" />
+                            </>
+                          ) : (
+                            <EditorialGraphic type="contour" label="1600 × 900" />
+                          )}
+                        </Link>
+                      </div>
                       <div className="flex items-center gap-2 mb-2">
                         {article.isExclusive && (
                           <span className="bg-[#CE3426] text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-sm tracking-wider">

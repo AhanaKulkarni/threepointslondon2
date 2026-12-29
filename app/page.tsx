@@ -98,7 +98,7 @@ export default async function HomePage() {
             <img
               src={heroImage}
               alt={heroTitle}
-              className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="absolute inset-0 z-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
             <ImageCreditBadge credit={heroCredit} position="top-right" />
 
@@ -156,7 +156,7 @@ export default async function HomePage() {
                     <img
                       src={item.imageUrl}
                       alt={item.title}
-                      className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                      className="absolute inset-0 z-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
                   ) : (
                     <div className="absolute inset-0">
@@ -200,7 +200,7 @@ export default async function HomePage() {
             <img
               src={heroImage}
               alt={heroTitle}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 z-0 w-full h-full object-cover"
             />
             <ImageCreditBadge credit={heroCredit} position="top-right" />
             {/* Cinematic edge & corner vignette (central subject stays bright) */}
@@ -253,7 +253,7 @@ export default async function HomePage() {
                     <img
                       src={item.imageUrl}
                       alt={item.title}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 z-0 w-full h-full object-cover"
                     />
                   ) : (
                     <div className="absolute inset-0">
