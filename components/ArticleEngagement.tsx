@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Heart } from "lucide-react";
+import { ThumbsUp } from "lucide-react";
 
 interface ArticleEngagementProps {
   slug: string;
@@ -47,6 +47,11 @@ export default function ArticleEngagement({
         method: "POST",
         credentials: "include",
       });
+      if (res.status === 401) {
+        const target = typeof window !== "undefined" ? window.location.pathname + window.location.hash : "/";
+        window.location.href = `/api/auth/google?redirectTo=${encodeURIComponent(target)}`;
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         if (data?.success) {
@@ -76,7 +81,7 @@ export default function ArticleEngagement({
         }`}
         title={liked ? "Unlike article" : "Like article"}
       >
-        <Heart className={`w-3.5 h-3.5 ${liked ? "fill-ember text-ember" : ""}`} />
+        <ThumbsUp className={`w-3.5 h-3.5 ${liked ? "fill-ember text-ember" : ""}`} />
         <span>{likes.toLocaleString()}</span>
       </button>
     </div>

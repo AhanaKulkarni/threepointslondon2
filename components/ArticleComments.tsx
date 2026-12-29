@@ -33,7 +33,6 @@ export default function ArticleComments({ slug }: { slug: string }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [oauthConfigured, setOauthConfigured] = useState(true);
   const [body, setBody] = useState("");
-  const [guestName, setGuestName] = useState("");
   const [replyToId, setReplyToId] = useState<string | null>(null);
   const [replyBody, setReplyBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -84,7 +83,6 @@ export default function ArticleComments({ slug }: { slug: string }) {
         body: JSON.stringify({
           body: text,
           parentId,
-          authorName: user ? undefined : guestName.trim() || "Reader",
         }),
       });
       const json = await res.json();
@@ -145,9 +143,9 @@ export default function ArticleComments({ slug }: { slug: string }) {
         )}
       </div>
 
-      {/* Open Public Comment Composer (no login required) */}
-      <form onSubmit={(e) => handleSubmit(e, null)} className="space-y-3 bg-surface border border-hairline rounded-lg p-4">
-        {user ? (
+      {/* Comment Composer or Official Google Sign-In Gate */}
+      {user ? (
+        <form onSubmit={(e) => handleSubmit(e, null)} className="space-y-3 bg-surface border border-hairline rounded-lg p-4">
           <div className="flex items-center gap-2.5">
             {user.picture ? (
               <img
@@ -162,50 +160,45 @@ export default function ArticleComments({ slug }: { slug: string }) {
             )}
             <span className="text-xs font-semibold text-navy">{user.name}</span>
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <input
-              type="text"
-              value={guestName}
-              onChange={(e) => setGuestName(e.target.value)}
-              maxLength={60}
-              placeholder="Your name (optional — defaults to Reader)"
-              className="flex-1 min-w-[200px] bg-white border border-hairline rounded-md px-3 py-2 text-xs text-ink focus:outline-none focus:border-navy"
-            />
-            {oauthConfigured && (
-              <GoogleSignInButton
-                redirectTo={`${pathname}#article-comments`}
-                ariaLabel="Sign in with Google (optional)"
-              />
-            )}
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={3}
+            maxLength={1500}
+            placeholder="Add your perspective to the discussion..."
+            className="w-full bg-white border border-hairline rounded-lg p-3 text-xs sm:text-sm text-ink focus:outline-none focus:border-navy"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] text-muted">
+              {statusMessage ? (
+                <span className="text-green-700 font-semibold">{statusMessage}</span>
+              ) : (
+                "Comments are public and moderated."
+              )}
+            </span>
+            <button
+              type="submit"
+              disabled={submitting || body.trim().length < 2}
+              className="inline-flex items-center gap-1.5 bg-navy hover:bg-indigo disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors cursor-pointer"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{submitting ? "Posting..." : "Post Comment"}</span>
+            </button>
           </div>
-        )}
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          rows={3}
-          maxLength={1500}
-          placeholder="Add your perspective to the discussion..."
-          className="w-full bg-white border border-hairline rounded-lg p-3 text-xs sm:text-sm text-ink focus:outline-none focus:border-navy"
-        />
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] text-muted">
-            {statusMessage ? (
-              <span className="text-green-700 font-semibold">{statusMessage}</span>
-            ) : (
-              "Comments are public and moderated."
-            )}
-          </span>
-          <button
-            type="submit"
-            disabled={submitting || body.trim().length < 2}
-            className="inline-flex items-center gap-1.5 bg-navy hover:bg-indigo disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors cursor-pointer"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>{submitting ? "Posting..." : "Post Comment"}</span>
-          </button>
+        </form>
+      ) : (
+        <div className="p-5 sm:p-6 bg-surface border border-hairline rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="font-display font-extrabold text-base sm:text-lg text-navy leading-snug">
+            Sign in with Google to join the Three Points London discussion
+          </p>
+          {oauthConfigured && (
+            <GoogleSignInButton
+              redirectTo={`${pathname}#article-comments`}
+              ariaLabel="Sign in with Google to join the Three Points London discussion"
+            />
+          )}
         </div>
-      </form>
+      )}
 
       {error && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 font-medium">
@@ -253,14 +246,16 @@ export default function ArticleComments({ slug }: { slug: string }) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setReplyToId(replyToId === cmt.id ? null : cmt.id)}
-                      className="text-[11px] font-semibold text-muted hover:text-navy inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Reply className="w-3 h-3" />
-                      <span>Reply</span>
-                    </button>
+                    {user && (
+                      <button
+                        type="button"
+                        onClick={() => setReplyToId(replyToId === cmt.id ? null : cmt.id)}
+                        className="text-[11px] font-semibold text-muted hover:text-navy inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Reply className="w-3 h-3" />
+                        <span>Reply</span>
+                      </button>
+                    )}
                     {user?.role === "admin" && (
                       <button
                         type="button"
@@ -314,7 +309,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
                   </div>
                 )}
 
-                {replyToId === cmt.id && (
+                {replyToId === cmt.id && user && (
                   <form onSubmit={(e) => handleSubmit(e, cmt.id)} className="flex gap-2 pt-2">
                     <input
                       type="text"

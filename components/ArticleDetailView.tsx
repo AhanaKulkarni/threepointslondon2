@@ -5,7 +5,6 @@ import { getHybridArticles } from "@/lib/wordpress";
 import { getReadNextArticles } from "@/lib/article-resolver";
 import ArticleEngagement from "@/components/ArticleEngagement";
 import ArticleShareSave from "@/components/ArticleShareSave";
-import ArticleLoginPrompt from "@/components/ArticleLoginPrompt";
 import ArticleComments from "@/components/ArticleComments";
 import AdSlot from "@/components/AdSlot";
 import { Article, Author } from "@/lib/types";
@@ -215,13 +214,9 @@ export default async function ArticleDetailView({ article }: { article: Article 
                   <span className="text-muted text-[14px]">• {author.role}</span>
                 </div>
                 <div className="text-muted text-[13.5px] flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
-                  <Link
-                    href={`/${article.club === "all" ? "arsenal" : article.club}`}
-                    className="hover:text-indigo underline cursor-pointer"
-                    title="Browse club archive"
-                  >
+                  <span className="text-muted">
                     {publishedUkLabel}
-                  </Link>
+                  </span>
                   {updatedLabel && (
                     <>
                       <span>•</span>
@@ -298,7 +293,6 @@ export default async function ArticleDetailView({ article }: { article: Article 
               return (
                 <>
                   <div className={PROSE_CLASS} dangerouslySetInnerHTML={{ __html: intro }} />
-                  <ArticleLoginPrompt />
                   {rest && <div className={PROSE_CLASS} dangerouslySetInnerHTML={{ __html: rest }} />}
                 </>
               );
@@ -315,7 +309,6 @@ export default async function ArticleDetailView({ article }: { article: Article 
                       <p key={i}>{para}</p>
                     ))}
                   </div>
-                  <ArticleLoginPrompt />
                   {restParas.length > 0 && (
                     <div className="editorial-prose text-ink font-body text-[17px] sm:text-[18.5px] leading-[1.8] [&>p]:mb-5">
                       {restParas.map((para, i) => (

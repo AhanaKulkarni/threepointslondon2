@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
 import {
-  generateVisitorId,
   getArticleEngagementAsync,
   toggleArticleLikeAsync,
 } from "@/lib/engagement";
@@ -13,7 +13,8 @@ export async function GET(
 ) {
   try {
     const { slug } = await params;
-    const visitorId = req.cookies.get(VISITOR_COOKIE)?.value || null;
+    const user = await getSessionUser();
+    const visitorId = user?.id || req.cookies.get(VISITOR_COOKIE)?.value || null;
     const stats = await getArticleEngagementAsync(slug, visitorId);
     return NextResponse.json({ success: true, slug, ...stats });
   } catch (err: unknown) {
@@ -23,32 +24,26 @@ export async function GET(
 }
 
 export async function POST(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json(
+      { success: false, error: "Sign in with Google to like this article." },
+      { status: 401 }
+    );
+  }
+
   try {
     const { slug } = await params;
-    const existingVid = req.cookies.get(VISITOR_COOKIE)?.value;
-    const visitorId = existingVid || generateVisitorId();
+    const result = await toggleArticleLikeAsync(slug, user.id);
 
-    const result = await toggleArticleLikeAsync(slug, visitorId);
-
-    const res = NextResponse.json({
+    return NextResponse.json({
       success: true,
       slug,
       ...result,
     });
-
-    if (!existingVid) {
-      res.cookies.set(VISITOR_COOKIE, visitorId, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-      });
-    }
-
-    return res;
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to toggle like";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
