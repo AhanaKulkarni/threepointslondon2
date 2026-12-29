@@ -188,13 +188,13 @@ export default function ArticleComments({ slug }: { slug: string }) {
         </form>
       ) : (
         <div className="p-5 sm:p-6 bg-surface border border-hairline rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="font-display font-extrabold text-base sm:text-lg text-navy leading-snug">
-            Sign in with Google to join the Three Points London discussion
+          <p className="font-display font-bold text-base sm:text-lg text-navy leading-snug">
+            Sign in with Google to join the Three Points London discussion.
           </p>
           {oauthConfigured && (
             <GoogleSignInButton
               redirectTo={`${pathname}#article-comments`}
-              ariaLabel="Sign in with Google to join the Three Points London discussion"
+              ariaLabel="Sign in with Google to join the Three Points London discussion."
             />
           )}
         </div>
