@@ -476,7 +476,7 @@ export default function Header() {
           {/* 3. Official Tagline (Compact fluid scaling so all 4 socials never clip at 1280px-1536px+) */}
           <div className="hidden xl:flex items-center justify-center shrink-0">
             <img
-              src="/tagline-clean.png"
+              src="/tagline-clean.png?v=20261229"
               alt="One City. Three Clubs. Endless Passion."
               className="w-[clamp(220px,19vw,320px)] 2xl:w-[clamp(290px,21vw,440px)] h-auto object-contain select-none pointer-events-none"
             />

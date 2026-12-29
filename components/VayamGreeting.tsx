@@ -67,7 +67,7 @@ export default function VayamGreeting({ onLogout }: VayamGreetingProps) {
         </div>
         <div className="bg-white px-3 py-1 rounded-xs shadow-xs">
           <img
-            src="/tagline.png"
+            src="/tagline.png?v=20261229"
             alt="One City. Three Clubs. Endless Passion."
             className="h-3 w-auto object-contain"
           />
