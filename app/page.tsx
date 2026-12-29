@@ -128,7 +128,7 @@ export default async function HomePage() {
               {/* Below Line with Dropshadow and Byline (Scaled +20%) */}
               <div className="pt-2.5 border-t border-white/25 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] text-[14px] text-gray-100 font-medium flex items-center justify-between">
                 <span>{heroByline}</span>
-                <span className="text-gray-100 underline underline-offset-2">{heroDateLabel}</span>
+                <span className="text-gray-100">{heroDateLabel}</span>
               </div>
             </div>
           </Link>
@@ -179,7 +179,7 @@ export default async function HomePage() {
                     </h3>
                     <div className="pt-2 border-t border-white/25 text-[12.5px] text-gray-100 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
                       <span>{item.authorName}</span>
-                      <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
+                      <span>{formatPublishedRelative(item.publishedAt)}</span>
                     </div>
                   </div>
                 </Link>
@@ -225,7 +225,7 @@ export default async function HomePage() {
 
               <div className="text-[13.5px] text-gray-100 font-medium pt-2.5 border-t border-white/25 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] flex items-center justify-between">
                 <span>{heroByline}</span>
-                <span className="text-gray-100 underline underline-offset-2">{heroDateLabel}</span>
+                <span className="text-gray-100">{heroDateLabel}</span>
               </div>
             </div>
           </Link>
@@ -276,7 +276,7 @@ export default async function HomePage() {
                     </h3>
                     <div className="pt-2 border-t border-white/25 text-[12px] text-gray-100 font-medium flex items-center justify-between drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
                       <span>{item.authorName}</span>
-                      <span className="underline underline-offset-2">{formatPublishedRelative(item.publishedAt)}</span>
+                      <span>{formatPublishedRelative(item.publishedAt)}</span>
                     </div>
                   </div>
                 </Link>

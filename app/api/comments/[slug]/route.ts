@@ -31,23 +31,43 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json(
-      { success: false, error: "Google sign-in is required to comment." },
-      { status: 401 }
-    );
-  }
 
   try {
     const { slug } = await params;
-    const body = (await req.json()) as { body?: string; parentId?: string | null };
+    const body = (await req.json()) as {
+      body?: string;
+      parentId?: string | null;
+      authorName?: string;
+      website?: string;
+    };
+
+    // Honeypot anti-spam trap
+    if (typeof body.website === "string" && body.website.trim().length > 0) {
+      return NextResponse.json(
+        { success: false, error: "Submission rejected." },
+        { status: 400 }
+      );
+    }
+
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "anonymous";
+
+    const rawGuestName =
+      typeof body.authorName === "string"
+        ? body.authorName.replace(/<[^>]*>/g, "").trim().slice(0, 60)
+        : "";
+    const resolvedName = user?.name || rawGuestName || "Reader";
+    const resolvedEmail = user?.email || `guest:${ip}`;
+
     const result = await addArticleComment({
       slug,
       parentId: body.parentId || null,
-      userId: user.id,
-      authorEmail: user.email,
-      authorName: user.name,
-      authorPicture: user.picture,
+      userId: user?.id || null,
+      authorEmail: resolvedEmail,
+      authorName: resolvedName,
+      authorPicture: user?.picture,
       isAdmin: isAdminUser(user),
       body: body.body || "",
     });

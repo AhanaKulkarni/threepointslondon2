@@ -49,7 +49,7 @@ export default function AboutPage() {
         <div className="pt-8 border-t border-hairline flex flex-wrap items-center gap-4">
           <Link
             href="/about/vision"
-            className="px-5 py-2.5 bg-navy text-white text-[14px] font-bold rounded-xs hover:bg-navy/90 transition-colors inline-flex items-center gap-1.5"
+            className="px-5 py-2.5 bg-white border border-hairline text-navy text-[14px] font-bold rounded-xs hover:border-navy hover:text-indigo transition-colors inline-flex items-center gap-1.5"
           >
             <span>Read Founder’s Vision</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -164,24 +164,6 @@ export default async function ArticleDetailView({ article }: { article: Article 
         }}
       />
 
-      {/* Breadcrumb Trail */}
-      <nav className="text-xs font-semibold text-muted flex items-center gap-2 mb-4">
-        <Link href="/" className="hover:text-navy">
-          Home
-        </Link>
-        <span>›</span>
-        <Link href={`/${article.club === "all" ? "arsenal" : article.club}`} className="hover:text-navy capitalize">
-          {article.club === "all" ? "London" : article.club}
-        </Link>
-        <span>›</span>
-        <Link
-          href={`/${article.club === "all" ? "arsenal" : article.club}/${article.desk}`}
-          className="hover:text-navy capitalize"
-        >
-          {article.desk}
-        </Link>
-      </nav>
-
       {/* Main Grid: Editorial Column (8) + Rail (4) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Main Content Body */}
