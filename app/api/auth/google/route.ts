@@ -63,13 +63,15 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  const callbackUrl = new URL("/api/auth/callback", origin);
-  callbackUrl.searchParams.set("next", redirectTo);
+  // Send a clean, query-string-free callback URL so Supabase Redirect URL
+  // allowlist matching never rejects query params and falls back to Site URL.
+  // Store the intended post-login destination in a short-lived HttpOnly cookie.
+  const callbackUrl = new URL("/api/auth/callback", origin).toString();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: callbackUrl.toString(),
+      redirectTo: callbackUrl,
       queryParams: {
         prompt: "select_account",
       },
@@ -82,6 +84,13 @@ export async function GET(req: NextRequest) {
 
   const res = NextResponse.redirect(data.url);
   res.headers.set("Cache-Control", "private, no-store");
+  res.cookies.set("tpl_oauth_next", redirectTo, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: origin.startsWith("https://"),
+    path: "/",
+    maxAge: 600,
+  });
   for (const cookie of pendingCookies) {
     res.cookies.set(cookie.name, cookie.value, cookie.options);
   }

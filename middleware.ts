@@ -20,8 +20,13 @@ export async function middleware(request: NextRequest) {
     ""
   ).trim();
 
+  const pathname = request.nextUrl.pathname;
+  const isAuthRoute = pathname.startsWith("/api/auth/");
+
   // Refresh Supabase Auth session cookies server-side when configured.
-  if (supabaseUrl && supabaseKey) {
+  // Never run session refresh on /api/auth/* routes to avoid interfering with
+  // PKCE OAuth initiation or single-use authorization code exchange.
+  if (supabaseUrl && supabaseKey && !isAuthRoute) {
     try {
       const supabase = createServerClient(supabaseUrl, supabaseKey, {
         cookies: {

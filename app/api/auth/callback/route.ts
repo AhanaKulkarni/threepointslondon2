@@ -38,21 +38,38 @@ export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const oauthError = req.nextUrl.searchParams.get("error");
   const oauthErrorDescription = req.nextUrl.searchParams.get("error_description");
+  const nextFromCookie = req.cookies.get("tpl_oauth_next")?.value;
   const nextPath = sanitizeRedirectPath(
-    req.nextUrl.searchParams.get("next") ||
+    nextFromCookie ||
+      req.nextUrl.searchParams.get("next") ||
       req.nextUrl.searchParams.get("redirectTo")
   );
 
+  const clearNextCookie = (response: NextResponse) => {
+    response.cookies.set("tpl_oauth_next", "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: origin.startsWith("https://"),
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
+  };
+
   if (oauthError) {
-    return buildErrorRedirect(origin, nextPath, oauthError, oauthErrorDescription);
+    return clearNextCookie(
+      buildErrorRedirect(origin, nextPath, oauthError, oauthErrorDescription)
+    );
   }
 
   if (!code) {
-    return buildErrorRedirect(origin, nextPath, "missing_code");
+    return clearNextCookie(buildErrorRedirect(origin, nextPath, "missing_code"));
   }
 
   if (!isSupabaseAuthConfigured()) {
-    return buildErrorRedirect(origin, nextPath, "supabase_not_configured");
+    return clearNextCookie(
+      buildErrorRedirect(origin, nextPath, "supabase_not_configured")
+    );
   }
 
   const supabaseUrl = getSupabaseServerUrl();
@@ -60,6 +77,7 @@ export async function GET(req: NextRequest) {
   const target = new URL(nextPath, origin);
   const res = NextResponse.redirect(target);
   res.headers.set("Cache-Control", "private, no-store");
+  clearNextCookie(res);
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -76,7 +94,26 @@ export async function GET(req: NextRequest) {
 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return buildErrorRedirect(origin, nextPath, "code_exchange_failed", error.message);
+    // Handle duplicate/retried callback gracefully: if a valid session cookie
+    // was already established by the first exchange, proceed to nextPath.
+    const {
+      data: { user: existingUser },
+    } = await supabase.auth.getUser();
+    if (existingUser) {
+      return res;
+    }
+
+    const isAlreadyUsed = /already.?used|flow.?state/i.test(error.message || "");
+    return clearNextCookie(
+      buildErrorRedirect(
+        origin,
+        nextPath,
+        isAlreadyUsed ? "oauth_session_expired" : "code_exchange_failed",
+        isAlreadyUsed
+          ? "This sign-in link has already been used or expired. Please try signing in again."
+          : error.message
+      )
+    );
   }
 
   return res;
