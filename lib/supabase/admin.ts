@@ -9,7 +9,11 @@ export function getSupabaseAdminConfig(): {
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
     ""
   ).trim();
-  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ""
+  ).trim();
   if (!url || !serviceRoleKey) return null;
   return { url, serviceRoleKey };
 }
